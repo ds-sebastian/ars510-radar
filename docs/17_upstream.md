@@ -5,8 +5,9 @@ The upstream opendbc proposal, its evidence and what upstream review is likely t
 comments and merge status. It is prepared as the
 [`ars510-acc`](https://github.com/commaai/opendbc/compare/master...ds-sebastian:opendbc:ars510-acc) branch on a fork of
 opendbc, on top of opendbc master: the ACC target inline in the Toyota `radar_interface.py`, the DBC
-`toyota_tss2_ars510.dbc`, the radar DBC for the radar-ACC platforms (RAV4 2022-25, C-HR, Yaris) in `values.py`, and
-`stockFcw` from the radar's PCS alarm in `carstate.py`.
+`toyota_tss2_ars510.dbc`, the radar DBC for the radar-ACC platforms (RAV4 2022-25, C-HR, Yaris) in `values.py`,
+`stockFcw` from the radar's PCS alarm in `carstate.py`, and `radarUnavailableTemporary` while the radar's fault flag
+(0x196) is held, as Toyota's other TSS2 radars report through STATUS_MSG.
 
 `upstream/opendbc_ars510.patch` is that branch as one patch, and `upstream/toyota_tss2_ars510.dbc` is its
 DBC. It also has Toyota's carstate set `stockFcw` from the radar's PCS alarm on
@@ -48,7 +49,13 @@ commit:
   advanced. The frames repeat at 50 Hz, and radard accepts `liveTracks` only at 8-24 Hz. The clock advances once per
   60 ms cycle, with or without a target, so reports go out at 16.6 Hz: empty when there is no target, nothing when the
   radar stops sending. There is no point while the frames are invalid (a stale or bad counter).
-- **Lateral wrap: in the file, not in the patch.** `LAT_DIST` holds the low 12 bits of the radar's 13-bit lateral distance,
+- **Fault flag: in the patch.** While EVENT_STATE RADAR_FAULT (0x196 byte 1 bit 0) is set on two or more consecutive cycles,
+  the interface reports `radarUnavailableTemporary` with no point; the single set cycle at power-up is ignored. The
+  radar holds the flag while it reports itself blocked; across comma's public fleet logs that happened only in six blocked
+  minutes on four cars ([05](05_acc_target_and_support.md#0x195--0x196-event-pair),
+  [`radar_blocked_fault.json`](../data/analysis/summaries/radar_blocked_fault.json)). With openpilot longitudinal this
+  disengages with "Radar Temporarily Unavailable", as on the other TSS2 radars.
+- **Lateral wrap: in the installer's file, not in the patch or the fork pull requests.** `LAT_DIST` holds the low 12 bits of the radar's 13-bit lateral distance,
   so a target more than 20.95 m to the left reads 40.96 m too far right, and the frame's check byte then carries the hidden
   bit's term 0x14 ([05](05_acc_target_and_support.md#check-bytes)). `upstream/ars510_acc_target.py` reads the raw 0x237 frame and
   adds the 40.96 m back (12 of its 45 code lines). In opendbc that check belongs to a checksum type for this DBC, which

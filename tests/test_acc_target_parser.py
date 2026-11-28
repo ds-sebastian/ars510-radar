@@ -150,8 +150,9 @@ def test_opendbc_patch_carries_the_dbc_and_the_same_logic():
   body = patch.split("+++ b/opendbc/dbc/toyota_tss2_ars510.dbc\n", 1)[1].split("\ndiff --git", 1)[0]
   assert [line[1:] for line in body.splitlines() if line.startswith("+")] == (REPO / "upstream" / "toyota_tss2_ars510.dbc").read_text().splitlines()
   assert "dbc_dict('toyota_nodsu_pt_generated', 'toyota_tss2_ars510')" in patch
-  for line in ("messages.append(('ACC_TARGET_3', 50))", "cycle = self.rcp.vl['ACC_TARGET_3']['TIMESTAMP']",
-               'if self.rcp.can_valid and target["STATE"] == 5 and position["PRESENT"]:'):
+  for line in ("('ACC_TARGET_3', 50)", "cycle = rcp.vl['ACC_TARGET_3']['TIMESTAMP']",
+               'if target["STATE"] == 5 and position["PRESENT"]:', "('EVENT_STATE', float('nan'))",
+               "rcp.vl['EVENT_STATE']['RADAR_FAULT']", "if self.ars510_fault_cycles >= 2:"):
     assert line in patch, line
   src = (REPO / "upstream" / "ars510_acc_target.py").read_text()
   assert '("ACC_TARGET_3", 50)' in src and 'self.rcp.vl["ACC_TARGET_3"]["TIMESTAMP"]' in src

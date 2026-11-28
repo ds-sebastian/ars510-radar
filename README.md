@@ -2,7 +2,11 @@
 
 > **Upstream pull request: [commaai/opendbc#3860](https://github.com/commaai/opendbc/pull/3860)** (ready for review)
 > adds the `acc` parser to opendbc. Once merged, stock openpilot gets radar leads on the radar-ACC Toyotas without this repo's
-> installer. Follow it there for review comments and merge status.
+> installer. Follow it there for review comments and merge status. It carries the ACC target as one radar point, the
+> radar's PCS alarm as `stockFcw`, and `radarUnavailableTemporary` while the radar's fault flag is held. **Left out on
+> purpose: the lateral-distance unwrap** (a target more than 21 m to the left reads 41 m too far right; in replay it changed
+> no planner output, [17](docs/17_upstream.md#towards-an-upstream-comma-interface)); the installer's `acc` file has it. The fork pull
+> requests (StarPilot, sunnypilot, FrogPilot) carry the same as #3860.
 
 openpilot drives the radar-ACC Toyotas, the **RAV4 2022-25, C-HR 2021-22 and Yaris** ([supported cars](#supported-cars)),
 on camera alone, because their front radar, a **Continental ARS510**, speaks its own segmented object-list format, so
