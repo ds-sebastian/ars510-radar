@@ -30,9 +30,10 @@ the object list. The `fused` Kalman filter on the object list and the ACC target
   The radar's own ACC tracker follows the same car smoothly.
 - **The velocity is pulled down while the position stays** (◐, two cars plus a pre-registered check on held-out drives):
   on settled leads at 20-60 m the object-list speed falls (median −1.8 to −2.7 m/s) while the lead's speed, the
-  ACC distance and the camera range hold and the object-list range follows little of it. On excursions of 4 s or more the speed adds up to
-  about 9-11 m of closing that the list's own range does not show (median within 1-2 m of the ACC distance). The
-  published speed is therefore not the derivative of the published position.
+  ACC distance and the camera range hold. In about nine of ten excursions the object-list range follows little of it: on
+  excursions of 4 s or more the speed adds up to about 9-11 m of closing that the list's own range does not show (median
+  within 1-2 m of the ACC distance). In about one in ten the list range jumps 6-16 m toward ego with the speed. Mostly,
+  then, the published speed is not the derivative of the published position.
 - **Mostly negative close in:** at 20-40 m about 3-6 excursions go too closing for each one too opening (218 devices in
   public fleet logs: 108 / 34), falling to about 1.6 : 1 at 80-130 m. Nothing on the bus was found to mark their start (owner car, settled leads
   linked to the ACC target, 20-60 m).

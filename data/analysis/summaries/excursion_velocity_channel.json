@@ -111,6 +111,6 @@
    0.25,
    0.33
   ],
-  "link_gate_check": "13 of 83 episodes reach run end with the residual still low vs 20 % of quiet windows; list − ACC at a median −0.18 of the gate width"
+  "link_gate_check": "owner, 83 settled 20-60 m episodes: 8 lose the ACC link because the object-list range jumps 6-16 m toward ego (gate 8-12 m), 5 of them returning within 5 s; the range-stays numbers hold on the linked episodes (about 90 %)"
  }
 }
