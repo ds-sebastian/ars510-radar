@@ -29,12 +29,13 @@ the object list. The `fused` Kalman filter on the object list and the ACC target
   count is not the same speed error near and far ([below](#far-range-excursions-match-the-reported-velocity-error-scale)).
   The radar's own ACC tracker follows the same car smoothly.
 - **The velocity is pulled down while the position stays** (◐, two cars plus a pre-registered check on held-out drives):
-  on settled leads at 20-60 m the object-list speed falls (median −2.1 to −2.7 m/s) while the lead's speed, the
-  object-list range, the ACC distance and the camera range all hold. On excursions of 4 s or more the speed adds up to
+  on settled leads at 20-60 m the object-list speed falls (median −1.8 to −2.7 m/s) while the lead's speed, the
+  ACC distance and the camera range hold and the object-list range follows little of it. On excursions of 4 s or more the speed adds up to
   about 9-11 m of closing that the list's own range does not show (median within 1-2 m of the ACC distance). The
   published speed is therefore not the derivative of the published position.
 - **Mostly negative close in:** at 20-40 m about 3-6 excursions go too closing for each one too opening (218 devices in
-  public fleet logs: 108 / 34), falling to about 1.6 : 1 at 80-130 m. Nothing on the bus was found to mark their start.
+  public fleet logs: 108 / 34), falling to about 1.6 : 1 at 80-130 m. Nothing on the bus was found to mark their start (owner car, settled leads
+  linked to the ACC target, 20-60 m).
   ([`excursion_velocity_channel.json`](../data/analysis/summaries/excursion_velocity_channel.json))
 - The research `fused` filter weights every reading by that uncertainty and leans on the radar's own ACC target; on
   held-out drives some excursions still get through ([12](12_kalman_filter.md)).
