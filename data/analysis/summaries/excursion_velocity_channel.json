@@ -111,6 +111,6 @@
    0.25,
    0.33
   ],
-  "link_gate_check": "owner, 83 settled 20-60 m episodes: 8 lose the ACC link because the object-list range jumps 6-16 m toward ego (gate 8-12 m), 5 of them returning within 5 s; the range-stays numbers hold on the linked episodes (about 90 %)"
+  "link_gate_check": "owner, 83 settled 20-60 m episodes: 8 (a lower bound) lose the ACC link because the object-list range drifts 6-16 m toward ego over 1-3 s on measured records at the same bearing; 7 of 8 with an oncoming track within 8 m of its range (5 of 11 same-run control windows); the range-stays numbers hold on the linked episodes (about 90 %), including the second car and the held-out check, which used the same link"
  }
 }
