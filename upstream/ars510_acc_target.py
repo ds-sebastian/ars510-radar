@@ -6,7 +6,8 @@ distance, lateral position, closing speed and an ID that changes when the radar 
 this target alone. This interface publishes that target as openpilot's only radar point; radard matches it to the
 camera's lead as for any radar, and every other car comes from the camera. The frames repeat at 50 Hz; a report goes out
 once per 60 ms radar cycle, when the radar's cycle clock (ACC_TARGET_3) advances, with or without a target. Standalone
-form of the radar_interface.py change in ars510-radar's upstream/opendbc_ars510.patch, plus one guard the patch leaves out:
+form of the radar_interface.py change in ars510-radar's upstream/opendbc_ars510.patch (whose fault-flag check the installer
+applies in openpilot/ars510_radar_interface.py), plus one guard the patch leaves out:
 LAT_DIST holds the low 12 bits of the radar's 13-bit lateral distance, so a target more than 20.95 m to the left (in turns
 and at junctions) reads 40.96 m too far right; the frame's check byte tells when, and the 40.96 m is added back. docs/17
 ("The ACC target alone") has the evidence.

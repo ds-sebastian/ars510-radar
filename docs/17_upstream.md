@@ -5,8 +5,9 @@ The upstream opendbc proposal, its evidence and what upstream review is likely t
 comments and merge status. It is prepared as the
 [`ars510-acc`](https://github.com/commaai/opendbc/compare/master...ds-sebastian:opendbc:ars510-acc) branch on a fork of
 opendbc, on top of opendbc master: the ACC target inline in the Toyota `radar_interface.py`, the DBC
-`toyota_tss2_ars510.dbc`, the radar DBC for the radar-ACC platforms (RAV4 2022-25, C-HR, Yaris) in `values.py`, and
-`stockFcw` from the radar's PCS alarm in `carstate.py`.
+`toyota_tss2_ars510.dbc`, the radar DBC for the radar-ACC platforms (RAV4 2022-25, C-HR, Yaris) in `values.py`,
+`stockFcw` from the radar's PCS alarm in `carstate.py`, and `radarUnavailableTemporary` while the radar's fault flag
+(0x196) is held, as Toyota's other TSS2 radars report through STATUS_MSG.
 
 `upstream/opendbc_ars510.patch` is that branch as one patch, and `upstream/toyota_tss2_ars510.dbc` is its
 DBC. It also has Toyota's carstate set `stockFcw` from the radar's PCS alarm on
@@ -44,11 +45,17 @@ commit:
 - **`values.py`:** the radar-ACC platforms (RAV4 2022 and 2023-25, C-HR, Yaris) get `toyota_tss2_ars510` as their radar
   DBC instead of none, two lines in the TSS2 and SecOC platform configs. So the car model selects the parser.
 - **`radar_interface.py`:** for radar-ACC cars the Toyota `RadarInterface` publishes the ACC target as one point, once
-  per radar cycle: after the stock trigger check (0x237 updated), the radar's cycle clock (0x239 `TIMESTAMP`) must have
-  advanced. The frames repeat at 50 Hz, and radard accepts `liveTracks` only at 8-24 Hz. The clock advances once per
+  per radar cycle: its trigger is ACC_TARGET_3 (0x239), the last of the ACC target frames, and the radar's cycle clock
+  in it (`TIMESTAMP`) must have advanced. The frames repeat at 50 Hz, and radard accepts `liveTracks` only at 8-24 Hz. The clock advances once per
   60 ms cycle, with or without a target, so reports go out at 16.6 Hz: empty when there is no target, nothing when the
   radar stops sending. There is no point while the frames are invalid (a stale or bad counter).
-- **Lateral wrap: in the file, not in the patch.** `LAT_DIST` holds the low 12 bits of the radar's 13-bit lateral distance,
+- **Fault flag: in the patch.** While EVENT_STATE RADAR_FAULT (0x196 byte 1 bit 0) is set on two or more consecutive cycles,
+  the interface reports `radarUnavailableTemporary` with no point; the single set cycle at power-up is ignored. The
+  radar holds the flag while it reports itself blocked; across comma's public fleet logs that happened only in six blocked
+  minutes on four cars ([05](05_acc_target_and_support.md#0x195--0x196-event-pair),
+  [`radar_blocked_fault.json`](../data/analysis/summaries/radar_blocked_fault.json)). With openpilot longitudinal this
+  disengages with "Radar Temporarily Unavailable", as on the other TSS2 radars.
+- **Lateral wrap: in the installer's file, not in the patch or the fork pull requests.** `LAT_DIST` holds the low 12 bits of the radar's 13-bit lateral distance,
   so a target more than 20.95 m to the left reads 40.96 m too far right, and the frame's check byte then carries the hidden
   bit's term 0x14 ([05](05_acc_target_and_support.md#check-bytes)). `upstream/ars510_acc_target.py` reads the raw 0x237 frame and
   adds the 40.96 m back (12 of its 45 code lines). In opendbc that check belongs to a checksum type for this DBC, which
@@ -290,7 +297,7 @@ What other radars in openpilot send (signals in their DBCs), the ARS510 counterp
 | the radar's own **relative** speed | `REL_SPEED` on Toyota, Honda, Hyundai, Chrysler | over-ground speed (`64\|10`) minus 0xB4 ego speed | the ACC target carries a relative speed for the followed car |
 | relative **acceleration** | Hyundai `REL_ACCEL`, Tesla `LongAccel` | `84\|10` over-ground acceleration (◐, lags about 0.5 s); the ACC target's relative acceleration (●) | calibrate `84\|10` against independent motion |
 | **lateral speed** | Tesla `LatSpeed` | `74\|10` (◐, 0.147-0.155 m/s per code against the gyro, `decode_references.json`) | already published as `yvRel` where forks carry it |
-| radar **fault / blockage** status | Honda `RADAR_STATE`, Tesla `sensorBlocked` | the interface reports `radarUnavailableTemporary` once the last record is older than 0.5 s; the radar's own fault flag 0x196 byte 1 bit 0 (◐, sets 0.3-0.4 s after the object list stops; require ≥ 2 cycles; [05](05_acc_target_and_support.md)); further candidates (○): Toyota's car-bus 0x411 `PCS_HUD` alerts (by Toyota's DBC `PCS_DUST2` sensor blocked and `PCS_INDICATOR` = 2 fault; on this radar the recorded fault code is byte 0 = 0x48, about 2 s after an object-list outage, also with a camera-side state, and never sent while openpilot disables the radar; no blockage bit has been seen), and a long idle run of 0x680 while driving (longest 1.0 s in 7.8 h of normal driving). 0x101 / 0x197 are boot flags: they did not react to any list fault | parked baseline/covered/recovery diagnostic and passive captures ([T01](16_routes_and_tests.md#t01-parked-startup-and-status)); naturally occurring warnings from ordinary drives, kept in the logs |
+| radar **fault / blockage** status | Honda `RADAR_STATE`, Tesla `sensorBlocked` | the interface reports `radarUnavailableTemporary` once the last record is older than 0.5 s; the radar's own fault flag 0x196 byte 1 bit 0 (◐, held while the radar reports itself blocked, also sets 0.3-0.4 s after the object list stops; require ≥ 2 cycles; [05](05_acc_target_and_support.md)), which `acc` and #3860 report as `radarUnavailableTemporary`; further candidates (○): Toyota's car-bus 0x411 `PCS_HUD` alerts (by Toyota's DBC `PCS_DUST2` sensor blocked and `PCS_INDICATOR` = 2 fault; on this radar the recorded fault code is byte 0 = 0x48, about 2 s after an object-list outage, also with a camera-side state, and never sent while openpilot disables the radar; no blockage bit has been seen), and a long idle run of 0x680 while driving (longest 1.0 s in 7.8 h of normal driving). 0x101 / 0x197 are boot flags: they did not react to any list fault | parked baseline/covered/recovery diagnostic and passive captures ([T01](16_routes_and_tests.md#t01-parked-startup-and-status)); naturally occurring warnings from ordinary drives, kept in the logs |
 | measurement **uncertainty** | (rarely exposed) | `224/232/240/248\|7` family, scaled against the radar's ACC target | physical units would let radard weight radar against vision |
 | plain **DBC** decode through `CANParser` | every upstream interface | a 742-byte record split over 106 frames | a reassembler of about 80 lines (`ars510/transport.py`) and a CRC check |
 
@@ -300,7 +307,8 @@ The closest relative in openpilot is the Tesla Model 3's Continental radar (`tes
   tracked points plus the radar status as errors;
 - the ARS510 slot follows the same Continental pattern, which is how its existence, predicted-record and uncertainty
   fields were identified ([03](03_slot_fields.md#uncertainty-and-quality));
-- the two pieces a Tesla-sized interface would add: a **fault / blockage status**, and handling of the far-range speed
+- the two pieces a Tesla-sized interface would add: a **fault / blockage status** (which `acc` and #3860 report from the
+  radar's fault flag), and handling of the far-range speed
   error, which `fused` does by weighting each reading by `240|7` and the radar's ACC target
   ([12](12_kalman_filter.md#the-model)) and `acc` by publishing the ACC target alone.
 

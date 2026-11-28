@@ -2,7 +2,18 @@
 
 > **Upstream pull request: [commaai/opendbc#3860](https://github.com/commaai/opendbc/pull/3860)** (ready for review)
 > adds the `acc` parser to opendbc. Once merged, stock openpilot gets radar leads on the radar-ACC Toyotas without this repo's
-> installer. Follow it there for review comments and merge status.
+> installer. Follow it there for review comments and merge status. It carries the ACC target as one radar point, the
+> radar's PCS alarm as `stockFcw`, and `radarUnavailableTemporary` while the radar's fault flag is held. **Left out on
+> purpose: the lateral-distance unwrap** (a target more than 21 m to the left reads 41 m too far right; in replay it changed
+> no planner output, [17](docs/17_upstream.md#towards-an-upstream-comma-interface)); the installer's `acc` file has it. The fork pull
+> requests (StarPilot, sunnypilot, FrogPilot) carry the same as #3860.
+
+> **Status: the `acc` parser is done.** Everything it reads is decoded bit for bit and confirmed (●): the radar's ACC
+> target (distance, lateral position, closing speed, target ID, cycle clock) and its PCS alarm; the radar's fault flag is
+> likely (◐). It is the one installable profile here, the upstream pull request above and the fork pull requests.
+> What is still open is research it does not depend on: the raw object list's far-range speed excursions
+> ([07](docs/07_velocity_excursions.md)) and a physical speed reference for moving targets, plus road miles on the C-HR
+> and Yaris.
 
 openpilot drives the radar-ACC Toyotas, the **RAV4 2022-25, C-HR 2021-22 and Yaris** ([supported cars](#supported-cars)),
 on camera alone, because their front radar, a **Continental ARS510**, speaks its own segmented object-list format, so
@@ -180,7 +191,7 @@ only, pros and cons, assumptions and a comparison with openpilot's other radar i
 | **Single-object stream** (0x680, 2 Hz) | ● range at 1/32 m; ◐ the radar tracker's track number 0 (the same car as the ACC target when its ID is 0), otherwise mostly stationary roadside objects: lateral position and speed, stationary / oncoming / moving flags ([05](docs/05_acc_target_and_support.md)) |
 | **Event pair** (0x195 / 0x196) | ● raw payloads; ● 0x195 object range 0.05 m while active; ◐ its speed, acceleration, ego travel to collision and path curvature; ◐ 0x196 required deceleration and (bytes 4-7, owner car) lateral gaps to an ego-corridor's edges; ◐ a short-time-to-collision state ([05](docs/05_acc_target_and_support.md#0x195--0x196-event-pair)) |
 | **Metadata cells** (0x85) | ◐ ten lane / road-boundary curves; remaining cell fields raw ([04](docs/04_metadata_record_0x85.md)) |
-| **openpilot integration** | installable on openpilot, sunnypilot, StarPilot and CarrotPilot; replayed end to end; driven by the owner on FrogPilot, StarPilot and sunnypilot ([08](docs/08_openpilot_integration.md)) |
+| **openpilot integration** | ● `acc`, the one profile: installable on openpilot, sunnypilot, StarPilot and CarrotPilot; replayed end to end; driven by the owner on FrogPilot, StarPilot and sunnypilot; upstream as [commaai/opendbc#3860](https://github.com/commaai/opendbc/pull/3860) ([08](docs/08_openpilot_integration.md)) |
 
 ● confirmed · ◐ likely · ○ candidate
 
