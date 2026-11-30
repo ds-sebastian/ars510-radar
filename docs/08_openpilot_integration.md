@@ -189,6 +189,11 @@ vision (E4 with a range walk); E2 is a velocity excursion.*
 
 ## On the road
 
+**When radard drops this radar's lead.** openpilot's `radard` (also in sunnypilot and StarPilot 7.0) only uses a radar lead
+while the camera's lead probability is above 0.5. With openpilot longitudinal on this car it dropped the ACC target in path
+about 6 times per hour and once braked late; a narrow lead-hold fix with tester diffs is in
+[toyota-openpilot-research, docs 14](https://github.com/ds-sebastian/toyota-openpilot-research/blob/main/docs/14_radard_lead_dropouts.md).
+
 Road drives so far ran `acc` (two cars) and, from builds the installer does not offer, the `acc_summaries` variant (about
 54 engaged minutes), the object-list profile `fused` (2.1.0, and a device-adapted research build on the owner's latest
 drives) and earlier tuned profiles. The road record of `acc` is still small; its main evidence is the replay in
