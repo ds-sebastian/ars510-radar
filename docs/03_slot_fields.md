@@ -292,8 +292,8 @@ event happened at some time on that phase; the record where a phase newly sets i
 - **Which error each sigma follows** (two drives, within range bins): `224|7` and `240|7` follow longitudinal errors
   (range, speed against the ACC target, acceleration), `232|8` and `248|7` lateral ones (Spearman ≈ 0.4): the
   Continental order distance-long, distance-lat, velocity-long, velocity-lat
-  ([`continental_field_map.json`](../data/analysis/summaries/continental_field_map.json)). `256|8` and `264|8` likely continue
-  the same alternation for the two accelerations and `200|7` is the orientation term
+  ([`continental_field_map.json`](../data/analysis/summaries/continental_field_map.json)). `264|8` likely continues
+  the same alternation for lateral acceleration (`256|8` behaves differently: it grows from zero after a track's birth, see above) and `200|7` is the orientation term
   ([`slot_camera_association.json`](../data/analysis/summaries/slot_camera_association.json)).
 - **`240|7` as a speed standard deviation** (`NativeObject.vel_unc_code`): RMS of native vRel minus the ACC target's
   speed is 0.04-0.05 m/s per count at codes 15-35 (700-segment corpus and fresh drives), and σ = 0.045 × code
@@ -314,7 +314,7 @@ event happened at some time on that phase; the record where a phase newly sets i
   range band), `224|7` 0.23 m (0.24 below 40 m; beyond, a 4-8 m error floor dominates), `248|7` 0.37 m/s in this joint fit, which overstates it: per-code spreads against stationary objects (about 0.03) and on moving leads (about 0.09) are in the table. Relative units: the
   reference is the radar's own estimate.
 - **Axis check from the codes' own jitter:** each code grows with the record-to-record jitter of its own quantity (`232|8` yRel, `248|7` and
-  `264|8` lateral speed, `256|8` the `84|10` acceleration, `240|7` speed below 25 m). For `232|8` and `240|7` the
+  `264|8` lateral speed, `240|7` speed below 25 m; `256|8` also rises with the `84|10` jitter, but that is confounded with track age). For `232|8` and `240|7` the
   jitter is about a fifth of the ACC-referenced error per count, so these codes describe slowly varying tracker error.
 - **`240|7` grades the width of the error:** it separates excursion records below 40 m (AUC 0.95, 72 excursions,
   [`continental_field_map.json`](../data/analysis/summaries/continental_field_map.json)) with an AUC of 0.53-0.59 beyond 40 m, where 107 of the 179 excursions happen. Its size follows the error

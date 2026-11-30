@@ -94,8 +94,8 @@ SIGNAL_COMMENTS = {
     "UNK_240_7": "Longitudinal velocity standard deviation (sigma vx), about 0.043-0.045 m/s per count against the ACC target: grows with range, higher during velocity excursions below 40 m. 127 accompanies saturated velocity.",
     "UNK_248_7": "Lateral velocity standard deviation (sigma vy), linear in the code: about 0.085 + 0.03 m/s per count against stationary objects, about 0.09 per count on moving leads.",
     "UNK_200_7": "Orientation uncertainty: about 3.1 * UNK_248_7 / speed (m/s) on moving objects; 63 for stopped objects, 127 sentinel. Keep all seven bits.",
-    "UNK_256_8": "Longitudinal-acceleration uncertainty (sigma ax candidate): grows with the spread between ALONG_LIKE_84 and the track's own speed slope (about 0.06-0.07 m/s^2 per code pooled); within a range band it grades that spread only within about 20 m.",
-    "UNK_264_8": "Lateral-acceleration uncertainty (sigma ay candidate), covariance-like: moves with UNK_248_7 in every range band and shrinks with track age (about 11 at age 5-10, 2 from age 60).",
+    "UNK_256_8": "Covariance-like code that grows from zero: 0-2 at track birth, about 5.4*sqrt(t) codes, up to a range-set plateau (about 7 below 15 m, 19 beyond 100 m); candidate sigma of the ALONG_LIKE_84 acceleration (the pooled 0.06-0.07 m/s^2-per-code spread slope is confounded with track age).",
+    "UNK_264_8": "Lateral-acceleration uncertainty (sigma ay-like covariance): 12-13 at track birth, about 2 within 3-8 s on moving objects; rises on predicted records; moves with UNK_248_7.",
     "UNK_183_7": "Bit 183: velocity re-initialisation latch (five sticky per-track latches by age mod 5); bits 184-189 are the low bits of a secondary score byte 184|8 (percent: 100 on 98 % of rows; lower mostly on young tracks, far lateral objects and stationary large vehicles / pedestrians).",
     "UNK_190_10": "Bits 190-191 = top of the secondary score byte 184|8; bits 192-199 are zero.",
     "UNK_168_10": "All ones or all zeros (768 / 832 rare): five sticky per-track latches by age mod 5; a phase latches on a cycle without a near-scan measurement, so most tracks born far out have it set from birth.",
@@ -140,7 +140,7 @@ RAW_FIELD_CORRECTIONS = {
     190: [(190, 10)],
     232: [(232, 8)],  # sigma yRel: 8 bits, bit 239 is the MSB (far young tracks reach 128-255)
     239: [],
-    256: [(256, 8)],  # sigma ax candidate, 256|8 (31 -> 32 carries in the captured drives)
+    256: [(256, 8)],  # 256|8, grows ~5.4*sqrt(t) from birth (candidate sigma ax) (31 -> 32 carries in the captured drives)
     261: [],
     264: [(264, 8)],  # sigma ay candidate, 264|8 (15 -> 16 carries in the captured drives)
     268: [],

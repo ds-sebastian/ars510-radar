@@ -45,14 +45,16 @@
    2508,
    2510
   ],
-  "other_ids_share": 0.0007
+  "other_ids_share": "about 0.001 (0.0007-0.0011 by match rule)"
  },
  "x210_tsr_field": {
   "bits": "byte 5 bits 6-7",
-  "fleet_devices_copying_TSRMSW": "16 of 24",
-  "others": {
-   "empty_RSA3_value_1": 5,
-   "kmh_RSA3_value_2": 3
+  "devices_checked": 27,
+  "copying_TSRMSW": 19,
+  "empty_RSA3_reads_1": 5,
+  "RSA3_unit_code_1": {
+   "reads_2": 3,
+   "reads_1": 1
   }
  }
 }
