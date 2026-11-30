@@ -502,7 +502,8 @@ owner's car (0.091 m with the coarser per-cycle pairing; receipt alignment accou
   `Object680.stationary`, `.oncoming` and `.seen_moving` expose them. Bit 2 (0.4 % of frames) goes with sideways motion:
   its objects have a lateral speed (median 16 codes against 0 for every other flag) and sit in ego's path on 39 % of frames, a
   crossing object. Bits 4 / 5 carry the function tracker's class group, the class the ACC target reports on 0x239: on frames where
-  0x680 is the ACC car they match it on 9,569 of 9,570 frames on three car sets (143 devices): 00 for car (class 1) and narrow
+  0x680 is the ACC car they match it on 9,569 of 9,570 frames on three car sets (143 devices), and on frames where it is one of the
+  summary cars the summary's car / truck template agrees on 9,794 of 9,798 / 785 of 788 frames (182 fleet devices): 00 for car (class 1) and narrow
   stationary (0), 10 for truck (2), 01 for unclassified (4) and crossing (5), 11 for wide stationary (6). That is why both bits together
   (word 49) mark near, wide stationary objects, bit 4 alone far trucks and bit 5 alone slow or pedestrian-like objects
   ([`sigma_256_264_growth.json`](../data/analysis/summaries/sigma_256_264_growth.json)). The selector

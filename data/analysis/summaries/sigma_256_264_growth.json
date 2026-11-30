@@ -82,6 +82,17 @@
    "11": {
     "class_6_wide_stationary": 27
    }
+  },
+  "summary_car_frames_fleet": {
+   "devices": 182,
+   "car_template_00": [
+    9794,
+    9798
+   ],
+   "truck_template_10": [
+    785,
+    788
+   ]
   }
  }
 }
