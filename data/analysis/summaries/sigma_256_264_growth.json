@@ -56,5 +56,32 @@
    "reads_2": 3,
    "reads_1": 1
   }
+ },
+ "x680_flags_bits45_class_group": {
+  "frames": 9570,
+  "match": 9569,
+  "devices": 143,
+  "sets": [
+   "later owner drives",
+   "second car",
+   "public fleet RAV4 01100/03100 and other models"
+  ],
+  "mapping": {
+   "00": {
+    "class_1_car": 8037,
+    "class_0_narrow_stationary": 1039
+   },
+   "10": {
+    "class_2_truck": 428,
+    "class_2_as_00": 1
+   },
+   "01": {
+    "class_4_unclassified": 32,
+    "class_5_crossing": 6
+   },
+   "11": {
+    "class_6_wide_stationary": 27
+   }
+  }
  }
 }
