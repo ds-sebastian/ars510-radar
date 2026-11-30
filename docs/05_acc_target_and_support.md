@@ -470,9 +470,11 @@ The radar's own 0x24F bit 6 switches the same way on every car, so it is the one
 
 ## 0x680: single-object stream
 
-Every 0.5 s the radar reports **one object from its function-level tracker: the track with number 0** (◐). It is the same car as
-the ACC target whenever the ACC target's `TARGET_ID` is 0 (range within 0.3 m on 98 % of frames; 173 of 173 on the owner car in a
-re-check from the original logs, 6 of 6 on a third car; with any other ID it is a different object), so it does not rotate
+Every 0.5 s the radar reports **one object from its function-level tracker, most likely the track with number 0**. It is the same car as
+the ACC target whenever the ACC target's `TARGET_ID` is 0 (● for this relation: range within 0.3 m on 98 % of frames; 173 of 173 on the owner car in a
+re-check from the original logs, 6 of 6 on a third car, and on later drives 1,173 of 1,175 owner frames and 5,627 of 5,629 frames on 236 public fleet
+cars of both RAV4 firmwares; the misses are cars more than about 15 m to the side, where both lateral fields leave their range; with any other ID it
+is a different object, 0.07 %), so it does not rotate
 through the tracks. Track 0 is reused quickly, mostly by roadside objects, so few frames cover moving vehicles. On the ACC target
 its speed equals the ACC speed (median difference 0.09 m/s), and its range is a close copy of the ACC distance, not a rounding of
 it: pairing each original 0x680 transmission with the preceding ACC frames gives 0.052 m RMS on 2,065 moving-object reports of the
@@ -532,7 +534,7 @@ Numbers: [`object_stream_0x680.json`](../data/analysis/summaries/object_stream_0
   byte 2 are the ACC target width ([above](#class-width-and-timestamp-0x239--0x23b)). 3,615 of 3,616 distinct payloads over
   2.05 M frames pass, and 30,056 of 30,058 frames on fresh drives (the exceptions are the startup frame `00 0f ff`).
 - **0x240 / 0x244 / 0x248:** camera-sent context frames ([above](#0x240-0x248-context-frames)).
-- **0x210:** copy of Toyota road-sign-assist data (speed-sign presence, `RSA1.SPDVAL1`, `RSA3.TSRMSW`).
+- **0x210:** copy of Toyota road-sign-assist data (speed-sign presence, `RSA1.SPDVAL1`, and a 2-bit TSR state in byte 5 bits 6-7 that copies `RSA3.TSRMSW` on most cars; on some fleet cars it reads 1 when RSA3 is empty and 2 when RSA3 reports km/h).
 - **0x500 (● observed regular payload):** a shared regular payload across the three recorded cars.
 - **0x502 (● layout, ○ interpretation):** byte 0 is a shared constant; bytes 4-7 are constant within each recorded car
   and differ between cars. Byte 1 and the big-endian word in bytes 2-3 are slowly varying numerical codes, updated

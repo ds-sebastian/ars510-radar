@@ -1,0 +1,58 @@
+{
+ "source": "ARS510 workspace SCR-1735..1739, SCR-1727/1728, SCR-1744 (2026-11-30)",
+ "scope": "owner car (RAV4 03100) and second car, held-out drives; 0x680 also public fleet RAV4 01100/03100",
+ "sigma_256": {
+  "birth_code": "0-2",
+  "growth_codes_per_sqrt_s": 5.4,
+  "exponent": [
+   0.52,
+   0.54
+  ],
+  "plateau_by_range_m": {
+   "<15": 7,
+   "30-40": 13,
+   "60-80": 17,
+   ">100": 19
+  },
+  "heldout_r2": {
+   "owner": 0.76,
+   "second_car": 0.8
+  },
+  "confidence": "growth law confirmed; meaning candidate"
+ },
+ "sigma_264": {
+  "birth_code": "12-13",
+  "settled_code": 2,
+  "settle_time_s": [
+   3,
+   8
+  ],
+  "conditional_rho_vs_96_residual": [
+   0.09,
+   0.26
+  ]
+ },
+ "x680_same_as_acc_when_target_id_0": {
+  "later_owner_drives": [
+   1173,
+   1175
+  ],
+  "fleet_01100": [
+   3119,
+   3119
+  ],
+  "fleet_03100": [
+   2508,
+   2510
+  ],
+  "other_ids_share": 0.0007
+ },
+ "x210_tsr_field": {
+  "bits": "byte 5 bits 6-7",
+  "fleet_devices_copying_TSRMSW": "16 of 24",
+  "others": {
+   "empty_RSA3_value_1": 5,
+   "kmh_RSA3_value_2": 3
+  }
+ }
+}
