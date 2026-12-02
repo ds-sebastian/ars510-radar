@@ -28,6 +28,17 @@ the object list. The `fused` Kalman filter on the object list and the ACC target
   with range. Within a range band the grade varies between drive sets, and against stopped cars as ground truth one
   count is not the same speed error near and far ([below](#far-range-excursions-match-the-reported-velocity-error-scale)).
   The radar's own ACC tracker follows the same car smoothly.
+- **The velocity is pulled down while the position stays** (◐, two cars plus a pre-registered check on held-out drives):
+  on settled leads at 20-60 m the object-list speed falls (median −1.8 to −2.7 m/s) while the lead's speed, the
+  ACC distance and the camera range hold. In about nine of ten excursions the object-list range follows little of it: on
+  excursions of 4 s or more the speed adds up to about 9-11 m of closing that the list's own range does not show (median
+  within 1-2 m of the ACC distance). In about one in ten the list range drifts 6-16 m toward ego with the speed over 1-3 s,
+  in the few cases looked at mostly while an oncoming car passes the lead (○). Mostly, then, the published speed is not
+  the derivative of the published position.
+- **Mostly negative close in:** at 20-40 m about 3-6 excursions go too closing for each one too opening (218 devices in
+  public fleet logs: 108 / 34), falling to about 1.6 : 1 at 80-130 m. Nothing on the bus was found to mark their start (owner car, settled leads
+  linked to the ACC target, 20-60 m).
+  ([`excursion_velocity_channel.json`](../data/analysis/summaries/excursion_velocity_channel.json))
 - The research `fused` filter weights every reading by that uncertainty and leans on the radar's own ACC target; on
   held-out drives some excursions still get through ([12](12_kalman_filter.md)).
 
@@ -48,8 +59,10 @@ vRel reads +2.2 to +2.5 m/s and then −2.5 m/s; its −6 m/s low falls between 
 *A long one at ~85 km/h: vRel drifts to −12 m/s over ~9 s while the range stays at 85-110 m and vision holds steady.*
 
 - **Smooth drift:** the gap to the ACC target builds up over about 1 s in small record-to-record steps.
-- **The object-list range walks** by metres at 60-100 m and can drift with the speed (the drive-E sample slides 46 → 33 m
-  while the ACC distance stays at 46 m), so the ACC distance and the camera are the steady references.
+- **The object-list range walks** by metres from record to record (0.66 m median, 2.1 m at the 90th percentile at 20-40 m,
+  where the ACC distance moves at most 0.35 m), so the ACC distance and the camera are the steady references. Over a
+  whole excursion it usually stays with them, while the speed drifts; some, like the drive-E sample (46 → 33 m while
+  the ACC distance stays at 46 m), drag it along.
 - **The motion state moves with it:** the acceleration field `84|10` follows the drift.
 
 <details>

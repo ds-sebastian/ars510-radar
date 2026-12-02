@@ -1,0 +1,116 @@
+{
+ "source": "research workspace SCR-1696 (discovery: owner car, second car), SCR-1697 (preregistered confirmation on held-out owner drives), fleet split on public commaCarSegments Toyota radar-ACC logs (218 devices). Settled tracks = object-list age 126 and >= 5 s linked to the ACC target; residual = 5-record median of object-list vRel minus ACC vRel, minus a per-range-band gain term on the ACC vRel 1.5-3 s earlier; excursion = residual beyond 2.5 m/s. The ACC target is a dependent witness; the camera lead is a teacher.",
+ "velocity_pulled_down_position_stays": {
+  "owner_discovery": {
+   "episodes_20_60m": 83,
+   "list_ground_speed_change_mps": -2.7,
+   "lead_ground_speed_change_mps": 0.12,
+   "long_episodes": 35,
+   "list_range_change_minus_acc_m": -1.04,
+   "camera_range_change_minus_acc_m": 0.1,
+   "camera_n": 22,
+   "camera_speed_closer_to_acc_share": 0.88
+  },
+  "second_car": {
+   "episodes_20_60m": 70,
+   "list_ground_speed_change_mps": -1.8,
+   "lead_ground_speed_change_mps": 0.07,
+   "long_episodes": 35,
+   "list_range_change_minus_acc_m": 1.34,
+   "camera_range_change_minus_acc_m": 0.83,
+   "list_speed_integral_minus_acc_range_change_m": -10.65
+  },
+  "owner_heldout_preregistered": {
+   "episodes_20_60m": 53,
+   "list_ground_speed_change_mps": -2.1,
+   "lead_ground_speed_change_mps": 0.11,
+   "long_episodes": 24,
+   "abs_list_range_change_minus_acc_m": 2.0,
+   "camera_range_change_minus_acc_m": -0.1,
+   "list_speed_integral_minus_acc_range_change_m": -8.68,
+   "predictions_passed": "4 / 4"
+  }
+ },
+ "settled_sign_split_runs_neg_pos": {
+  "owner_discovery": {
+   "20-40 m": [
+    21,
+    0
+   ]
+  },
+  "owner_heldout": {
+   "20-40 m": [
+    18,
+    3
+   ],
+   "40-60 m": [
+    31,
+    13
+   ],
+   "60-80 m": [
+    25,
+    8
+   ],
+   "80-130 m": [
+    17,
+    7
+   ]
+  },
+  "second_car": {
+   "20-40 m": [
+    29,
+    8
+   ],
+   "40-60 m": [
+    48,
+    25
+   ],
+   "60-80 m": [
+    42,
+    22
+   ],
+   "80-130 m": [
+    50,
+    26
+   ]
+  },
+  "fleet_218_devices": {
+   "20-40 m": [
+    108,
+    34
+   ],
+   "40-60 m": [
+    256,
+    94
+   ],
+   "60-80 m": [
+    291,
+    131
+   ],
+   "80-130 m": [
+    208,
+    127
+   ],
+   "negative_share_20_40m": 0.761,
+   "ci95_device_bootstrap": [
+    0.696,
+    0.825
+   ]
+  }
+ },
+ "list_range_record_step_20_40m_m": {
+  "p50": 0.66,
+  "p90": 2.06,
+  "p99": 3.83,
+  "acc_distance_p99": 0.35
+ },
+ "not_detected_at_onset": "listed neighbours (stationary, slower same-direction, oncoming), blind camera scene score, camera-association and latch fields, uncertainty codes; owner car, ACC-linked settled leads, 20-60 m",
+ "range_follows_speed_error_closure": {
+  "owner_20_40m": 0.1,
+  "owner_40_80m": [
+   0.25,
+   0.33
+  ],
+  "link_gate_check": "owner, 83 settled 20-60 m episodes: 8 (a lower bound) lose the ACC link because the object-list range drifts 6-16 m toward ego over 1-3 s on measured records at the same bearing; 7 of 8 with an oncoming track within 8 m of its range (5 of 11 same-run control windows); the range-stays numbers hold on the linked episodes (about 90 %), including the second car and the held-out check, which used the same link"
+ }
+}
