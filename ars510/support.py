@@ -124,7 +124,7 @@ class Object680:
     y_rel: float         # m, left positive, 0.015 m per code (the object list's lateral unit); 11 bits, so +-15.36 m: an object farther
                          # to the side most likely wraps to the opposite side, so |y| above about 13 m is ambiguous
     v_ground: float      # m/s over ground, nominal 0.15 m/s per code (0 for a stationary object)
-    flags: int           # motion flags: bit 0 stationary, bit 1 oncoming, bit 3 seen moving; bits 2, 4, 5 raw
+    flags: int           # bit 0 stationary, bit 1 oncoming, bit 3 seen moving, bit 2 raw; bits 4 / 5 class group (00 car / narrow stationary, 10 truck, 01 unclassified / crossing, 11 wide stationary)
     lat_speed_code: int  # centred lateral speed over ground, about 0.13-0.18 m/s per code (0 on stationary objects)
 
     @property

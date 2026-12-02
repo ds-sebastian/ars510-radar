@@ -180,7 +180,7 @@ class NativeObject:
     range_unc_code: int | None = None  # 224|7 (about 0.23 m per count overall, 0.24 below 40 m)
     lateral_unc_code: int | None = None  # 232|8 (about 0.10 m per count; far young tracks reach 128-255)
     vlat_unc_code: int | None = None  # 248|7 (about 0.085 + 0.03 m/s per count against stationary objects; the same form on both cars)
-    accel_unc_code: int | None = None  # 256|8, sigma of 84|10: about 0.06-0.07 m/s^2 per count within 20 m (range-confounded beyond)
+    accel_unc_code: int | None = None  # 256|8, grows ~5.4*sqrt(t) codes from track birth to a range plateau (candidate sigma of 84|10); the pooled 0.06-0.07 m/s^2-per-count spread slope within 20 m is age-confounded
     lateral_accel_unc_code: int | None = None  # 264|8, follows the lateral speed scatter
     orientation_unc_code: int | None = None  # 200|7, 63 for stopped objects, 127 sentinel
     secondary_score_pct: int | None = None  # 184|8, track-confidence percent: 0 on the age-0 deletion record, 100 on 98 % of rows

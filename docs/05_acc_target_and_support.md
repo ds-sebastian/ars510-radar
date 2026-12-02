@@ -470,9 +470,11 @@ The radar's own 0x24F bit 6 switches the same way on every car, so it is the one
 
 ## 0x680: single-object stream
 
-Every 0.5 s the radar reports **one object from its function-level tracker: the track with number 0** (◐). It is the same car as
-the ACC target whenever the ACC target's `TARGET_ID` is 0 (range within 0.3 m on 98 % of frames; 173 of 173 on the owner car in a
-re-check from the original logs, 6 of 6 on a third car; with any other ID it is a different object), so it does not rotate
+Every 0.5 s the radar reports **one object from its function-level tracker, most likely the track with number 0**. It is the same car as
+the ACC target whenever the ACC target's `TARGET_ID` is 0 (● for this relation: range within 0.3 m on 98 % of frames; 173 of 173 on the owner car in a
+re-check from the original logs, 6 of 6 on a third car, and on later drives 1,173 of 1,175 owner frames and 5,627 of 5,629 frames on 236 public fleet
+cars of both RAV4 firmwares; the misses are cars more than about 15 m to the side, where both lateral fields leave their range; with any other ID it
+is a different object, about 0.1 % matching), so it does not rotate
 through the tracks. Track 0 is reused quickly, mostly by roadside objects, so few frames cover moving vehicles. On the ACC target
 its speed equals the ACC speed (median difference 0.09 m/s), and its range is a close copy of the ACC distance, not a rounding of
 it: pairing each original 0x680 transmission with the preceding ACC frames gives 0.052 m RMS on 2,065 moving-object reports of the
@@ -485,7 +487,7 @@ owner's car (0.091 m with the coarser per-cycle pairing; receipt alignment accou
 | `8\|13` | longitudinal distance, 1/32 m per code (0-256 m) | ● |
 | `21\|11` signed | lateral position, 0.015 m per code (the object list's unit), left positive | ◐ |
 | `32\|10` − 512 | speed over ground, 0.15 m/s per code | ◐ |
-| `42\|6` | **motion flags**: bit 0 stationary, bit 1 oncoming, bit 2 crossing (moving sideways), bit 3 seen moving (1 = stationary object, 8 = moving vehicle, 9 = stopped vehicle); bits 4 and 5 not named | ◐; bit 2 ○ |
+| `42\|6` | **motion flags**: bit 0 stationary, bit 1 oncoming, bit 2 crossing (moving sideways), bit 3 seen moving (1 = stationary object, 8 = moving vehicle, 9 = stopped vehicle); bits 4 / 5 the tracker's class group: 00 car or narrow stationary object, 10 truck, 01 unclassified or crossing object, 11 wide stationary object | ◐; bit 2 ○; bits 4 / 5 ● |
 | `48\|8` − 128 | lateral speed over ground, about 0.13-0.18 m/s per code (0.15 nominal) | ◐ |
 | `56\|8` | low nibble: 0xA for selector 0, 0xF for selectors 1 and 3 (exact on three cars); high nibble: four flags, 0xE on 98 % of selector-1 / 3 frames and varied on selector 0 (mostly three of four set), not related to position or speed | ● low nibble; ○ high nibble |
 
@@ -499,8 +501,12 @@ owner's car (0.091 m with the coarser per-cycle pairing; receipt alignment accou
   10 % of stationary objects, the stopped vehicles (on other drives the three shares are 98 %, 97 % and 72 %).
   `Object680.stationary`, `.oncoming` and `.seen_moving` expose them. Bit 2 (0.4 % of frames) goes with sideways motion:
   its objects have a lateral speed (median 16 codes against 0 for every other flag) and sit in ego's path on 39 % of frames, a
-  crossing object. Bits 4 and 5 together (word 49) mark near, wide stationary objects (median 15 m at 28°); alone, bit 4 sits
-  on far same-direction movers and bit 5 on slower in-path or oncoming movers, so neither bit is named yet. The selector
+  crossing object. Bits 4 / 5 carry the function tracker's class group, the class the ACC target reports on 0x239: on frames where
+  0x680 is the ACC car they match it on 9,569 of 9,570 frames on three car sets (143 devices), and on frames where it is one of the
+  summary cars the summary's car / truck template agrees on 9,794 of 9,798 / 785 of 788 frames (182 fleet devices): 00 for car (class 1) and narrow
+  stationary (0), 10 for truck (2), 01 for unclassified (4) and crossing (5), 11 for wide stationary (6). That is why both bits together
+  (word 49) mark near, wide stationary objects, bit 4 alone far trucks and bit 5 alone slow or pedestrian-like objects
+  ([`sigma_256_264_growth.json`](../data/analysis/summaries/sigma_256_264_growth.json)). The selector
   values 0 and 1 interleave from frame to frame on stationary objects; 3 is a steady vehicle stream
   ([`decode_round3.json`](../data/analysis/summaries/decode_round3.json)).
 - **Lateral speed:** the code is 0 on stationary objects even while ego turns, so it is over ground like `74|10` of the
@@ -532,7 +538,7 @@ Numbers: [`object_stream_0x680.json`](../data/analysis/summaries/object_stream_0
   byte 2 are the ACC target width ([above](#class-width-and-timestamp-0x239--0x23b)). 3,615 of 3,616 distinct payloads over
   2.05 M frames pass, and 30,056 of 30,058 frames on fresh drives (the exceptions are the startup frame `00 0f ff`).
 - **0x240 / 0x244 / 0x248:** camera-sent context frames ([above](#0x240-0x248-context-frames)).
-- **0x210:** copy of Toyota road-sign-assist data (speed-sign presence, `RSA1.SPDVAL1`, `RSA3.TSRMSW`).
+- **0x210:** copy of Toyota road-sign-assist data (speed-sign presence, `RSA1.SPDVAL1`, and a 2-bit TSR state in byte 5 bits 6-7 that copies `RSA3.TSRMSW` on 19 of 27 cars checked; it reads 1 on the 5 cars whose RSA3 stays empty and 2 on 3 of the 4 cars whose RSA3 speed-unit code is 1, so what sets 2 is not fully known).
 - **0x500 (● observed regular payload):** a shared regular payload across the three recorded cars.
 - **0x502 (● layout, ○ interpretation):** byte 0 is a shared constant; bytes 4-7 are constant within each recorded car
   and differ between cars. Byte 1 and the big-endian word in bytes 2-3 are slowly varying numerical codes, updated
