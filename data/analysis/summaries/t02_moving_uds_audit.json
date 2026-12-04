@@ -1,0 +1,77 @@
+{
+  "description": "T02 read-only moving UDS drive on RAV4 firmware 8821F0R03100 (Extended Session 10 03, all 56 non-bitmap DIDs + synchronized bus-0/bus-1 CAN tee).",
+  "scope": {
+    "vehicle": "owner_rav4_03100",
+    "session": "0x03_extended_read_only",
+    "duration_s": 1074.0,
+    "distance_km": 6.34,
+    "distance_mi": 3.94,
+    "max_speed_kmh": 73.8,
+    "moving_frac_gt5kmh": 0.624,
+    "dynamic_sweeps": 2139,
+    "full_56did_sweeps": 36,
+    "total_uds_reads": 27288,
+    "mid_drive_timeouts": 0
+  },
+  "audit_56_nonbitmap_dids": {
+    "static_count": 48,
+    "dynamic_count": 7,
+    "dynamic_dids": ["0x0102", "0x0103", "0x1016", "0x1017", "0x1018", "0x1034", "0x1035"],
+    "nrc_only_count": 1,
+    "nrc_only": {"0x0108": {"nrc": "0x22", "count": 2139}}
+  },
+  "did_1018_vs_b4": {
+    "n": 2139,
+    "byte1_always_zero": true,
+    "resolution_kmh": 1.0,
+    "best_lag_ms": 0.0,
+    "rmse_at_0ms_kmh": 0.293,
+    "linear_fit_moving": {"slope": 1.01587, "intercept_kmh": -0.0973},
+    "exact_match_round_scaled_pct": 92.2,
+    "within_1kmh_round_scaled_pct": 100.0,
+    "rmse_vs_round_scaled_kmh": 0.279,
+    "rmse_vs_ceil_raw_kmh": 0.485,
+    "rmse_vs_round_raw_kmh": 0.674,
+    "speed_bands": [
+      {"band_kmh": "0-0.5", "n": 612, "mean_b4": 0.0, "mean_diff": 0.041, "std_diff": 0.198, "mean_ratio": null},
+      {"band_kmh": "5-20", "n": 340, "mean_b4": 12.18, "mean_diff": 0.071, "std_diff": 0.341, "mean_ratio": 1.0058},
+      {"band_kmh": "20-35", "n": 337, "mean_b4": 27.76, "mean_diff": 0.362, "std_diff": 0.302, "mean_ratio": 1.0130},
+      {"band_kmh": "35-50", "n": 439, "mean_b4": 42.26, "mean_diff": 0.597, "std_diff": 0.306, "mean_ratio": 1.0141},
+      {"band_kmh": "50-75", "n": 221, "mean_b4": 58.20, "mean_diff": 0.790, "std_diff": 0.315, "mean_ratio": 1.0136}
+    ]
+  },
+  "did_2009_vs_502_501": {
+    "did_2009_polls": 2139,
+    "did_2009_unique": 1,
+    "did_2009_horizontal_deg": -0.6,
+    "did_2009_vertical_deg": 2.4,
+    "bus1_502_frames": 358,
+    "bus1_502_unique_payloads": 80,
+    "bus1_502_w0_unique": 8,
+    "bus1_502_w1_unique": 33,
+    "bus1_501_frames": 2149,
+    "bus1_501_code_counts": {"16": 4, "18": 385, "19": 1760}
+  },
+  "did_0102_clock": {
+    "ig_cycle_delta_across_key_cycle": 1,
+    "uptime_clock_hz": 999.935,
+    "ppm_vs_host": -65.3,
+    "internal_tick_step_ms": 10,
+    "byte6_constant": 1
+  },
+  "did_0103_odometer": {
+    "delta_ticks": 4,
+    "tick_distances_mi": [0.45, 1.44, 2.44, 3.49],
+    "inferred_step_mi": 1.0
+  },
+  "did_1034_1035_observers": {
+    "did_1034_parked_unique": 1,
+    "did_1034_moving_unique": 230,
+    "did_1034_b0_nonzero_range": [139, 249],
+    "did_1034_b6_range": [15, 20],
+    "did_1035_range": [26, 34],
+    "did_1035_corr_temp": -0.506,
+    "did_1035_corr_time": -0.692,
+    "did_1035_corr_speed": 0.020
+  }
+}

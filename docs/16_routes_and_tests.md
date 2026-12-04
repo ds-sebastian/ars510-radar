@@ -137,7 +137,20 @@ own events cover electrical faults.
 ## T02: radar-reported ego speed
 
 **Targets:** DID `0x1018` versus original `0xB4`, then an independent ego-motion reference where available;
-alignment `0x2009`, temperature `0x1017` and observers `0x1033` when supported by the maintainer's acquisition kit.
+alignment `0x2009`, temperature `0x1017` and observers `0x1033`/`0x1034` when supported by the maintainer's acquisition kit.
+
+**Observed on firmware `8821F0R03100` (17.9 min moving drive, 6.34 km, max 73.8 km/h, Extended Session `10 03`, 27,288 UDS reads with synchronized bus-0/bus-1 CAN tee; [`t02_moving_uds_audit.json`](../data/analysis/summaries/t02_moving_uds_audit.json)):**
+- **Exhaustive 56-DID moving audit (● observed on `03100`):** 48 of the 56 non-bitmap DIDs stayed constant while driving, `0x0108` returned `NRC 0x22` on all 2,139 moving polls even in `10 03`, and only 7 DIDs changed (`0x0102`, `0x0103`, `0x1016`, `0x1017`, `0x1018`, `0x1034`, `0x1035`). No read-only per-object or excursion-flag UDS DID exists in Default or Extended Session (`10 03`).
+- **`0x1018` vs `0xB4` (● observed / ◐ derived):** `0x1018` is 1 km/h quantized (`byte[1] == 0x00` on 2,139 / 2,139 reads), lags `0xB4` by **0.0 ms** (RMSE 0.293 km/h), and scales linearly at **`1.0159 × vB4 − 0.10 km/h`** (92.2 % exact integer match, 100 % within ±1 km/h; band ratios `1.0130–1.0141` from 20 to 75 km/h, matching the car's `carState.vEgo / 0xB4 = 1.0137` GNSS scale rather than raw `0xB4` or a constant +0.5 km/h ceiling).
+- **`0x2009` vs `0x502` / `0x501` (● observed):** `0x2009` remained constant at **−0.6° horizontal / +2.4° vertical** across all 2,139 polls while `0x502` took 80 unique payloads (`w0`: 8 values, `w1`: 33 values) and `0x501` stepped `16 → 18 → 19`. `0x2009` is the stored NVM calibration angle, not the live `0x502` online estimator.
+- **Timers and live observers:** `0x0102` (7 B) carries `[u16 ignition_cycle_count, u32 uptime_ms_1000Hz (10 ms steps), u8 valid=1]` (●); `0x0103` (4 B) increments in 1.0-mile odometer steps (◐); `0x1034` (10 B, 230 unique values) activates once speed exceeds ~30 km/h (`byte[0]` active in `139..249`, `byte[4/7]` clear `0xFF → 0x00`, `byte[6]` `15..20`; ○ live blockage/range observer); `0x1035` (1 B, `26..34`) drifts inversely with radar temperature (`r = −0.51` vs `0x1017`, `r = +0.02` vs speed).
+
+![T02 0x1018 vs 0xB4 speed, residuals, and lag](img/analysis/t02_speed_1018_vs_b4.png)
+![T02 0x1034 and 0x1035 dynamic observers](img/analysis/t02_did_1034_1035.png)
+![T02 0x2009 stored NVM vs live 0x502 and 0x501](img/analysis/t02_alignment_2009_vs_502.png)
+![T02 0x0102 clock, 0x0103 odometer, and 56-DID audit](img/analysis/t02_timers_56did_audit.png)
+
+To replicate on another car or firmware (or at highway speeds > 100 km/h):
 
 1. Confirm the diagnostic setup can read 1018 while parked. With clear sensors, use an owner-approved stock/manual
    configuration and a passenger operating the equipment; run a Panda-owning probe with openpilot stopped.
