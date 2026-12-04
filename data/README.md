@@ -119,4 +119,4 @@ Cabana DBC's slot layout from it.
 
 [`object_680_class_motion.json`](analysis/summaries/object_680_class_motion.json) supplies the 0x680 `FLAGS` decomposition into 3-bit `CLASS` (`flags >> 3`, exact 0x239 `CLASS`) and 3-bit `MOTION_STATE` (`flags & 7`) in docs/05 and the radar-bus DBC, plus the 0x80 slot `13|3` value counts in docs/03.
 
-[`excursion_oncoming_flip.json`](analysis/summaries/excursion_oncoming_flip.json) supplies the oncoming vs same-direction excursion sign-flip counts in docs/07 (two cars against own range slope, and 195 public-fleet devices against `0x680`) and the default-session UDS supported-DID bitmap counts in docs/16.
+[`excursion_oncoming_flip.json`](analysis/summaries/excursion_oncoming_flip.json) supplies the oncoming vs same-direction excursion sign-flip, attractor depth vs speed, same-cycle `0x680` stationary-clutter proximity, and `32|12` range-hop anatomy counts in docs/07, plus the default-session UDS supported-DID bitmap counts in docs/16.

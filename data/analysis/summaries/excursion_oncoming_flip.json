@@ -45,5 +45,36 @@
     "total_default_session_dids": 61,
     "gated_outside_bitmap": ["0x0108 (NRC 0x22 conditions not correct)"],
     "unsupported_confirmed": ["0x2093 (NRC 0x31 request out of range)"]
+  },
+  "attractor_depth_vs_speed": {
+    "same_dir_fleet_680_spearman_rho": 0.018,
+    "same_dir_range_slope_spearman_rho": 0.006,
+    "same_dir_tail_med_depth_mps_by_band_5_15_22_35": [3.82, 3.37, 3.67],
+    "oncoming_fleet_680_spearman_rho": 0.373,
+    "oncoming_fleet_680_tail_med_depth_mps_by_band": [3.60, 4.12, 5.02],
+    "oncoming_fleet_680_depth_over_v_by_band": [0.353, 0.210, 0.194],
+    "oncoming_range_slope_spearman_rho": -0.105
+  },
+  "same_cycle_680_stationary_clutter_20_120m": {
+    "exc_n": 877,
+    "ok_n": 14029,
+    "exc_within_2m_pct": 2.62,
+    "ok_within_2m_pct": 4.58,
+    "exc_within_4m_pct": 6.27,
+    "ok_within_4m_pct": 9.54
+  },
+  "range_hop_anatomy_two_cars": {
+    "n_hops_ge_0_8m": 50848,
+    "hop_abs_dx_med_m": 1.426,
+    "hop_abs_dx_p90_m": 2.788,
+    "pred_share_hop_vs_norm": [0.001, 0.003],
+    "ds224_nonzero_share_hop_vs_norm": [0.655, 0.323],
+    "dL_nonzero_share_hop_vs_norm": [0.509, 0.331],
+    "corr_dx_vs_dL_on_hops": 0.365,
+    "window_1s_rms_n": 9664,
+    "rms_d_rel_mps": 2.086,
+    "rms_box_center_mps": 2.153,
+    "rms_x_minus_L2_mps": 2.032,
+    "rms_acc_d_mps": 0.094
   }
 }

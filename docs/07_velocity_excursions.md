@@ -45,8 +45,12 @@ the object list. The `fused` Kalman filter on the object list and the ACC target
   symmetric (`45.7-47.4 %`); against `0x680` across 195 public-fleet devices, oncoming tracks are **77.2 % positive**
   (`21` neg vs `71` pos across 93 devices, median `+1.05 m/s`) vs **70.4 % negative** on same-direction tracks (`162` neg
   vs `68` pos across 152 devices). The error therefore acts as a **zero-ground-speed attractor** (`v_ground → 0`), not a
-  closing-direction Doppler bias. Nothing on the bus was found to mark their start (owner car, settled leads linked to
-  the ACC target, 20-60 m).
+  closing-direction Doppler bias. Its tail depth stays **~3.5-5 m/s** across `5-35 m/s` (flat on same-direction tracks,
+  Spearman ρ `+0.018` vs fleet `0x680` and `+0.006` vs range slope; modest `3.6 → 5.0 m/s` on fleet oncoming tracks while
+  `depth / |v|` falls `0.35 → 0.19`), so it is a fixed-magnitude pull toward zero rather than full capture to `v = 0`.
+  Same-cycle `0x680` stationary roadside objects within `±2 m` do not predict excursion frames (`2.62 %` vs `4.58 %` on
+  normal frames across `20-120 m`, `n = 877 / 14,029`). Nothing on the bus was found to mark their start (owner car,
+  settled leads linked to the ACC target, 20-60 m).
 - The research `fused` filter weights every reading by that uncertainty and leans on the radar's own ACC target; on
   held-out drives some excursions still get through ([12](12_kalman_filter.md)).
 
@@ -68,9 +72,14 @@ vRel reads +2.2 to +2.5 m/s and then −2.5 m/s; its −6 m/s low falls between 
 
 - **Smooth drift:** the gap to the ACC target builds up over about 1 s in small record-to-record steps.
 - **The object-list range walks** by metres from record to record (0.66 m median, 2.1 m at the 90th percentile at 20-40 m,
-  where the ACC distance moves at most 0.35 m), so the ACC distance and the camera are the steady references. Over a
-  whole excursion it usually stays with them, while the speed drifts; some, like the drive-E sample (46 → 33 m while
-  the ACC distance stays at 46 m), drag it along.
+  where the ACC distance moves at most 0.35 m), so the ACC distance and the camera are the steady references. Across
+  50,848 single-step range hops (`≥ 0.8 m`, median `1.43 m`, p90 `2.79 m`, two cars), hops occur on measured rows
+  (`PREDICTED = 0.1 %`) with unchanged lateral step (`0.016 m`), `224|7` moving on `65.5 %` vs `32.3 %` normal, and
+  `corr(Δx, ΔLENGTH) = +0.365` (`|ΔLENGTH| ≥ 0.5 m` on only `0.2 %`). Over 9,664 1.0 s windows, `d(d_rel)/dt` has
+  `2.09 m/s` RMS vs ACC speed (`x ± length/2` gives `2.03-2.15 m/s`), against `0.094 m/s` for `d(ACC)/dt` (22× quieter;
+  [`excursion_oncoming_flip.json`](../data/analysis/summaries/excursion_oncoming_flip.json)). Over a whole excursion it
+  usually stays with them, while the speed drifts; some, like the drive-E sample (46 → 33 m while the ACC distance stays
+  at 46 m), drag it along.
 - **The motion state moves with it:** the acceleration field `84|10` follows the drift.
 
 <details>
