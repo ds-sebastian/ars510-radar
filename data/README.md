@@ -118,3 +118,5 @@ Cabana DBC's slot layout from it.
 [`sigma_256_264_growth.json`](analysis/summaries/sigma_256_264_growth.json) supplies the `256|8` growth law and `264|8` settling numbers in docs/03, the later 0x680 track-0 counts in docs/05 and the 0x210 TSR-field split in docs/05 and the radar-bus DBC.
 
 [`object_680_class_motion.json`](analysis/summaries/object_680_class_motion.json) supplies the 0x680 `FLAGS` decomposition into 3-bit `CLASS` (`flags >> 3`, exact 0x239 `CLASS`) and 3-bit `MOTION_STATE` (`flags & 7`) in docs/05 and the radar-bus DBC, plus the 0x80 slot `13|3` value counts in docs/03.
+
+[`excursion_oncoming_flip.json`](analysis/summaries/excursion_oncoming_flip.json) supplies the oncoming vs same-direction excursion sign-flip counts in docs/07 (two cars against own range slope, and 195 public-fleet devices against `0x680`) and the default-session UDS supported-DID bitmap counts in docs/16.

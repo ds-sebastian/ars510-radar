@@ -1,0 +1,49 @@
+{
+  "title": "Oncoming excursion sign flip (zero-ground-speed attractor) and exhaustive UDS default-session DID bitmaps",
+  "oncoming_excursion_sign_flip": {
+    "scope": "owner drives, late-2026 owner drives, second car, and 195 public-fleet devices (6,137 matched 0x80 <-> 0x680 frames)",
+    "vs_own_range_slope_0_8s_windows_two_cars": {
+      "same_dir": {
+        "all": {"n": 23231, "median_err_mps": -0.285, "neg_le_m2_5": 3609, "pos_ge_p2_5": 1673, "neg_share": 0.683},
+        "20_40m": {"n": 9764, "median_err_mps": -0.310, "neg_le_m2_5": 1806, "pos_ge_p2_5": 942, "neg_share": 0.657},
+        "40_80m": {"n": 1666, "median_err_mps": -1.485, "neg_le_m2_5": 649, "pos_ge_p2_5": 230, "neg_share": 0.738},
+        "80_130m": {"n": 788, "median_err_mps": -1.777, "neg_le_m2_5": 342, "pos_ge_p2_5": 109, "neg_share": 0.758}
+      },
+      "oncoming": {
+        "all": {"n": 904, "median_err_mps": 0.426, "neg_le_m2_5": 126, "pos_ge_p2_5": 240, "pos_share": 0.656},
+        "20_40m": {"n": 584, "median_err_mps": 0.411, "neg_le_m2_5": 87, "pos_ge_p2_5": 153, "pos_share": 0.638},
+        "40_80m": {"n": 83, "median_err_mps": 1.516, "neg_le_m2_5": 21, "pos_ge_p2_5": 38, "pos_share": 0.644}
+      },
+      "stationary": {
+        "20_40m": {"n": 397, "median_err_mps": 0.326, "neg_le_m2_5": 43, "pos_ge_p2_5": 51, "neg_share": 0.457},
+        "40_80m": {"n": 39, "median_err_mps": 0.547, "neg_le_m2_5": 9, "pos_ge_p2_5": 10, "neg_share": 0.474}
+      }
+    },
+    "vs_0x680_fleet_195_devices": {
+      "same_dir": {
+        "all": {"n": 5301, "devices": 152, "median_err_mps": -0.075, "neg_le_m2_5": 162, "pos_ge_p2_5": 68, "neg_share": 0.704},
+        "20_40m": {"n": 2172, "devices": 128, "median_err_mps": -0.075, "neg_le_m2_5": 29, "pos_ge_p2_5": 11, "neg_share": 0.725},
+        "40_80m": {"n": 1095, "devices": 122, "median_err_mps": -0.225, "neg_le_m2_5": 61, "pos_ge_p2_5": 30, "neg_share": 0.670},
+        "80_130m": {"n": 309, "devices": 72, "median_err_mps": -0.675, "neg_le_m2_5": 69, "pos_ge_p2_5": 25, "neg_share": 0.734}
+      },
+      "oncoming": {
+        "all": {"n": 222, "devices": 93, "median_err_mps": 1.050, "neg_le_m2_5": 21, "pos_ge_p2_5": 71, "pos_share": 0.772},
+        "20_40m": {"n": 80, "devices": 58, "median_err_mps": 0.525, "neg_le_m2_5": 8, "pos_ge_p2_5": 23, "pos_share": 0.742},
+        "40_80m": {"n": 54, "devices": 38, "median_err_mps": 1.200, "neg_le_m2_5": 10, "pos_ge_p2_5": 22, "pos_share": 0.688}
+      }
+    }
+  },
+  "uds_default_session_bitmaps_8821F0R03100": {
+    "page_bitmap_0x0101": ["0x0100", "0x0200", "0x1000", "0x2000", "0xF100"],
+    "declared_vs_answering": {
+      "0x0100": [9, 9],
+      "0x0200": [1, 1],
+      "0x1000": [30, 30],
+      "0x2000": [13, 13],
+      "0xF100": [3, 3]
+    },
+    "total_default_session_dids": 61,
+    "gated_outside_bitmap": ["0x0108 (NRC 0x22 conditions not correct)"],
+    "unsupported_confirmed": ["0x2093 (NRC 0x31 request out of range)"]
+  }
+}

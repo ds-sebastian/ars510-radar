@@ -35,10 +35,18 @@ the object list. The `fused` Kalman filter on the object list and the ACC target
   within 1-2 m of the ACC distance). In about one in ten the list range drifts 6-16 m toward ego with the speed over 1-3 s,
   in the few cases looked at mostly while an oncoming car passes the lead (○). Mostly, then, the published speed is not
   the derivative of the published position.
-- **Mostly negative close in:** at 20-40 m about 3-6 excursions go too closing for each one too opening (218 devices in
-  public fleet logs: 108 / 34), falling to about 1.6 : 1 at 80-130 m. Nothing on the bus was found to mark their start (owner car, settled leads
-  linked to the ACC target, 20-60 m).
-  ([`excursion_velocity_channel.json`](../data/analysis/summaries/excursion_velocity_channel.json))
+- **Mostly negative close in — and flips positive on oncoming cars (pull toward zero ground speed):** on same-direction
+  leads at 20-40 m about 3-6 excursions go too closing for each one too opening (218 devices in public fleet logs:
+  108 / 34), falling to about 1.6 : 1 at 80-130 m ([`excursion_velocity_channel.json`](../data/analysis/summaries/excursion_velocity_channel.json)).
+  On **oncoming vehicles** (`v_ground < −5 m/s`), the sign flips completely from negative to **positive** (pulled toward
+  `v_ground = 0`) against both references ([`excursion_oncoming_flip.json`](../data/analysis/summaries/excursion_oncoming_flip.json)):
+  against the track's own position-held-deduplicated range slope (two cars), `40-80 m` median error is `+1.52 m/s`
+  (`64.4 %` positive tail) vs `−1.49 m/s` (`73.8 %` negative) on same-direction vehicles, while stationary objects are
+  symmetric (`45.7-47.4 %`); against `0x680` across 195 public-fleet devices, oncoming tracks are **77.2 % positive**
+  (`21` neg vs `71` pos across 93 devices, median `+1.05 m/s`) vs **70.4 % negative** on same-direction tracks (`162` neg
+  vs `68` pos across 152 devices). The error therefore acts as a **zero-ground-speed attractor** (`v_ground → 0`), not a
+  closing-direction Doppler bias. Nothing on the bus was found to mark their start (owner car, settled leads linked to
+  the ACC target, 20-60 m).
 - The research `fused` filter weights every reading by that uncertainty and leans on the radar's own ACC target; on
   held-out drives some excursions still get through ([12](12_kalman_filter.md)).
 
