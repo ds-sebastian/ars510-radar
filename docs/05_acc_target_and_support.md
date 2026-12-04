@@ -487,7 +487,7 @@ owner's car (0.091 m with the coarser per-cycle pairing; receipt alignment accou
 | `8\|13` | longitudinal distance, 1/32 m per code (0-256 m) | ● |
 | `21\|11` signed | lateral position, 0.015 m per code (the object list's unit), left positive | ◐ |
 | `32\|10` − 512 | speed over ground, 0.15 m/s per code | ◐ |
-| `42\|6` | two 3-bit enums: **high 3 bits (`flags >> 3`) = tracker class** (exact copy of 0x239 `CLASS`: 0 narrow stationary, 1 car, 2 truck, 4 unclassified, 5 crossing, 6 wide stationary, 7 idle); **low 3 bits (`flags & 7`) = motion state** (0 moving forward, 1 stationary, 2 oncoming, 3 crossing right, 4 crossing left, 6 stopped after moving) | ● |
+| `42\|6` | two 3-bit enums: **high 3 bits (`flags >> 3`) = tracker class** (exact copy of 0x239 `CLASS`: 0 narrow stationary, 1 car, 2 truck, 4 unclassified, 5 crossing, 6 wide stationary, 7 idle); **low 3 bits (`flags & 7`) = motion state** (0 moving forward, 1 stationary, 2 oncoming, 3 crossing right, 4 crossing left, 6 stopped after moving) | ● class / structure; ◐ motion-state meanings |
 | `48\|8` − 128 | lateral speed over ground, about 0.13-0.18 m/s per code (0.15 nominal) | ◐ |
 | `56\|8` | low nibble: 0xA for selector 0, 0xF for selectors 1 and 3 (exact on three cars); high nibble: four flags, 0xE on 98 % of selector-1 / 3 frames and varied on selector 0 (mostly three of four set), not related to position or speed | ● low nibble; ○ high nibble |
 

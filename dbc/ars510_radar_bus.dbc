@@ -500,7 +500,7 @@ CM_ SG_ 1664 A680_LAT_DIST "Lateral position, left positive, 0.015 m per code (t
 CM_ SG_ 1664 A680_SPEED_OVER_GROUND "Speed over ground, nominal unit; 0 for stationary objects.";
 CM_ SG_ 1664 A680_FLAGS "Two 3-bit enums: A680_CLASS (bits 3-5, exact 0x239 CLASS) and A680_MOTION_STATE (bits 0-2: 0 moving, 1 stationary, 2 oncoming, 3 crossing right, 4 crossing left, 6 stopped after moving).";
 CM_ SG_ 1664 A680_CLASS "Tracker object class, exact copy of 0x239 CLASS: 0 narrow stationary, 1 car, 2 truck, 4 unclassified, 5 crossing, 6 wide stationary, 7 idle (10,248 / 10,249 ACC-car frames across 4 sets).";
-CM_ SG_ 1664 A680_MOTION_STATE "3-bit motion state (427,321 frames, 241 fleet devices): 0 moving forward, 1 stationary, 2 oncoming, 3 crossing right, 4 crossing left, 6 stopped after moving; 5 and 7 never observed.";
+CM_ SG_ 1664 A680_MOTION_STATE "3-bit motion state (406,261 fleet frames across 241 devices + 21,060 owner frames): 0 moving forward, 1 stationary, 2 oncoming, 3 crossing right, 4 crossing left, 6 stopped after moving; 5 and 7 never observed.";
 CM_ SG_ 1664 A680_STATIONARY "Legacy bit-0 view of A680_MOTION_STATE (set on 1 stationary and 3 crossing right).";
 CM_ SG_ 1664 A680_ONCOMING "Legacy bit-1 view of A680_MOTION_STATE (set on 2 oncoming, 3 crossing right, 6 stopped).";
 CM_ SG_ 1664 A680_SEEN_MOVING "Legacy bit-3 view (LSB of A680_CLASS: set for 1 car / 5 crossing, clear for 0 stationary / 2 truck).";

@@ -30,6 +30,7 @@
   "object_680_motion_state": {
     "field": "flags & 7 (bits 0-2, DBC 42|3@0+)",
     "fleet_241_devices_total_frames": 406261,
+    "owner_dec03_total_frames": 21060,
     "values_5_and_7_count": 0,
     "states": {
       "0_moving_forward": {"n": 49030, "pct_v_gt_1mps": 99.10, "pct_v_zero": 0.06},
@@ -37,7 +38,16 @@
       "2_oncoming": {"n": 10367, "pct_v_lt_m1mps": 98.46},
       "3_crossing_right": {"n": 1132, "pct_lat_speed_neg": 99.65, "pct_lat_speed_pos": 0.35},
       "4_crossing_left": {"n": 1281, "pct_lat_speed_pos": 98.75, "pct_lat_speed_neg": 0.94},
-      "6_stopped_after_moving": {"n": 1981, "pct_v_zero": 86.67}
+      "6_stopped_after_moving": {
+        "n": 1981,
+        "pct_v_zero": 86.67,
+        "list_matched_bit2_set_109_3_counts": {
+          "total_matched": 185,
+          "mot_7_stopped_after_moving": 127,
+          "mot_1_slow": 47,
+          "other": 11
+        }
+      }
     }
   },
   "slot_13_3": {

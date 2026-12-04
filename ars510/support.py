@@ -149,7 +149,7 @@ class Object680:
 
     @property
     def seen_moving(self) -> bool:
-        """Legacy bit-3 view (LSB of object_class: set for classes 1 car, 5 crossing, 7 idle; clear for 0 stationary and 2 truck)."""
+        """Legacy bit-3 view (LSB of object_class: set for classes 1, 5, 7; clear for 0, 2, 4, 6)."""
         return bool(self.flags & 0x08)
 
 
