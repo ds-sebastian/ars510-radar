@@ -57,7 +57,7 @@
     "value_7_age1_template": [12472, 12472],
     "value_4_live_crossing_right": {"n": 184, "median_x_m": 13.8, "median_vy_mps": -1.27, "heading_zero_gt_90pct": true},
     "value_2_near_oncoming_or_left": {"n": 509, "y_gt_0_share": 0.908, "median_vx_mps": -15.7},
-    "cross_platform_4_models_5_fw": {
+    "cross_platform_3_models_5_fw": {
       "rlogs": 278,
       "occupied_slots": 610966,
       "values_0_5_6_count": 0,
