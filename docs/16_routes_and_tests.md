@@ -111,6 +111,10 @@ different times: decode exact video frame indices first, then read a projection 
 
 **Targets:** blockage/restriction DIDs `0x1033/2093`, optional voltage/temperature/angles `0x1016/1017/2009`,
 and broadcast status ([13](13_car_bus_messages.md)). Catalog DID meanings are candidates (○) until read on the firmware.
+On firmware `8821F0R03100`, a parked sweep established that `0x0101` (page bitmap) and the five 32-byte `0xXX00` DIDs
+(`0x0100`, `0x0200`, `0x1000`, `0x2000`, `0xF100`) are exact 256-bit supported-DID bitmaps matching all 61 answering
+default-session DIDs (`0x2093` is unsupported, `NRC 0x31`; only `0x0108` returned `NRC 0x22` outside the bitmap;
+[`excursion_oncoming_flip.json`](../data/analysis/summaries/excursion_oncoming_flip.json)).
 
 1. Record a clean startup with normal full-CAN logging, beginning before radar wake-up if possible. Remain parked
    for two minutes; note ignition and dashboard messages. Power-up latency needs a logger that starts before the radar wakes.
