@@ -211,6 +211,8 @@ BO_ 1664 ARS510_A680_OBJECT: 8 RADAR
  SG_ A680_LAT_DIST : 18|11@0- (0.015,0) [-15.36|15.345] "m" RADAR
  SG_ A680_SPEED_OVER_GROUND : 39|10@0+ (0.15,-76.8) [-76.8|76.65] "m/s" RADAR
  SG_ A680_FLAGS : 45|6@0+ (1,0) [0|63] "raw" RADAR
+ SG_ A680_CLASS : 45|3@0+ (1,0) [0|7] "enum" RADAR
+ SG_ A680_MOTION_STATE : 42|3@0+ (1,0) [0|7] "enum" RADAR
  SG_ A680_STATIONARY : 40|1@0+ (1,0) [0|1] "" RADAR
  SG_ A680_ONCOMING : 41|1@0+ (1,0) [0|1] "" RADAR
  SG_ A680_SEEN_MOVING : 43|1@0+ (1,0) [0|1] "" RADAR
@@ -496,10 +498,12 @@ CM_ SG_ 1664 A680_SELECTOR "0 / 1 mostly stationary objects, 3 mostly same-direc
 CM_ SG_ 1664 A680_LONG_DIST "Longitudinal distance; stationary objects close at ego speed with 32 codes per metre.";
 CM_ SG_ 1664 A680_LAT_DIST "Lateral position, left positive, 0.015 m per code (the object list's lateral unit).";
 CM_ SG_ 1664 A680_SPEED_OVER_GROUND "Speed over ground, nominal unit; 0 for stationary objects.";
-CM_ SG_ 1664 A680_FLAGS "Flags: bit 0 stationary, bit 1 oncoming, bit 3 seen moving, bit 2 raw; bits 4 / 5 the tracker class group as on 0x239 (00 car or narrow stationary, 10 truck, 01 unclassified or crossing, 11 wide stationary). 1 = stationary object, 8 = moving vehicle, 9 = stopped vehicle.";
-CM_ SG_ 1664 A680_STATIONARY "Flag bit 0: set on 99 % of objects slower than 0.5 m/s over ground and on 1 % of moving ones.";
-CM_ SG_ 1664 A680_ONCOMING "Flag bit 1: set on 98 % of objects faster than 3 m/s toward ego and on 1 % of the others.";
-CM_ SG_ 1664 A680_SEEN_MOVING "Flag bit 3: set on 86 % of same-direction moving objects and 10 % of stationary ones (with bit 0: a stopped vehicle).";
+CM_ SG_ 1664 A680_FLAGS "Two 3-bit enums: A680_CLASS (bits 3-5, exact 0x239 CLASS) and A680_MOTION_STATE (bits 0-2: 0 moving, 1 stationary, 2 oncoming, 3 crossing right, 4 crossing left, 6 stopped after moving).";
+CM_ SG_ 1664 A680_CLASS "Tracker object class, exact copy of 0x239 CLASS: 0 narrow stationary, 1 car, 2 truck, 4 unclassified, 5 crossing, 6 wide stationary, 7 idle (10,248 / 10,249 ACC-car frames across 4 sets).";
+CM_ SG_ 1664 A680_MOTION_STATE "3-bit motion state (406,261 fleet frames across 241 devices + 21,060 owner frames): 0 moving forward, 1 stationary, 2 oncoming, 3 crossing right, 4 crossing left, 6 stopped after moving; 5 and 7 never observed.";
+CM_ SG_ 1664 A680_STATIONARY "Legacy bit-0 view of A680_MOTION_STATE (set on 1 stationary and 3 crossing right).";
+CM_ SG_ 1664 A680_ONCOMING "Legacy bit-1 view of A680_MOTION_STATE (set on 2 oncoming, 3 crossing right, 6 stopped).";
+CM_ SG_ 1664 A680_SEEN_MOVING "Legacy bit-3 view (LSB of A680_CLASS: set for 1 car / 5 crossing, clear for 0 stationary / 2 truck).";
 CM_ SG_ 1664 A680_LAT_SPEED_CODE "Lateral speed over ground, left positive, about 0.13-0.18 m/s per code (0.15 nominal); 0 on stationary objects.";
 CM_ SG_ 1664 A680_B7_HIGH4 "14 on most frames.";
 CM_ SG_ 1664 A680_B7_LOW4 "0xA with selector 0, 0xF with selector 1 / 3.";

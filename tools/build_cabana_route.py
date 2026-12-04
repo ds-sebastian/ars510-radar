@@ -99,7 +99,7 @@ SIGNAL_COMMENTS = {
     "UNK_183_7": "Bit 183: velocity re-initialisation latch (five sticky per-track latches by age mod 5); bits 184-189 are the low bits of a secondary score byte 184|8 (percent: 100 on 98 % of rows; lower mostly on young tracks, far lateral objects and stationary large vehicles / pedestrians).",
     "UNK_190_10": "Bits 190-191 = top of the secondary score byte 184|8; bits 192-199 are zero.",
     "UNK_168_10": "All ones or all zeros (768 / 832 rare): five sticky per-track latches by age mod 5; a phase latches on a cycle without a near-scan measurement, so most tracks born far out have it set from birth.",
-    "UNK_15_1": "Placeholder flag: set exactly on the age-1 first output whose range, lateral and size codes are placeholders.",
+    "UNK_15_1": "High bit of the 3-bit state field 13|3 (byte 1 >> 5): 13|3 == 7 (111b) marks age-1 placeholder templates; 13|3 == 4 (100b) occurs on rare live crossing-right rows.",
     "UNK_277_11": "Raw; bit 277 rarely set on newborn tracks.",
     # record header
     "UNK_HDR8_5": "Part of the clock code in record bytes 1-4 (little-endian), which equals the 0x85 fine clock // 100.",

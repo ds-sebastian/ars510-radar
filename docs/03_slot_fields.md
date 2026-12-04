@@ -207,7 +207,9 @@ has fallen to 5 (25 %) on the record before and restarts at 15 (106 switches; 4-
 the association confidence `136|4`, length `56|8`, width `216|6` and full byte `272|8` are all zero, and on all 1,253,081 occupied rows
 (700 segments) they are zero together. These rows always have motion code 5, class 1, state 1,
 range code 160 (0 m) and lateral code 2047: the position is a placeholder, while the velocity codes already vary.
-The radar also flags these rows itself: slot bit 15 (`UNK_15_1`) is set exactly on the template rows and never otherwise.
+The radar also flags these rows itself: slot bits `13|3` (`byte 1 >> 5`) read `7` (`111b`) on 100 % of age-1 template
+rows (12,472 / 12,472 across two cars) and never otherwise. (Bit 15 alone is also set on rare live crossing-right rows
+where `13|3 = 4`, so `13|3 == 7` — or `age == 1` with zero size codes — is the exact check.)
 All four attributes are nonzero from age 2. The decoder marks template rows `geometry_valid = False`, so the object-list
 configs (`raw`, `fused`) withhold them. Counts are in
 [`initial_attribute_zeros.json`](../data/analysis/summaries/initial_attribute_zeros.json).
@@ -349,7 +351,7 @@ config withholds it; in the `fused` filter the robust update absorbs it
 
 - **Bit 182: laterally moving pedestrian (◐).** Set on a few percent of pedestrian tracks, mostly pedestrian class (86-100 % on the owner and second car), never camera-associated, and held from record to record. With the car stopped, pedestrian rows that carry it have a clear lateral speed (`74|10` more than 5 codes from zero) on 77-80 % against 10-20 % without it, and sit farther to the side (median 8.2-8.7 m vs 3.4-5.2 m). On fleet logs it is less pedestrian-specific (55 %). The exact threshold is open ([summary](../data/analysis/summaries/slot_bit182_lateral_pedestrian.json)).
 - **Bit 106: predicted outside the field of view (◐).** Set only on predicted rows (`107|1`). Measured rows stay within about ±33° of azimuth near the car, narrowing to ±22-26° beyond 40 m. Predicted rows carry bit 106 on 6-10 % inside that edge and on 75-100 % just beyond it, on the owner car, the second car and fleet cars. Such a row's position is pure extrapolation ([summary](../data/analysis/summaries/slot_bit106_outside_fov.json)).
-- **Raw (listed by bit):** 13. Bits 15, 63 and 239 are decoded above: the age-1 template flag and the most significant bits of length `56|8` and lateral σ `232|8`.
+- **Bits `13|3` (`byte 1 >> 5`, ● structure / value 7, ◐ roles):** takes only `{1, 2, 3, 4, 7}` across > 2.5 M rows on two cars (`0, 5, 6` never occur): `1` normal forward / stationary, `3` oncoming (bit 14), `7` = 100 % age-1 template, `2` rare near-side oncoming / crossing-left, `4` rare live non-age-1 crossing-right (`n = 184`, median x 13.8 m, heading 0; [`object_680_class_motion.json`](../data/analysis/summaries/object_680_class_motion.json)). Bits 63 and 239 are the most significant bits of length `56|8` and lateral σ `232|8`.
 - **Constant in the captured data:** 31, `94|2`, 108, `123|5`, 135, `143|5`, `160|3`, `166|2`, `178|3`, `192|8`, 207,
   `214|2`, `222|2`, 231, 247, 255, `277|11` (zero on all but a handful of rows).
 

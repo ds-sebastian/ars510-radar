@@ -124,22 +124,32 @@ class Object680:
     y_rel: float         # m, left positive, 0.015 m per code (the object list's lateral unit); 11 bits, so +-15.36 m: an object farther
                          # to the side most likely wraps to the opposite side, so |y| above about 13 m is ambiguous
     v_ground: float      # m/s over ground, nominal 0.15 m/s per code (0 for a stationary object)
-    flags: int           # bit 0 stationary, bit 1 oncoming, bit 3 seen moving, bit 2 raw; bits 4 / 5 class group (00 car / narrow stationary, 10 truck, 01 unclassified / crossing, 11 wide stationary)
+    flags: int           # two 3-bit enums: high 3 bits (flags >> 3) = CLASS (exact 0x239 CLASS), low 3 bits (flags & 7) = MOTION_STATE (0 moving, 1 stationary, 2 oncoming, 3 crossing right, 4 crossing left, 6 stopped)
     lat_speed_code: int  # centred lateral speed over ground, about 0.13-0.18 m/s per code (0 on stationary objects)
 
     @property
+    def object_class(self) -> int:
+        """High 3 bits (flags >> 3): exact 0x239 CLASS (0 narrow stationary, 1 car, 2 truck, 4 unclassified, 5 crossing, 6 wide stationary, 7 idle)."""
+        return (self.flags >> 3) & 0x07
+
+    @property
+    def motion_state(self) -> int:
+        """Low 3 bits (flags & 7): 0 moving forward, 1 stationary, 2 oncoming, 3 crossing right, 4 crossing left, 6 stopped after moving."""
+        return self.flags & 0x07
+
+    @property
     def stationary(self) -> bool:
-        """Flag bit 0: set on 99.2 % of objects slower than 0.5 m/s over ground and on 0.7 % of moving ones."""
+        """Legacy bit-0 view (set on motion_state == 1 stationary and 3 crossing right)."""
         return bool(self.flags & 0x01)
 
     @property
     def oncoming(self) -> bool:
-        """Flag bit 1: set on 98.5 % of objects faster than 3 m/s toward ego and on 0.7 % of the others."""
+        """Legacy bit-1 view (set on motion_state == 2 oncoming, 3 crossing right, and 6 stopped)."""
         return bool(self.flags & 0x02)
 
     @property
     def seen_moving(self) -> bool:
-        """Flag bit 3: a vehicle that moves or has moved (86 % of moving objects; with bit 0 a stopped vehicle)."""
+        """Legacy bit-3 view (LSB of object_class: set for classes 1, 5, 7; clear for 0, 2, 4, 6)."""
         return bool(self.flags & 0x08)
 
 

@@ -1,0 +1,61 @@
+{
+  "title": "0x680 FLAGS as 3-bit CLASS + 3-bit MOTION_STATE, and 0x80 slot bits 13|3",
+  "scope": "owner drives, untouched late-2026 owner drives, second car, and 241 public-fleet devices (RAV4 01100/03100, C-HR, Yaris)",
+  "object_680_class": {
+    "field": "flags >> 3 (bits 3-5, DBC 45|3@0+)",
+    "values": {
+      "0": "narrow stationary",
+      "1": "car",
+      "2": "truck",
+      "4": "unclassified",
+      "5": "crossing",
+      "6": "wide stationary",
+      "7": "idle / unknown"
+    },
+    "value_3_count_in_427321_frames": 0,
+    "acc_car_exact_match": {
+      "owner_fresh": [1172, 1172],
+      "owner_dec03_raw": [679, 679],
+      "second_car": [2647, 2647],
+      "fleet_143_devices": [5750, 5751],
+      "total": [10248, 10249]
+    },
+    "non_acc_summary_cars_fleet_182_devices": {
+      "car_template_4_5m_class_1": [9738, 9798],
+      "car_template_4_5m_class_2": 0,
+      "truck_template_12m_class_2": [785, 788],
+      "truck_template_12m_class_1": 0
+    }
+  },
+  "object_680_motion_state": {
+    "field": "flags & 7 (bits 0-2, DBC 42|3@0+)",
+    "fleet_241_devices_total_frames": 406261,
+    "owner_dec03_total_frames": 21060,
+    "values_5_and_7_count": 0,
+    "states": {
+      "0_moving_forward": {"n": 49030, "pct_v_gt_1mps": 99.10, "pct_v_zero": 0.06},
+      "1_stationary": {"n": 342470, "pct_v_zero": 98.32},
+      "2_oncoming": {"n": 10367, "pct_v_lt_m1mps": 98.46},
+      "3_crossing_right": {"n": 1132, "pct_lat_speed_neg": 99.65, "pct_lat_speed_pos": 0.35},
+      "4_crossing_left": {"n": 1281, "pct_lat_speed_pos": 98.75, "pct_lat_speed_neg": 0.94},
+      "6_stopped_after_moving": {
+        "n": 1981,
+        "pct_v_zero": 86.67,
+        "list_matched_bit2_set_109_3_counts": {
+          "total_matched": 185,
+          "mot_7_stopped_after_moving": 127,
+          "mot_1_slow": 47,
+          "other": 11
+        }
+      }
+    }
+  },
+  "slot_13_3": {
+    "field": "0x80 slot bits 13..15 (byte 1 >> 5)",
+    "observed_values": [1, 2, 3, 4, 7],
+    "never_observed": [0, 5, 6],
+    "value_7_age1_template": [12472, 12472],
+    "value_4_live_crossing_right": {"n": 184, "median_x_m": 13.8, "median_vy_mps": -1.27, "heading_zero_gt_90pct": true},
+    "value_2_near_oncoming_or_left": {"n": 509, "y_gt_0_share": 0.908, "median_vx_mps": -15.7}
+  }
+}
