@@ -116,3 +116,5 @@ Cabana DBC's slot layout from it.
 [`excursion_sigma_cohorts.json`](analysis/summaries/excursion_sigma_cohorts.json) supplies the later cohorts of `excursion_sigma_scale.png` (owner held-out drives, the second car held out earlier, the second car's latest batch): RMS of native vRel minus ACC speed by `240|7` code and the observed / Gaussian-predicted far excursion rate per range band and code quartile, with the definitions of `excursion_sigma_scale.json`.
 
 [`sigma_256_264_growth.json`](analysis/summaries/sigma_256_264_growth.json) supplies the `256|8` growth law and `264|8` settling numbers in docs/03, the later 0x680 track-0 counts in docs/05 and the 0x210 TSR-field split in docs/05 and the radar-bus DBC, and the 0x680 bits 4 / 5 class-group counts in docs/05.
+
+[`object_680_class_motion.json`](analysis/summaries/object_680_class_motion.json) supplies the 0x680 `FLAGS` decomposition into 3-bit `CLASS` (`flags >> 3`, exact 0x239 `CLASS`) and 3-bit `MOTION_STATE` (`flags & 7`) in docs/05 and the radar-bus DBC, plus the 0x80 slot `13|3` value counts in docs/03.
