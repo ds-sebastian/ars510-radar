@@ -120,3 +120,5 @@ Cabana DBC's slot layout from it.
 [`object_680_class_motion.json`](analysis/summaries/object_680_class_motion.json) supplies the 0x680 `FLAGS` decomposition into 3-bit `CLASS` (`flags >> 3`, exact 0x239 `CLASS`) and 3-bit `MOTION_STATE` (`flags & 7`) in docs/05 and the radar-bus DBC, plus the 0x80 slot `13|3` value counts in docs/03.
 
 [`excursion_oncoming_flip.json`](analysis/summaries/excursion_oncoming_flip.json) supplies the oncoming vs same-direction excursion sign-flip, attractor depth vs speed, same-cycle `0x680` stationary-clutter proximity, and `32|12` range-hop anatomy counts in docs/07, plus the default-session UDS supported-DID bitmap counts in docs/16.
+
+[`t02_moving_uds_audit.json`](analysis/summaries/t02_moving_uds_audit.json) supplies the T02 moving UDS drive audit on firmware `8821F0R03100` in docs/16 and docs/05: the exhaustive 56-DID moving audit (48 static, 7 dynamic, `0x0108` `NRC 0x22`), `0x1018` vs `0xB4` speed scale and lag, `0x2009` static NVM alignment vs live `0x502` / `0x501`, `0x0102` uptime clock, `0x0103` odometer ticks, and `0x1034` / `0x1035` dynamic observers.
