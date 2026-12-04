@@ -73,7 +73,8 @@ The hook wraps the fork's own Toyota `CarInterface` after it is defined:
   when the radar's early bus-1 frames (0x190 / 0x191 / 0x235 …, from 0.2 s after power-up) are in the fingerprint;
   without them the car is radarless with vision leads instead of a radar that never reports, also when opendbc
   declares the radar itself;
-  the C-HR and Yaris are enabled for testing (same radar frames, [docs/01](../docs/01_radar_bus.md#c-hr-and-yaris)), the
+  the C-HR and Yaris are enabled for testing (same radar frames, [docs/01](../docs/01_radar_bus.md#c-hr-and-yaris);
+  road-verified on a 2020 EU Yaris Hybrid `8821F0D04100` under stock ACC, #248); the
   Yaris sends no 0xB4 wheel speed, which `acc` does not need;
 - **tracks** through `CarInterface.RadarInterface`: `Ars510RadarInterface` for that car, the fork's own
   RadarInterface for every other car. Extra constructor arguments (sunnypilot's `CP_SP`) pass through, and forks
@@ -115,6 +116,7 @@ On the openpilot 10b9e73 used for replays it passes 20 checks. To replay your ow
 |---|---|
 | `expected opendbc/car/toyota/interface.py under …` | pass the openpilot checkout (`/data/openpilot`) or its `opendbc_repo` directly |
 | leads are still vision-only after installing | reboot (a full reboot reloads the Toyota modules); `--check` must show `hook … present`; the car must fingerprint as `TOYOTA_RAV4_TSS2_2022`, `TOYOTA_RAV4_TSS2_2023`, `TOYOTA_CHR_TSS2` or `TOYOTA_YARIS` (a radar-ACC Toyota) |
+| no lead drawn on screen with stock ACC | openpilot / sunnypilot UI draws lead indicators only under openpilot longitudinal, so with stock ACC the radar lead is active but hidden on screen; check `radarState.leadOne.radar` in logs or live telemetry instead (#248) |
 | `radarUnavailable` true on a RAV4 2022 / 2023 with the hook present | `--check` must show `installed files: match this checkout`; an install from before the car-model detection needed the radar firmware in `carFw` or 0x80 / 0x85 on bus 1 during fingerprinting, and a car picked manually (CarrotPilot's car selection, `FINGERPRINT`) at a cold start has neither: `git pull`, install again, reboot |
 | radar leads disappeared after a fork update | the update reset `/data/openpilot`; run the installer again and reboot |
 | `radarUnavailableTemporary` alerts | the radar stopped sending its ACC-target frames for more than 0.5 s, or holds its own fault flag (0x196, a blocked radar); check the wiring / harness and the radar cover; openpilot longitudinal's radar disable keeps bus 1 running on `8821F0R03100` ([docs/01](../docs/01_radar_bus.md#openpilots-radar-disable)), so a log showing bus 1 stopping after the radar's `68 01` response points to other firmware or hardware in the radar line ([docs/08](../docs/08_openpilot_integration.md#checking-a-new-install-on-the-car)) |
