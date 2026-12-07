@@ -7,13 +7,12 @@
 > | where | pull request | state |
 > |---|---|---|
 > | openpilot (opendbc) | [commaai/opendbc#3860](https://github.com/commaai/opendbc/pull/3860) | open, ready for review, CI green |
-> | StarPilot 7.0 | [StarPilotHQ/StarPilot#329](https://github.com/StarPilotHQ/StarPilot/pull/329) | **merged**: 7.0 runs `acc` on the RAV4 2022 / 2023, also with alpha long and no CAN filter |
-> | StarPilot 7.0: C-HR, Yaris, PCS alarm, fault flag | [StarPilotHQ/StarPilot#354](https://github.com/StarPilotHQ/StarPilot/pull/354) | open; StarPilot reviews through a ticket in its Discord |
+> | StarPilot 7.0 | [#329](https://github.com/StarPilotHQ/StarPilot/pull/329), [#354](https://github.com/StarPilotHQ/StarPilot/pull/354) | **in StarPilot's `testing` branch** (7.0): `acc` on the RAV4 2022 / 2023, C-HR and Yaris, also with alpha long and no CAN filter, with the PCS alarm and fault flag ([GitLab mirror](https://gitlab.com/StarPilotHQ/starpilot)) |
 > | sunnypilot | [sunnypilot/opendbc#563](https://github.com/sunnypilot/opendbc/pull/563) | open, waiting for review |
 > | FrogPilot | [FrogAi/FrogPilot#324](https://github.com/FrogAi/FrogPilot/pull/324) | open, waiting for review |
 > | any fork, today | [`openpilot/install.py`](openpilot/README.md) | installs `acc` on openpilot, sunnypilot, StarPilot and CarrotPilot without waiting for a merge |
 >
-> Once merged, each fork gets the same parser as #3860 (StarPilot needs #354 for the C-HR and Yaris): the radar's ACC target as one radar point, its PCS alarm as `stockFcw`, and
+> StarPilot already ships it; once merged, the others get the same parser as #3860: the radar's ACC target as one radar point, its PCS alarm as `stockFcw`, and
 > `radarUnavailableTemporary` while the radar's fault flag is held, on the RAV4 2022-25, C-HR and Yaris. **Left out on
 > purpose: the lateral-distance unwrap** (a target more than 21 m to the left reads 41 m too far right; in replay it changed
 > no planner output, [17](docs/17_upstream.md#towards-an-upstream-comma-interface)); the installer's `acc` file has it.
