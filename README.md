@@ -1,16 +1,26 @@
 # ARS510 radar for openpilot
 
-> **Upstream pull request: [commaai/opendbc#3860](https://github.com/commaai/opendbc/pull/3860)** (ready for review)
-> adds the `acc` parser to opendbc. Once merged, stock openpilot gets radar leads on the radar-ACC Toyotas without this repo's
-> installer. Follow it there for review comments and merge status. It carries the ACC target as one radar point, the
-> radar's PCS alarm as `stockFcw`, and `radarUnavailableTemporary` while the radar's fault flag is held. **Left out on
+> **The pull requests already exist.** To get the `acc` parser into openpilot or a fork, there is nothing new to
+> write: the fork's maintainers need to review and merge the pull request below. Comment there with a test report
+> (car, firmware, drive) rather than asking for a new port. Follow each link for its live status.
+>
+> | where | pull request | state |
+> |---|---|---|
+> | openpilot (opendbc) | [commaai/opendbc#3860](https://github.com/commaai/opendbc/pull/3860) | open, ready for review, CI green |
+> | StarPilot 7.0 | [StarPilotHQ/StarPilot#329](https://github.com/StarPilotHQ/StarPilot/pull/329) | **merged**: 7.0 runs `acc` on the RAV4 2022 / 2023, also with alpha long and no CAN filter |
+> | StarPilot 7.0: C-HR, Yaris, PCS alarm, fault flag | [StarPilotHQ/StarPilot#354](https://github.com/StarPilotHQ/StarPilot/pull/354) | open; StarPilot reviews through a ticket in its Discord |
+> | sunnypilot | [sunnypilot/opendbc#563](https://github.com/sunnypilot/opendbc/pull/563) | open, waiting for review |
+> | FrogPilot | [FrogAi/FrogPilot#324](https://github.com/FrogAi/FrogPilot/pull/324) | open, waiting for review |
+> | any fork, today | [`openpilot/install.py`](openpilot/README.md) | installs `acc` on openpilot, sunnypilot, StarPilot and CarrotPilot without waiting for a merge |
+>
+> Once merged, each fork gets the same parser as #3860 (StarPilot needs #354 for the C-HR and Yaris): the radar's ACC target as one radar point, its PCS alarm as `stockFcw`, and
+> `radarUnavailableTemporary` while the radar's fault flag is held, on the RAV4 2022-25, C-HR and Yaris. **Left out on
 > purpose: the lateral-distance unwrap** (a target more than 21 m to the left reads 41 m too far right; in replay it changed
-> no planner output, [17](docs/17_upstream.md#towards-an-upstream-comma-interface)); the installer's `acc` file has it. The fork pull
-> requests (StarPilot, sunnypilot, FrogPilot) carry the same as #3860.
+> no planner output, [17](docs/17_upstream.md#towards-an-upstream-comma-interface)); the installer's `acc` file has it.
 
 > **Status: the `acc` parser is done.** Everything it reads is decoded bit for bit and confirmed (●): the radar's ACC
 > target (distance, lateral position, closing speed, target ID, cycle clock) and its PCS alarm; the radar's fault flag is
-> likely (◐). It is the one installable profile here, the upstream pull request above and the fork pull requests.
+> likely (◐). It is the one installable profile here and the parser in every pull request above.
 > What is still open is research it does not depend on: the raw object list's far-range speed excursions
 > ([07](docs/07_velocity_excursions.md)) and a physical speed reference for moving targets, plus road miles on the C-HR
 > and Yaris.
