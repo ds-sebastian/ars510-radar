@@ -33,6 +33,7 @@ PROFILE = PROFILES["acc"]
 
 ARS510_PLATFORMS = {"TOYOTA_RAV4_TSS2_2022", "TOYOTA_RAV4_TSS2_2023", "TOYOTA_CHR_TSS2", "TOYOTA_YARIS"}
 
+PCS_STALE_UPDATES = 50  # car interface updates (100 Hz) after the last 0x100 frame before its alarm no longer counts
 EMPTY_PERIOD = 5  # while the fault flag holds, report every 5th update (card calls update at 100 Hz -> 20 Hz)
 
 
@@ -149,12 +150,15 @@ def hook_car_interface(car_interface):
     ret = fork_update(self, can_packets, *args, **kwargs)
     if is_ars510(self.CP):
       # as the carstate in upstream/opendbc_ars510.patch, read from the raw frames so a quiet 0x100 can't mark CAN invalid
+      seen = False
       for _, frames in can_packets:
         for address, dat, src in frames:
           if address == PCS_STATE_ADDR and src == RADAR_BUS:
-            self.ars510_pcs_alarm = pcs_alarm(dat)
+            self.ars510_pcs_alarm, seen = pcs_alarm(dat), True
+      # 0x100 comes at 10 Hz: a held alarm expires 0.5 s (50 updates) after the frames stop
+      self.ars510_pcs_age = 0 if seen else getattr(self, "ars510_pcs_age", PCS_STALE_UPDATES) + 1
       cs = ret[0] if isinstance(ret, tuple) else ret  # sunnypilot and StarPilot return (CarState, extra)
-      cs.stockFcw = cs.stockFcw or getattr(self, "ars510_pcs_alarm", False)
+      cs.stockFcw = cs.stockFcw or (self.ars510_pcs_age < PCS_STALE_UPDATES and getattr(self, "ars510_pcs_alarm", False))
     return ret
 
   car_interface._get_params = staticmethod(_get_params)

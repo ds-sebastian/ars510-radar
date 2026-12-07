@@ -50,11 +50,20 @@ def check_acc_profile(RI, check) -> None:
   rate = len(outs) / ((max(steps) - 50) / 100)
   check(14 <= rate <= 19, f"acc: RadarData once per radar cycle, ~16.6 Hz (got {rate:.1f} Hz)")
   check(all(not any(o.errors.to_dict().values()) for o, _ in outs), "acc: no error flags while the target frames arrive")
-  match = [len(o.points) == (want is not None) and (want is None or (o.points[0].trackId == want.target_id and
+  prev, same_track = None, []
+  for o, want in outs:  # one trackId while the radar keeps its TARGET_ID, a new one when it changes or the target goes
+    if o.points and want is not None:
+      if prev is not None:
+        same_track.append((o.points[0].trackId == prev[1]) == (want.target_id == prev[0]))
+      prev = (want.target_id, o.points[0].trackId)
+    else:
+      prev = None
+  match = [len(o.points) == (want is not None) and (want is None or (
            abs(o.points[0].dRel - want.d_rel) < 0.03 and abs(o.points[0].yRel - want.y_rel) < 0.011 and
            abs(o.points[0].vRel - want.v_rel) < 0.13)) for o, want in outs]
   n_pts = sum(len(o.points) for o, _ in outs)
-  check(all(match) and n_pts > 100, f"acc: the one point equals the decoded ACC target (id, dRel, yRel left-positive, vRel) "
+  check(all(match) and all(same_track) and n_pts > 100, f"acc: the one point equals the decoded ACC target (dRel, yRel left-positive, vRel; "
+        f"a new trackId only for a new target) "
         f"on every output ({sum(match)}/{len(match)}, {n_pts} points)")
   silent = [RI.update([(t_ns + i * 10_000_000, [])]) for i in range(1, 101)]  # 1 s after the target frames stop
   t_ns += 100 * 10_000_000

@@ -34,36 +34,43 @@ class RadarInterface(RadarInterfaceBase):
   def __init__(self, CP, *args, **kwargs):  # forks pass more (sunnypilot: CP_SP)
     super().__init__(CP, *args, **kwargs)
     self.rcp = CANParser(RADAR_DBC, [("ACC_TARGET_1", 50), ("ACC_TARGET_2", 50), ("ACC_TARGET_3", 50)], 1)
-    self.trigger_msg = 0x237
+    self.trigger_msg = 0x239  # ACC_TARGET_3, the last of the ACC target frames, carries the radar's cycle clock
     self.updated_messages = set()
     self.cycle = 0
     self.lat_wrapped = False
+    self.target_id = None  # the radar's TARGET_ID of the published track, to tell a new target from the same one
+    self.track = 0  # published trackId: a new one for each new target, as the radar's 6-bit TARGET_ID is reused
 
   def update(self, can_strings):
     self.updated_messages.update(self.rcp.update(can_strings))
     for _, frames in can_strings:  # CANParser keeps signals, not the payload the check byte covers
       for address, dat, src in frames:
-        if address == self.trigger_msg and src == 1 and len(dat) == 8:
+        if address == 0x237 and src == 1 and len(dat) == 8:
           self.lat_wrapped = lat_dist_wrapped(dat)
     if self.trigger_msg not in self.updated_messages:
       return None
+    updated, self.updated_messages = self.updated_messages, set()
     cycle = self.rcp.vl["ACC_TARGET_3"]["TIMESTAMP"]
     if cycle == self.cycle:  # the frames repeat at 50 Hz: one report per 60 ms radar cycle
       return None
+    if self.rcp.can_valid and not {0x235, 0x237} <= updated:
+      return None  # wait for this cycle's ACC_TARGET_1 / 2; they repeat every 20 ms
     self.cycle = cycle
-    self.updated_messages.clear()
 
     ret = RadarData()
+    target, position = self.rcp.vl["ACC_TARGET_1"], self.rcp.vl["ACC_TARGET_2"]
     if not self.rcp.can_valid:
       ret.errors.canError = True
-      return ret
-
-    target, position = self.rcp.vl["ACC_TARGET_1"], self.rcp.vl["ACC_TARGET_2"]
-    if target["STATE"] == 5 and position["PRESENT"]:  # 1 = idle, with every field zero
+    elif target["STATE"] == 5 and position["PRESENT"]:  # 1 = idle, with every field zero
+      if int(target["TARGET_ID"]) != self.target_id:  # a new target, or the same ID after a cycle without one
+        self.target_id = int(target["TARGET_ID"])
+        self.track += 1
       pt = RadarData.RadarPoint()
-      pt.trackId = int(target["TARGET_ID"])
+      pt.trackId = self.track
       pt.dRel = position["LONG_DIST"]
       pt.yRel = position["LAT_DIST"] + LAT_WRAP_M * self.lat_wrapped
       pt.vRel = target["REL_SPEED"]
       ret.points = [pt]  # assigned as a list: forks with capnp-backed structs (sunnypilot) take list assignment only
+    if not ret.points:
+      self.target_id = None
     return ret

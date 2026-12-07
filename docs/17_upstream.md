@@ -48,7 +48,13 @@ commit:
   per radar cycle: its trigger is ACC_TARGET_3 (0x239), the last of the ACC target frames, and the radar's cycle clock
   in it (`TIMESTAMP`) must have advanced. The frames repeat at 50 Hz, and radard accepts `liveTracks` only at 8-24 Hz. The clock advances once per
   60 ms cycle, with or without a target, so reports go out at 16.6 Hz: empty when there is no target, nothing when the
-  radar stops sending. There is no point while the frames are invalid (a stale or bad counter).
+  radar stops sending. There is no point while the frames are invalid (a stale or bad counter). A cycle is published
+  only once that 20 ms repeat also carried ACC_TARGET_1 and ACC_TARGET_2, so a dropped position frame can't pair a new
+  target with the previous position (the next repeat publishes the cycle; in 58 recorded minutes 0.2 % of cycles went
+  out 10-23 ms later, with the same values). `trackId` counts up: a new track for a new `TARGET_ID` or after a cycle
+  without a target, because the radar's 6-bit `TARGET_ID` comes back for a reacquired target (5 times in those 58
+  minutes) and openpilot track IDs are never reused. The carstate's PCS alarm counts only within 0.5 s of the last
+  0x100 frame, as that message is optional.
 - **Fault flag: in the patch.** While EVENT_STATE RADAR_FAULT (0x196 byte 1 bit 0) is set on two or more consecutive cycles,
   the interface reports `radarUnavailableTemporary` with no point; the single set cycle at power-up is ignored. The
   radar holds the flag while it reports itself blocked; across comma's public fleet logs that happened only in six blocked
