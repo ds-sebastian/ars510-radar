@@ -204,7 +204,7 @@ with a covered or dirty radar shows which candidate reacts, and "PCS on" reports
 | relay stage | radar bus (input) | car bus (output) | status |
 |---|---|---|---|
 | idle link | records arriving | idle 0x283 (33 Hz) and 0x344 (20 Hz), continuous | ● recorded (O5) |
-| alarm / FCW | 0x100 byte 0 = 0x02 (radar enabled) | 0x283 `PCSNOCHG`, 0x344 `PCSALM`, 0x411 FCW | ● 9 alarms (U3, O8 and 7 in the fleet logs); the installer forwards it as `stockFcw`; the 0x100 flag of a disabled radar is a recording to make |
+| alarm / FCW | 0x100 byte 0 = 0x02 (radar enabled) | 0x283 `PCSNOCHG`, 0x344 `PCSALM`, 0x411 FCW | ● 9 alarms (U3, O8 and 7 in the fleet logs); the installer forwards it as `stockFcw`; with the radar disabled, ◐ expected to fire (its threat stages keep running on bus 1, [13](13_car_bus_messages.md#openpilot-longitudinal-filter-or-disable)), no alarm recorded yet |
 | pre-fill, brake assist | none found: no bus-1 bit steps with `PBATRGR` (4 events); only the event pair was active | 0x344 `PBATRGR`, echoed in 0x366 byte 1 bit 0 and 0x33E byte 6 bit 7 (fleet, 4 events); pre-fill not set in any recorded frame | ◐ brake-assist trigger on the car bus only |
 | autonomous braking | to record | 0x283 `FORCE` / `STATE` 3, 0x344 `DSS1GDRV`: values and sequence to record | ○ |
 
@@ -221,8 +221,10 @@ What this means for a build today:
   only with bytes 0-5 zero, so even this frame needs the relay's own panda rule.
 - **The installer forwards the alarm as `stockFcw`.** It reads 0x100 on bus 1 (the power-up `FF FF` frame ignored) and
   sets `carState.stockFcw`, as opendbc does from 0x411 with the radar enabled. Upstream, this is kept out of
-  [commaai/opendbc#3860](https://github.com/commaai/opendbc/pull/3860) as a follow-up PR gated on `DISABLE_RADAR`,
-  since 0x411 already carries FCW while the radar is enabled and whether 0x100 still fires under radar disable is not yet observed. It is read-only on the car bus, and with
+  [commaai/opendbc#3860](https://github.com/commaai/opendbc/pull/3860) for a separate follow-up PR gated on
+  `DISABLE_RADAR`, since 0x411 already carries FCW while the radar is enabled. With the radar disabled, 0x100 is expected
+  to keep firing (◐, inferred): the disable switches off only the car-bus output, and the radar's bus 1 and its threat
+  stages keep running ([13](13_car_bus_messages.md#openpilot-longitudinal-filter-or-disable)); no alarm under the disable has been recorded yet. It is read-only on the car bus, and with
   the radar disabled every drive now logs the alarm if it fires. openpilot's `stockFcw` event has no alert. Giving it
   one (`VisualAlert.fcw`) is an openpilot-side change, and the dash would follow: with the radar disabled, opendbc
   already sends the FCW in 0x411 whenever an alert carries `VisualAlert.fcw`.

@@ -13,7 +13,7 @@
 > | any fork, today | [`openpilot/install.py`](openpilot/README.md) | installs `acc` on openpilot, sunnypilot, StarPilot and CarrotPilot without waiting for a merge |
 >
 > StarPilot already ships it; once merged, the others get the same parser as #3860: the radar's ACC target as one radar point and
-> `radarUnavailableTemporary` while the radar's fault flag is held, on the RAV4 2022-25, C-HR and Yaris (the fork PRs and installer also forward the radar's bus-1 PCS alarm as `stockFcw`, kept out of #3860 for a follow-up PR). **Left out on
+> `radarUnavailableTemporary` while the radar's fault flag is held, on the RAV4 2022-25, C-HR and Yaris (the fork PRs and installer also forward the radar's bus-1 PCS alarm as `stockFcw`, kept out of #3860 for a separate follow-up PR). **Left out on
 > purpose: the lateral-distance unwrap** (a target more than 21 m to the left reads 41 m too far right; in replay it changed
 > no planner output, [17](docs/17_upstream.md#towards-an-upstream-comma-interface)); the installer's `acc` file has it.
 
