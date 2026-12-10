@@ -220,9 +220,9 @@ What this means for a build today:
   `STATE` 4 with no force for 0.3-2.5 s (five times, three cars; its meaning is open). Upstream panda lets openpilot send 0x283
   only with bytes 0-5 zero, so even this frame needs the relay's own panda rule.
 - **The installer forwards the alarm as `stockFcw`.** It reads 0x100 on bus 1 (the power-up `FF FF` frame ignored) and
-  sets `carState.stockFcw`, as opendbc does from 0x411 with the radar enabled. The opendbc form, a radar-bus parser in
-  Toyota's carstate that doesn't require the message, is part of [commaai/opendbc#3860](https://github.com/commaai/opendbc/pull/3860)
-  ([`upstream/opendbc_ars510.patch`](../upstream/opendbc_ars510.patch)). It is read-only on the car bus, and with
+  sets `carState.stockFcw`, as opendbc does from 0x411 with the radar enabled. Upstream, this is kept out of
+  [commaai/opendbc#3860](https://github.com/commaai/opendbc/pull/3860) as a follow-up PR gated on `DISABLE_RADAR`,
+  since 0x411 already carries FCW while the radar is enabled and whether 0x100 still fires under radar disable is not yet observed. It is read-only on the car bus, and with
   the radar disabled every drive now logs the alarm if it fires. openpilot's `stockFcw` event has no alert. Giving it
   one (`VisualAlert.fcw`) is an openpilot-side change, and the dash would follow: with the radar disabled, opendbc
   already sends the FCW in 0x411 whenever an alert carries `VisualAlert.fcw`.

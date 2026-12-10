@@ -1,49 +1,18 @@
-diff --git a/opendbc/car/toyota/carstate.py b/opendbc/car/toyota/carstate.py
-index 1724e746..26863d17 100644
---- a/opendbc/car/toyota/carstate.py
-+++ b/opendbc/car/toyota/carstate.py
-@@ -29,6 +29,8 @@ class CarState(CarStateBase):
-     self.eps_torque_scale = EPS_SCALE[CP.carFingerprint] / 100.
-     self.cluster_speed_hyst_gap = CV.KPH_TO_MS / 2.
-     self.cluster_min_speed = CV.KPH_TO_MS / 2.
-+    self.pcs_ts = 0
-+    self.pcs_updates_since = 0
+diff --git a/opendbc/car/toyota/interface.py b/opendbc/car/toyota/interface.py
+index 2090e7f0..3fb96f8a 100644
+--- a/opendbc/car/toyota/interface.py
++++ b/opendbc/car/toyota/interface.py
+@@ -90,7 +90,7 @@ class CarInterface(CarInterfaceBase):
  
-     if CP.flags & ToyotaFlags.SECOC.value:
-       self.shifter_values = can_define.dv["GEAR_PACKET_HYBRID"]["GEAR"]
-@@ -150,6 +152,17 @@ class CarState(CarStateBase):
-       self.acc_type = cp_acc.vl["ACC_CONTROL"]["ACC_TYPE"]
-       ret.stockFcw = bool(cp_acc.vl["PCS_HUD"]["FCW"])
+     ret.radarUnavailable = Bus.radar not in DBC[candidate]
  
-+    # radar-ACC cars: the radar also reports its PCS alarm on its own bus, which keeps running when openpilot disables the radar
-+    if self.CP.flags & ToyotaFlags.RADAR_ACC:
-+      cp_radar = can_parsers[Bus.radar]
-+      # PCS_STATE comes at 10 Hz and is not required, so a held alarm expires 0.5 s (50 updates) after the message stops
-+      pcs_ts = cp_radar.ts_nanos["PCS_STATE"]["PCS_ALARM"]
-+      self.pcs_updates_since = 0 if pcs_ts != self.pcs_ts else self.pcs_updates_since + 1
-+      self.pcs_ts = pcs_ts
-+      pcs = cp_radar.vl["PCS_STATE"]
-+      pcs_fresh = pcs_ts > 0 and self.pcs_updates_since < 50
-+      ret.stockFcw = ret.stockFcw or bool(pcs_fresh and pcs["PCS_ALARM"] and pcs["POWER_UP"] == 0)
-+
-     # some TSS2 cars have low speed lockout permanently set, so ignore on those cars
-     # these cars are identified by an ACC_TYPE value of 2.
-     # TODO: it is possible to avoid the lockout and gain stop and go if you
-@@ -204,7 +217,11 @@ class CarState(CarStateBase):
-       ("BLINKERS_STATE", float('nan')),
-     ]
+-    # since we don't yet parse radar on TSS2 radar-based ACC cars, gate longitudinal behind alpha toggle
++    # TSS2 radar-based ACC cars require disabling the radar for openpilot longitudinal, so gate behind alpha toggle
+     if ret.flags & ToyotaFlags.RADAR_ACC:
+       ret.alphaLongitudinalAvailable = True
  
--    return {
-+    parsers = {
-       Bus.pt: CANParser(DBC[CP.carFingerprint][Bus.pt], pt_messages, 0),
-       Bus.cam: CANParser(DBC[CP.carFingerprint][Bus.pt], [], 2),
-     }
-+    if CP.flags & ToyotaFlags.RADAR_ACC:
-+      # not required (nan), so a quiet radar bus never makes CAN invalid
-+      parsers[Bus.radar] = CANParser(DBC[CP.carFingerprint][Bus.radar], [("PCS_STATE", float('nan'))], 1)
-+    return parsers
 diff --git a/opendbc/car/toyota/radar_interface.py b/opendbc/car/toyota/radar_interface.py
-index 3a445be2..2de9f4dc 100755
+index 3a445be2..6c27cb3b 100755
 --- a/opendbc/car/toyota/radar_interface.py
 +++ b/opendbc/car/toyota/radar_interface.py
 @@ -7,6 +7,11 @@ from opendbc.car.interfaces import RadarInterfaceBase
@@ -58,7 +27,7 @@ index 3a445be2..2de9f4dc 100755
    if CP.flags & ToyotaFlags.TSS2:
      RADAR_A_MSGS = list(range(0x180, 0x190))
      RADAR_B_MSGS = list(range(0x190, 0x1a0))
-@@ -22,6 +27,16 @@ def _create_radar_can_parser(CP):
+@@ -22,6 +27,15 @@ def _create_radar_can_parser(CP):
  class RadarInterface(RadarInterfaceBase):
    def __init__(self, CP):
      super().__init__(CP)
@@ -67,15 +36,14 @@ index 3a445be2..2de9f4dc 100755
 +    self.rcp = None if CP.radarUnavailable else _create_radar_can_parser(CP)
 +    if self.use_ars510:
 +      self.trigger_msg = 0x239  # ACC_TARGET_3, last of the ACC target frames, carries the radar's cycle clock
-+      self.ars510_cycle = 0
-+      self.ars510_target_id = None  # the radar's TARGET_ID of the published track, to tell a new target from the same one
++      self.ars510_cycle = None
 +      self.ars510_fault_cycles = 0
 +      return
 +
      if CP.flags & ToyotaFlags.TSS2:
        self.RADAR_A_MSGS = list(range(0x180, 0x190))
        self.RADAR_B_MSGS = list(range(0x190, 0x1a0))
-@@ -31,10 +46,51 @@ class RadarInterface(RadarInterfaceBase):
+@@ -31,10 +45,54 @@ class RadarInterface(RadarInterfaceBase):
  
      self.valid_cnt = {key: 0 for key in self.RADAR_A_MSGS}
  
@@ -91,35 +59,38 @@ index 3a445be2..2de9f4dc 100755
 +    cycle = rcp.vl['ACC_TARGET_3']['TIMESTAMP']
 +    if cycle == self.ars510_cycle:
 +      return None
-+    if rcp.can_valid and not {0x235, 0x237} <= updated_messages:
++
++    can_valid = rcp.can_valid
++    if can_valid and not (0x235 in updated_messages and 0x237 in updated_messages):
 +      return None  # wait for this cycle's ACC_TARGET_1 / 2; they repeat every 20 ms
 +    self.ars510_cycle = cycle
 +
 +    ret = RadarData()
-+    if not rcp.can_valid:
++    if not can_valid:
 +      ret.errors.canError = True
++      self.pts.clear()
 +    elif self.ars510_fault_cycles >= 2:
 +      ret.errors.radarUnavailableTemporary = True
++      self.pts.clear()
 +    else:
-+      ret.points = self._ars510_points(rcp)
-+    if not ret.points:
-+      self.ars510_target_id = None
-+    return ret
++      target, position = rcp.vl['ACC_TARGET_1'], rcp.vl['ACC_TARGET_2']
++      if target['STATE'] == 5 and position['PRESENT']:  # 1 = idle, with every field zero
++        # a new track for a new target or after a cycle without one; the radar's 6-bit TARGET_ID is reused
++        target_id = int(target['TARGET_ID'])
++        if target_id not in self.pts:
++          pt = RadarData.RadarPoint()
++          pt.trackId = self.track_id
++          self.track_id += 1
++          self.pts = {target_id: pt}
++        pt = self.pts[target_id]
++        pt.dRel = position['LONG_DIST']
++        pt.yRel = position['LAT_DIST']
++        pt.vRel = target['REL_SPEED']
++      else:
++        self.pts.clear()
 +
-+  def _ars510_points(self, rcp):
-+    target, position = rcp.vl["ACC_TARGET_1"], rcp.vl["ACC_TARGET_2"]
-+    if not (target["STATE"] == 5 and position["PRESENT"]):  # 1 = idle, with every field zero
-+      return []
-+    # a new track for a new target or after a cycle without one; the radar's 6-bit TARGET_ID is reused
-+    if int(target["TARGET_ID"]) != self.ars510_target_id:
-+      self.ars510_target_id = int(target["TARGET_ID"])
-+      self.track_id += 1
-+    pt = RadarData.RadarPoint()
-+    pt.trackId = self.track_id
-+    pt.dRel = position["LONG_DIST"]
-+    pt.yRel = position["LAT_DIST"]
-+    pt.vRel = target["REL_SPEED"]
-+    return [pt]
++    ret.points = list(self.pts.values())
++    return ret
 +
    def _update(self, rcp, updated_messages):
 +    if self.use_ars510:

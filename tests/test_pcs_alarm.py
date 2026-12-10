@@ -13,8 +13,7 @@ def test_pcs_alarm():
     assert not pcs_alarm(b"")
 
 
-def test_upstream_patch_reads_the_same_bits():
-    # carstate checks PCS_ALARM (byte 0 bit 1) and POWER_UP == 0 (byte 1), the same rule as pcs_alarm()
+def test_upstream_patch_documents_the_same_bits():
+    # the DBC in the upstream patch defines PCS_ALARM (byte 0 bit 1) and POWER_UP (byte 1), the same bits pcs_alarm() reads
     patch = PATCH.read_text()
     assert ' SG_ PCS_ALARM : 1|1@0+ (1,0) [0|1] "" XXX' in patch and '+ SG_ POWER_UP : 15|8@0+ (1,0) [0|255] "" XXX' in patch
-    assert 'pcs["PCS_ALARM"] and pcs["POWER_UP"] == 0' in patch and '[("PCS_STATE", float(\'nan\'))]' in patch

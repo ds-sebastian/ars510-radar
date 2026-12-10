@@ -6,12 +6,12 @@ comments and merge status. It is prepared as the
 [`ars510-acc`](https://github.com/commaai/opendbc/compare/master...ds-sebastian:opendbc:ars510-acc) branch on a fork of
 opendbc, on top of opendbc master: the ACC target inline in the Toyota `radar_interface.py`, the DBC
 `toyota_tss2_ars510.dbc`, the radar DBC for the radar-ACC platforms (RAV4 2022-25, C-HR, Yaris) in `values.py`,
-`stockFcw` from the radar's PCS alarm in `carstate.py`, and `radarUnavailableTemporary` while the radar's fault flag
+and `radarUnavailableTemporary` while the radar's fault flag
 (0x196) is held, as Toyota's other TSS2 radars report through STATUS_MSG.
 
 `upstream/opendbc_ars510.patch` is that branch as one patch, and `upstream/toyota_tss2_ars510.dbc` is its
-DBC. It also has Toyota's carstate set `stockFcw` from the radar's PCS alarm on
-the radar bus ([15](15_aeb_pcs.md#where-a-relay-stands-for-developers)). [`upstream/ars510_acc_target.py`](../upstream/ars510_acc_target.py) is the same logic as a standalone file, which the
+DBC. The bus-1 PCS alarm (`stockFcw` from 0x100) is kept out of #3860 for a follow-up PR once observed under
+radar disable ([15](15_aeb_pcs.md#where-a-relay-stands-for-developers)); the installer and fork PRs still carry it. [`upstream/ars510_acc_target.py`](../upstream/ars510_acc_target.py) is the same logic as a standalone file, which the
 installer's `acc` profile runs on forks. CI tests the
 standalone files and checks the patch against the DBC and the standalone logic.
 
@@ -53,8 +53,8 @@ commit:
   target with the previous position (the next repeat publishes the cycle; in 58 recorded minutes 0.2 % of cycles went
   out 10-23 ms later, with the same values). `trackId` counts up: a new track for a new `TARGET_ID` or after a cycle
   without a target, because the radar's 6-bit `TARGET_ID` comes back for a reacquired target (5 times in those 58
-  minutes) and openpilot track IDs are never reused. The carstate's PCS alarm counts only within 0.5 s of the last
-  0x100 frame, as that message is optional.
+  minutes) and openpilot track IDs are never reused. `self.pts` is keyed by `TARGET_ID` (reusing the `RadarPoint`
+  while tracking the same target) and `rcp.can_valid` is evaluated once per cycle.
 - **Fault flag: in the patch.** While EVENT_STATE RADAR_FAULT (0x196 byte 1 bit 0) is set on two or more consecutive cycles,
   the interface reports `radarUnavailableTemporary` with no point; the single set cycle at power-up is ignored. The
   radar holds the flag while it reports itself blocked; across comma's public fleet logs that happened only in six blocked
