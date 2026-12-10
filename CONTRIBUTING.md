@@ -11,7 +11,7 @@ Thanks for helping. There are three ways in, from least to most involved:
 
 - `main` only changes through pull requests. Branch from `main` (or fork the repo), one topic per branch, and open a
   PR. Branch names: `fix/…`, `feat/…`, `docs/…`, `research/…`, `integration/…`.
-- CI runs on every PR: `pytest`, `tools/check_structure.py`, `tools/check_privacy.py` and `ruff check upstream/`. A PR merges when CI is
+- CI runs on every PR: `pytest`, `tools/check_structure.py`, `tools/check_privacy.py`, `tools/check_links.py` and `ruff check upstream/`. A PR merges when CI is
   green and the maintainer (@ds-sebastian) has reviewed it. PRs are squash-merged.
 - Keep PRs small and self-contained: code, tests and the docs that describe the change travel together.
 
@@ -19,7 +19,7 @@ Thanks for helping. There are three ways in, from least to most involved:
 git clone https://github.com/ds-sebastian/ars510-radar && cd ars510-radar
 python -m venv .venv && . .venv/bin/activate && pip install -e .[dev]
 git checkout -b fix/short-description
-pytest && python tools/check_structure.py && python tools/check_privacy.py
+pytest && python tools/check_structure.py && python tools/check_privacy.py && python tools/check_links.py
 ```
 
 ## Testing on your car

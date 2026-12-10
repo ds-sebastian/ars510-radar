@@ -31,6 +31,7 @@ pip install -e .[dev]
 pytest                              # must pass
 python tools/check_structure.py     # CRC and layout evidence on the bundled samples; must pass
 python tools/check_privacy.py       # keeps route/dongle IDs, VINs, GPS, local paths out; must pass
+python tools/check_links.py         # verifies relative markdown links and heading anchors; must pass
 ruff check upstream/                # the openpilot file follows opendbc's ruff rules (CI)
 ```
 
