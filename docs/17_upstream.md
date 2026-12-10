@@ -262,7 +262,7 @@ Numbers: [`upstream_case.json`](../data/analysis/summaries/upstream_case.json),
 ## Toyota dash LTA icon and follow-up dots
 
 This radar-independent proposal (with its opendbc and StarPilot patches) is in
-[toyota-openpilot-research, docs 07](https://github.com/ds-sebastian/toyota-openpilot-research/blob/main/docs/07_dash_lta_display.md).
+[toyota-openpilot-research: dash LTA display](https://github.com/ds-sebastian/toyota-openpilot-research/blob/main/docs/dash/lta_display.md).
 
 ## What radard gets from other radars
 

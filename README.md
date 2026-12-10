@@ -45,10 +45,10 @@ bus, and the integration selects the parser by the car model ([01](docs/01_radar
 | Toyota RAV4 / RAV4 Hybrid 2022 | `TOYOTA_RAV4_TSS2_2022` | `8821F0R01100`, `8821F0R03100` | ● the decode, replays and road drives (owner's car) |
 | Toyota RAV4 / RAV4 Hybrid 2023-25 | `TOYOTA_RAV4_TSS2_2023` | `8821F0R03100` | ● replays and road drives (a second driver's 2025 Hybrid) |
 | Toyota C-HR 2021, C-HR Hybrid 2021-22 | `TOYOTA_CHR_TSS2` | `8821FF410200` to `8821FF410500` | ◐ same radar frames on comma's test routes; **testers wanted** |
-| Toyota Yaris 2020, 2023 (non-US) | `TOYOTA_YARIS` | `8821F0D04100`, `8821F0D05300` | ◐ same radar frames on comma's test routes; **testers wanted** |
+| Toyota Yaris 2020, 2023 (non-US) | `TOYOTA_YARIS` | `8821F0D04100`, `8821F0D05300` | ◐ same radar frames on comma's test routes; road-verified on a 2020 EU Yaris Hybrid (`8821F0D04100`, stock ACC, #248); **testers wanted** (openpilot longitudinal) |
 
-The C-HR and Yaris rows rest on a minute of each car's test route, mostly parked or on an empty road
-([`chr_yaris_radar.json`](data/analysis/summaries/chr_yaris_radar.json)): a drive report from one of those cars is the
+The C-HR row (and the Yaris openpilot-longitudinal case) still rest on a minute of each car's test route, mostly parked or on an empty road
+([`chr_yaris_radar.json`](data/analysis/summaries/chr_yaris_radar.json)): a drive report from either car is the
 most useful test right now.
 
 ## Try it (testers)
@@ -196,7 +196,7 @@ only, pros and cons, assumptions and a comparison with openpilot's other radar i
 | **Radar's ACC target** (0x235 / 0x237 / 0x239 / 0x23B, 50 Hz) | ● mapped bit for bit: closing speed 0.125 m/s, relative acceleration 0.125 m/s² and distance 0.025 m per code, class, cycle timestamp, check bytes (CRC-8 0x1D over the serialized signals); ◐ lateral 0.01 m per code, lateral speed and acceleration, in-path state, width; ◐ sent by the radar itself; ◐ the radar's own tracker, not derived from the object list; ◐ the followed car lies inside a corridor of about ±2.5 m around the radar's own path on 88-97 % of acquisitions ([05](docs/05_acc_target_and_support.md)) |
 | **Target summaries** (0x190-0x194) | ● 0x192 / 0x194 = position of one internal track in the object list's encoding (range ●, lateral unit ●), ◐ on the ACC car (70-74 % of moving ACC-target cycles) the ACC target's state rounded down to 1/16 m; ◐ slots that are not the ACC target are up to two further tracker-quality moving cars (no speed field, slope speed 0.16-0.19 m/s) ranked by longitudinal range (the nearer in slot 0 in 99.9 % of cycles; a displayed car keeps its place, entry is decided tracker-side); ● 0x190 counts them; ◐ 0x191 / 0x193 carry the class template (car / truck size) ([05](docs/05_acc_target_and_support.md)) |
 | **Car-bus target report** (0x366, 5 Hz) | ◐ the ACC target while one exists, plus other states: relative speed 0.5 km/h, distance ≈ 0.8 m, lateral 0.34 m per code, the target number; ● a PCS alarm bit (9 alarms on 8 cars) ([13](docs/13_car_bus_messages.md), [15](docs/15_aeb_pcs.md)) |
-| **Dash follow-up dots** (camera 0x412 `LKAS_HUD`, car bus) | not radar; moved to [toyota-openpilot-research](https://github.com/ds-sebastian/toyota-openpilot-research/blob/main/docs/07_dash_lta_display.md) |
+| **Dash follow-up dots** (camera 0x412 `LKAS_HUD`, car bus) | not radar; moved to [toyota-openpilot-research](https://github.com/ds-sebastian/toyota-openpilot-research/blob/main/docs/dash/lta_display.md) |
 | **Single-object stream** (0x680, 2 Hz) | ● range at 1/32 m; ● the same car as the ACC target whenever its ID is 0 (◐ that this is the tracker's track number 0), otherwise mostly stationary roadside objects: lateral position and speed, ● 3-bit tracker class (exact 0x239 `CLASS`) and 3-bit motion state (● structure, ◐ meanings) ([05](docs/05_acc_target_and_support.md)) |
 | **Event pair** (0x195 / 0x196) | ● raw payloads; ● 0x195 object range 0.05 m while active; ◐ its speed, acceleration, ego travel to collision and path curvature; ◐ 0x196 required deceleration and (bytes 4-7, owner car) lateral gaps to an ego-corridor's edges; ◐ a short-time-to-collision state ([05](docs/05_acc_target_and_support.md#0x195--0x196-event-pair)) |
 | **Metadata cells** (0x85) | ◐ ten lane / road-boundary curves; remaining cell fields raw ([04](docs/04_metadata_record_0x85.md)) |
@@ -224,7 +224,7 @@ only, pros and cons, assumptions and a comparison with openpilot's other radar i
 - **openpilot longitudinal, checked on one firmware.** openpilot's radar-disable request silences the radar's
   car-bus messages; the object list, ACC target and summaries on bus 1 keep arriving at full rate (an unfiltered
   `8821F0R03100` car through 26 min of alpha long, [01](docs/01_radar_bus.md#openpilots-radar-disable)).
-- **AEB under openpilot longitudinal** relies on a radar CAN filter: the radar disable takes the car's AEB with it, and
+- **AEB under openpilot longitudinal** relies on a [radar CAN filter](https://github.com/ds-sebastian/toyota-openpilot-research/blob/main/docs/radar-can-filter/guide.md): the radar disable takes the car's AEB with it, and
   stock ACC keeps AEB; on 2,420 filtered segments the radar's PCS frames reach the car (no PCS event recorded there). A relay of the radar's own decision and the one recording it needs are in
   [15](docs/15_aeb_pcs.md#aeb-on-an-unfiltered-radar-line).
 - **Community integration.** It installs on top of openpilot; `acc` is open upstream as

@@ -144,9 +144,12 @@ the bit clear the car brakes on regeneration and engine drag alone. The radar se
 0x412 `LKAS_HUD` comes from the front camera, not the radar, so its readings now live with the other Toyota (non-radar) work:
 the green LTA icon (`LKAS_STATUS` 2), the lane-line highlight (`BARRIERS`), the three follow-up dots (start bit 38), the dash
 photos and the openpilot patches are in
-[toyota-openpilot-research, docs 07](https://github.com/ds-sebastian/toyota-openpilot-research/blob/main/docs/07_dash_lta_display.md).
+[toyota-openpilot-research: dash LTA display](https://github.com/ds-sebastian/toyota-openpilot-research/blob/main/docs/dash/lta_display.md).
 
 ## openpilot longitudinal: filter or disable
+
+For a step-by-step guide to building, patching, wiring, over-CAN flashing, and verifying an ocelot Pro (`smart_dsu`) filter
+board, see [toyota-openpilot-research: radar CAN filter guide](https://github.com/ds-sebastian/toyota-openpilot-research/blob/main/docs/radar-can-filter/guide.md).
 
 The radar's car-bus link runs to the gateway, which relays it onto the car bus. The comma harness sits at the camera,
 so the radar's 0x343 reaches the powertrain on a path that bypasses the panda. With one 0x343 sender allowed on the
