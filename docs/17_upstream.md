@@ -10,8 +10,9 @@ and `radarUnavailableTemporary` while the radar's fault flag
 (0x196) is held, as Toyota's other TSS2 radars report through STATUS_MSG.
 
 `upstream/opendbc_ars510.patch` is that branch as one patch, and `upstream/toyota_tss2_ars510.dbc` is its
-DBC. The bus-1 PCS alarm (`stockFcw` from 0x100) is kept out of #3860 for a follow-up PR once observed under
-radar disable ([15](15_aeb_pcs.md#where-a-relay-stands-for-developers)); the installer and fork PRs still carry it. [`upstream/ars510_acc_target.py`](../upstream/ars510_acc_target.py) is the same logic as a standalone file, which the
+DBC. The bus-1 PCS alarm (`stockFcw` from 0x100) is kept out of #3860 for a separate follow-up PR gated on
+`DISABLE_RADAR`: under the radar disable it is expected to fire (◐, inferred), but no alarm has been recorded there yet
+([15](15_aeb_pcs.md#where-a-relay-stands-for-developers)); the installer and fork PRs still carry it. [`upstream/ars510_acc_target.py`](../upstream/ars510_acc_target.py) is the same logic as a standalone file, which the
 installer's `acc` profile runs on forks. CI tests the
 standalone files and checks the patch against the DBC and the standalone logic.
 

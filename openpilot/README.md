@@ -81,8 +81,8 @@ The hook wraps the fork's own Toyota `CarInterface` after it is defined:
   whose RadarPoint still has `aRel` / `yvRel` / `measured` get those fields filled;
 - **the radar's PCS alarm** in `update`: the alarm bit on bus 1 (0x100) sets `carState.stockFcw`. openpilot logs it
   but shows no alert for `stockFcw` ([docs/15](../docs/15_aeb_pcs.md#where-a-relay-stands-for-developers)). Upstream,
-  it is kept out of [commaai/opendbc#3860](https://github.com/commaai/opendbc/pull/3860) for a follow-up PR gated on
-  `DISABLE_RADAR` once observed under radar disable.
+  it is kept out of [commaai/opendbc#3860](https://github.com/commaai/opendbc/pull/3860) for a separate follow-up PR gated on
+  `DISABLE_RADAR` (expected to fire under the radar disable, ◐ inferred; no alarm recorded there yet).
 
 The install leaves `ToyotaFlags` as the fork defines it.
 
