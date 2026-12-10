@@ -7,7 +7,7 @@
 > | where | pull request | state |
 > |---|---|---|
 > | openpilot (opendbc) | [commaai/opendbc#3860](https://github.com/commaai/opendbc/pull/3860) | open, ready for review, CI green |
-> | StarPilot 7.0 | [#329](https://github.com/StarPilotHQ/StarPilot/pull/329), [#354](https://github.com/StarPilotHQ/StarPilot/pull/354) | **in StarPilot's `testing` branch** (7.0): `acc` on the RAV4 2022 / 2023, C-HR and Yaris, also with alpha long and no CAN filter, with the PCS alarm and fault flag ([GitLab mirror](https://gitlab.com/StarPilotHQ/starpilot)) |
+> | StarPilot 7.0 | [#329](https://github.com/StarPilotHQ/StarPilot/pull/329), [#354](https://github.com/StarPilotHQ/StarPilot/pull/354) | **in StarPilot's `testing` branch** (7.0): `acc` on the RAV4 2022 / 2023, C-HR and Yaris, also with alpha long and no CAN filter, with the PCS alarm and fault flag; the review fixes from #3860 (track IDs, frame sets, PCS alarm expiry) are open as [#374](https://github.com/StarPilotHQ/StarPilot/pull/374) |
 > | sunnypilot | [sunnypilot/opendbc#563](https://github.com/sunnypilot/opendbc/pull/563) | open, waiting for review |
 > | FrogPilot | [FrogAi/FrogPilot#324](https://github.com/FrogAi/FrogPilot/pull/324) | open, waiting for review |
 > | any fork, today | [`openpilot/install.py`](openpilot/README.md) | installs `acc` on openpilot, sunnypilot, StarPilot and CarrotPilot without waiting for a merge |
