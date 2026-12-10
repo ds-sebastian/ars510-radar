@@ -49,7 +49,7 @@ class FakeCANParser:
     dbc = _dbc_messages(DBC_FILE)
     self.msgs = {dbc[name][0]: (name, dbc[name][1], 1e9 / freq * 10) for name, freq in messages}
     self.vl = {name: {s[0]: 0.0 for s in dbc[name][1]} for name, _ in messages}
-    self.seen, self.now = {}, 0
+    self.seen, self.now, self.can_valid_reads = {}, 0, 0
 
   def update(self, strings):
     updated = set()
@@ -65,6 +65,7 @@ class FakeCANParser:
 
   @property
   def can_valid(self):
+    self.can_valid_reads += 1
     return all(a in self.seen and self.now - self.seen[a] <= tmo for a, (_, _, tmo) in self.msgs.items())
 
 
@@ -156,10 +157,13 @@ def test_opendbc_patch_carries_the_dbc_and_the_same_logic():
   assert [line[1:] for line in body.splitlines() if line.startswith("+")] == (REPO / "upstream" / "toyota_tss2_ars510.dbc").read_text().splitlines()
   assert "dbc_dict('toyota_nodsu_pt_generated', 'toyota_tss2_ars510')" in patch
   for line in ("('ACC_TARGET_3', 50)", "cycle = rcp.vl['ACC_TARGET_3']['TIMESTAMP']",
-               'if not (target["STATE"] == 5 and position["PRESENT"]):', "('EVENT_STATE', float('nan'))",
-               "if rcp.can_valid and not {0x235, 0x237} <= updated_messages:", "self.track_id += 1", "pcs_fresh",
-               "rcp.vl['EVENT_STATE']['RADAR_FAULT']", "if self.ars510_fault_cycles >= 2:"):
+               "if target['STATE'] == 5 and position['PRESENT']:", "('EVENT_STATE', float('nan'))",
+               "can_valid = rcp.can_valid",
+               "if can_valid and not (0x235 in updated_messages and 0x237 in updated_messages):",
+               "self.track_id += 1", "self.pts = {target_id: pt}",
+               "rcp.vl['EVENT_STATE']['RADAR_FAULT']", "elif self.ars510_fault_cycles >= 2:"):
     assert line in patch, line
+  assert "carstate.py" not in patch
   src = (REPO / "upstream" / "ars510_acc_target.py").read_text()
   assert '("ACC_TARGET_3", 50)' in src and 'self.rcp.vl["ACC_TARGET_3"]["TIMESTAMP"]' in src
 
@@ -170,13 +174,15 @@ def test_track_ids_are_not_reused_and_a_cycle_waits_for_its_own_position_frame(m
     f235[7] = (f235[7] & 0xC0) | target_id
     if not present:
       f235[1] = (f235[1] & 0xF0) | 1
-    return [(a, bytes(d), 1) for a, d in ((0x235, f235), (0x237, f237), (0x239, clock(60000 * (k + 1)))) if a not in drop]
+    return [(a, bytes(d), 1) for a, d in ((0x235, f235), (0x237, f237), (0x239, clock(60000 * k))) if a not in drop]
   ri = mod.RadarInterface(None)
   ids = []
   for k, (present, tid) in enumerate([(True, 7)] * 2 + [(False, 7)] + [(True, 7)] * 2 + [(True, 9)] * 2):
+    reads_before = ri.rcp.can_valid_reads
     out = ri.update([(int((k + 1) * 6e7), frames(k, present, tid))])
+    assert ri.rcp.can_valid_reads - reads_before == 1  # can_valid mutates can_invalid_cnt in opendbc: read at most once
     ids.append(out.points[0].trackId if out.points else None)
-  assert ids[0] == ids[1] and ids[2] is None and ids[3] == ids[4] and ids[5] == ids[6]
+  assert ids[0] == 0 and ids[0] == ids[1] and ids[2] is None and ids[3] == ids[4] and ids[5] == ids[6]
   assert len({ids[0], ids[3], ids[5]}) == 3
   assert ri.update([(int(8 * 6e7), frames(7, drop=(0x237,)))]) is None  # new clock, no ACC_TARGET_2 yet
   assert ri.update([(int(8 * 6e7 + 2e7), frames(7))]).points  # the 20 ms repeat publishes the cycle

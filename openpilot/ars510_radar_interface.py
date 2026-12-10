@@ -11,8 +11,8 @@ and its forks (sunnypilot, StarPilot, CarrotPilot, FrogPilot-style trees):
   - tracks: `CarInterface.RadarInterface` becomes a thin dispatcher that builds `Ars510RadarInterface` for such a car
     and the fork's own RadarInterface otherwise. ToyotaFlags stays as shipped, so fork flag bits stay free.
   - PCS alarm: the radar's alarm bit on bus 1 (0x100) sets carState.stockFcw, as 0x411 FCW does with the radar enabled.
-    Upstream this is part of commaai/opendbc#3860, in Toyota's carstate (upstream/opendbc_ars510.patch); the hook does the same after the
-    fork's update, since the installer leaves the fork's carstate as shipped.
+    The hook reads raw frames after the fork's update, leaving the fork's carstate as shipped; upstream this is deferred
+    to a follow-up PR outside commaai/opendbc#3860 until observed under radar disable.
 It publishes only the radar's own ACC target. The raw object list (0x80) is not published: its speeds have 1-10 s excursions, mostly false closings beyond 40 m (docs/07), that no filter has
 yet removed reliably (docs/12).
 
@@ -56,6 +56,7 @@ class Ars510RadarInterface(RadarInterfaceBase):
   def _with_fault(self, ret):
     if not self.fault.active:
       return ret
+    self.standalone.pts.clear()
     if self.calls % EMPTY_PERIOD != 0:  # one report per 5 updates (20 Hz), so radard's 8-24 Hz radarTracks check holds
       return None
     ret = structs.RadarData()
@@ -149,7 +150,7 @@ def hook_car_interface(car_interface):
   def update(self, can_packets, *args, **kwargs):
     ret = fork_update(self, can_packets, *args, **kwargs)
     if is_ars510(self.CP):
-      # as the carstate in upstream/opendbc_ars510.patch, read from the raw frames so a quiet 0x100 can't mark CAN invalid
+      # read from the raw frames so a quiet 0x100 can't mark CAN invalid
       seen = False
       for _, frames in can_packets:
         for address, dat, src in frames:
