@@ -151,16 +151,16 @@ def test_the_wrap_check_matches_the_decoders_check_byte_on_every_bundled_frame(m
   assert all(mod.lat_dist_wrapped(d) == (acc_check(0x237, d) == "wrapped") for d in frames)
 
 
-def test_opendbc_patch_carries_the_dbc_and_the_same_logic():
+def test_opendbc_patch_carries_the_full_dbc_and_matches_counters():
   patch = (REPO / "upstream" / "opendbc_ars510.patch").read_text()
   body = patch.split("+++ b/opendbc/dbc/toyota_tss2_ars510.dbc\n", 1)[1].split("\ndiff --git", 1)[0]
   assert [line[1:] for line in body.splitlines() if line.startswith("+")] == (REPO / "upstream" / "toyota_tss2_ars510.dbc").read_text().splitlines()
   assert "dbc_dict('toyota_nodsu_pt_generated', 'toyota_tss2_ars510')" in patch
-  for line in ("('ACC_TARGET_3', 50)", "cycle = rcp.vl['ACC_TARGET_3']['TIMESTAMP']",
+  for line in ("('ACC_TARGET_3', 50)", "clock = rcp.vl['ACC_TARGET_3']",
                "if target['STATE'] == 5 and position['PRESENT']:", "('EVENT_STATE', float('nan'))",
                "can_valid = rcp.can_valid",
-               "if can_valid and not (0x235 in updated_messages and 0x237 in updated_messages):",
-               "self.track_id += 1", "self.pts = {target_id: pt}",
+               "if can_valid and not (target['COUNTER'] == position['COUNTER'] == clock['COUNTER']):",
+               "self.track_id += 1", "self.pts = {target_id: RadarData.RadarPoint(trackId=self.track_id)}",
                "rcp.vl['EVENT_STATE']['RADAR_FAULT']", "elif self.ars510_fault_cycles >= 2:"):
     assert line in patch, line
   assert "carstate.py" not in patch
