@@ -1,0 +1,18 @@
+{
+  "scope": "Parser replay with the complete Toyota ARS510 DBC, one CAN event per update, reset per segment. No planner or road validation.",
+  "opendbc": {"base": "66b40028", "address_check": "67e5f028", "counter_match": "dcd0fd01"},
+  "inputs": {"segments": 69, "rav4": 58, "c_hr_and_yaris": 11, "limitation": "The C-HR and Yaris extracts omit the fault frame."},
+  "messages": {"rate_hz": 50, "counter_bits": 4, "nominal_wrap_ms": 320, "ordered_aligned_triplets": 202075, "spans_over_20_ms": 70, "max_span_ms": 23.16698},
+  "counter_vs_address": {
+    "reports": 65956, "points": 42403, "missing": 0, "extra": 0, "changed_points_ids_or_errors": 0,
+    "earlier": 114, "max_advance_ms": 23.025468, "later": 109, "max_delay_ms": 10.933438
+  },
+  "optional_span_vs_counter": {
+    "20_ms": {"delayed_reports": 4, "min_delay_ms": 9.652996, "max_delay_ms": 9.933334},
+    "100_ms": {"changed_reports": 0, "changed_times": 0}
+  },
+  "synthetic": {
+    "target_switch": {"old_m": 40, "new_m": 20, "drop": "Last clock before switch and first position after switch", "address_check_m": 40, "counter_match_next_repeat_m": 20},
+    "wrap": {"last_position_repeat": 0, "missing_position_repeats": [1, 16], "bounds": "inclusive", "missing_clock_repeats": [11, 12], "stale_position_m": 40, "new_speed_m_s": -3, "timeout_reads": 4, "reads_required": 5, "counter_match_published": true, "100_ms_guard_published": false}
+  }
+}

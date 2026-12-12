@@ -12,9 +12,8 @@ and `radarUnavailableTemporary` while the radar's fault flag
 `upstream/opendbc_ars510.patch` is that branch as one patch, and `upstream/toyota_tss2_ars510.dbc` is its
 DBC. The bus-1 PCS alarm (`stockFcw` from 0x100) is kept out of #3860 for a separate follow-up PR gated on
 `DISABLE_RADAR`: under the radar disable it is expected to fire (◐, inferred), but no alarm has been recorded there yet
-([15](15_aeb_pcs.md#where-a-relay-stands-for-developers)); the installer and fork PRs still carry it. [`upstream/ars510_acc_target.py`](../upstream/ars510_acc_target.py) is the same logic as a standalone file, which the
-installer's `acc` profile runs on forks. CI tests the
-standalone files and checks the patch against the DBC and the standalone logic.
+([15](15_aeb_pcs.md#where-a-relay-stands-for-developers)); the installer and fork PRs still carry it. [`upstream/ars510_acc_target.py`](../upstream/ars510_acc_target.py) is the installer’s standalone version.
+It differs in [frame matching](#matching-acc-frames) and lateral unwrap. CI checks the patch and the standalone parser separately.
 
 ## Towards an upstream (comma) interface
 
@@ -25,13 +24,12 @@ proposal: an object-list interface would pass the list's speed excursions to the
 
 | | `acc`: the ACC target alone (proposal) |
 |---|---|
-| files | [`upstream/ars510_acc_target.py`](../upstream/ars510_acc_target.py) + [`toyota_tss2_ars510.dbc`](../upstream/toyota_tss2_ars510.dbc), as [`opendbc_ars510.patch`](../upstream/opendbc_ars510.patch) |
-| size | 45 code lines (68 in the file); reads 7 DBC signals of three messages plus their rolling counters |
-| constants / state attributes / conditions / functions | 3 / 5 / 9 / 3 |
+| files | [opendbc patch](../upstream/opendbc_ars510.patch) including the [full DBC](../upstream/toyota_tss2_ars510.dbc) |
+| inputs | ACC_TARGET_1–3 including their rolling counters, plus the fault bit in EVENT_STATE |
 | radar available when | the car model: every radar-ACC platform (RAV4 2022 and 2023-25, C-HR, Yaris) |
 | evidence | [below](#the-acc-target-alone--candidate) |
 
-Sizes: [`acc_target_parser.json`](../data/analysis/summaries/acc_target_parser.json) (`file_size`).
+The [file size comparison](../data/analysis/summaries/acc_target_parser.json) measures the standalone implementation.
 
 The `acc` proposal, [`upstream/opendbc_ars510.patch`](../upstream/opendbc_ars510.patch), applies to opendbc master as one
 commit:
@@ -41,7 +39,7 @@ commit:
   alarm flag (0x100), the alive frame (0x202) and the boot bit (0x24F), confirmed and likely fields only, with approximate
   units marked. `TARGET_ID` is 6 bits (a C-HR radar numbers its tracks up to 37). Values that need more than one frame (the
   0x80 / 0x85 ISO-TP records) or a computation (a summary's speed, `LAT_DIST`'s 13th bit) are explained in comments, not
-  given as signals. The interface reads seven signals; through CANParser every signal equals the reference decoder on 9,574
+  given as signals. For the seven core target signals, CANParser matches the reference decoder on 9,574
   frame sets, and the newer ones decode as documented on opendbc's 61 radar-ACC test-route segments.
 - **`values.py`:** the radar-ACC platforms (RAV4 2022 and 2023-25, C-HR, Yaris) get `toyota_tss2_ars510` as their radar
   DBC instead of none, two lines in the TSS2 and SecOC platform configs. So the car model selects the parser.
@@ -49,13 +47,9 @@ commit:
   per radar cycle: its trigger is ACC_TARGET_3 (0x239), the last of the ACC target frames, and the radar's cycle clock
   in it (`TIMESTAMP`) must have advanced. The frames repeat at 50 Hz, and radard accepts `liveTracks` only at 8-24 Hz. The clock advances once per
   60 ms cycle, with or without a target, so reports go out at 16.6 Hz: empty when there is no target, nothing when the
-  radar stops sending. There is no point while the frames are invalid (a stale or bad counter). A cycle is published
-  only once that 20 ms repeat also carried ACC_TARGET_1 and ACC_TARGET_2, so a dropped position frame can't pair a new
-  target with the previous position (the next repeat publishes the cycle; in 58 recorded minutes 0.2 % of cycles went
-  out 10-23 ms later, with the same values). `trackId` counts up: a new track for a new `TARGET_ID` or after a cycle
-  without a target, because the radar's 6-bit `TARGET_ID` comes back for a reacquired target (5 times in those 58
-  minutes) and openpilot track IDs are never reused. `self.pts` is keyed by `TARGET_ID` (reusing the `RadarPoint`
-  while tracking the same target) and `rcp.can_valid` is evaluated once per cycle.
+  radar stops sending. The patch checks [frame counters](#matching-acc-frames) before publishing a valid report.
+  It reuses a point while tracking the same target and allocates a fresh `trackId` on a switch or after an empty report.
+  The radar can reuse its own six-bit `TARGET_ID`. The interface reads `rcp.can_valid` once per publication attempt.
 - **Fault flag: in the patch.** While EVENT_STATE RADAR_FAULT (0x196 byte 1 bit 0) is set on two or more consecutive cycles,
   the interface reports `radarUnavailableTemporary` with no point; the single set cycle at power-up is ignored. The
   radar holds the flag while it reports itself blocked; across comma's public fleet logs that happened only in six blocked
@@ -97,6 +91,33 @@ What upstream review is likely to ask, from recent openpilot / opendbc radar PRs
 4. **Alpha longitudinal compatibility.** Covered for `8821F0R03100`: after openpilot's UDS radar-disable request the
    radar's car-bus messages stop while bus 1 keeps sending on an unfiltered radar line
    ([01](01_radar_bus.md#openpilots-radar-disable)).
+
+### Matching ACC frames
+
+**● Observed in recorded CAN.** The three 50 Hz frames share a four-bit counter. It identifies a transmission
+within a radar cycle. The clock in 0x239 identifies the cycle itself. The [upstream patch](../upstream/opendbc_ars510.patch)
+waits for equal counters on valid CAN before consuming a new clock. That lets frames arrive in separate batches.
+The [installer](../upstream/ars510_acc_target.py) checks whether 0x235 and 0x237 arrived since the previous 0x239 trigger.
+
+**Parser replay.** On 69 RAV4, C-HR and Yaris segments, counter matching preserved all 65,956 reports,
+including 42,403 points, their values, IDs and error flags, compared with the upstream address check.
+114 reports arrived up to 23.03 ms earlier and 109 up to 10.94 ms later. The C-HR and Yaris extracts omit
+the fault frame. This comparison covers parser output only.
+
+**Synthetic loss.** When the last clock before a target switch and the first position after it drop,
+the address check can pair the new speed with the old 40 m position. Counter matching waits for the
+next repeat and publishes 20 m. Equal counters alone cannot establish freshness after a wrap.
+
+| Loss case | Result |
+|---|---|
+| Withhold positions for repeats 1–16 and clocks 11 and 12 after a complete repeat 0 | At repeat 16 (~320 ms), the counter matches again. The parser has seen four invalid timeout checks of the five needed to flag a CAN error. The upstream patch accepts the old 40 m range with the new −3 m/s speed. |
+| Also require the three event timestamps to span at most 100 ms | This optional check rejects the stale point and matches counter-only replay including timing. The patch omits this additional threshold. |
+
+The 20 ms transmit interval is too short as a receive-time limit. CAN timestamps describe batches.
+Of 202,075 ordered, counter-aligned triplets, 70 spanned more than 20 ms. Applying that limit delayed four
+reports by 9.65–9.93 ms. The synthetic cases establish possible failures. Their road incidence remains unknown.
+
+[Frame matching evidence and test inputs](../data/analysis/summaries/acc_frame_matching.json)
 
 ### Parts of the openpilot file
 
