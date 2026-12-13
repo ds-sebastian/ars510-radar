@@ -6,20 +6,23 @@
 >
 > | where | pull request | state |
 > |---|---|---|
-> | openpilot (opendbc) | [commaai/opendbc#3860](https://github.com/commaai/opendbc/pull/3860) | open, ready for review, CI green |
+> | openpilot (opendbc) | [commaai/opendbc#3860](https://github.com/commaai/opendbc/pull/3860) | open, CI green · [counter matching and wrap limit](docs/17_upstream.md#matching-acc-frames) |
 > | StarPilot 7.0 | [#329](https://github.com/StarPilotHQ/StarPilot/pull/329), [#354](https://github.com/StarPilotHQ/StarPilot/pull/354) | **in StarPilot's `testing` branch** (7.0): `acc` on the RAV4 2022 / 2023, C-HR and Yaris, also with alpha long and no CAN filter, with the PCS alarm and fault flag; the review fixes from #3860 (track IDs, frame sets, PCS alarm expiry) are open as [#374](https://github.com/StarPilotHQ/StarPilot/pull/374) |
 > | sunnypilot | [sunnypilot/opendbc#563](https://github.com/sunnypilot/opendbc/pull/563) | open, waiting for review |
 > | FrogPilot | [FrogAi/FrogPilot#324](https://github.com/FrogAi/FrogPilot/pull/324) | open, waiting for review |
 > | any fork, today | [`openpilot/install.py`](openpilot/README.md) | installs `acc` on openpilot, sunnypilot, StarPilot and CarrotPilot without waiting for a merge |
 >
-> StarPilot already ships it; once merged, the others get the same parser as #3860: the radar's ACC target as one radar point and
+> These ports share the same output model, with the ACC target as one radar point and
 > `radarUnavailableTemporary` while the radar's fault flag is held, on the RAV4 2022-25, C-HR and Yaris (the fork PRs and installer also forward the radar's bus-1 PCS alarm as `stockFcw`, kept out of #3860 for a separate follow-up PR). **Left out on
 > purpose: the lateral-distance unwrap** (a target more than 21 m to the left reads 41 m too far right; in replay it changed
 > no planner output, [17](docs/17_upstream.md#towards-an-upstream-comma-interface)); the installer's `acc` file has it.
 
-> **Status: the `acc` parser is done.** Everything it reads is decoded bit for bit and confirmed (●): the radar's ACC
-> target (distance, lateral position, closing speed, target ID, cycle clock) and its PCS alarm; the radar's fault flag is
-> likely (◐). It is the one installable profile here and the parser in every pull request above.
+> **Frame matching.** #3860 matches the three ACC frames by rolling counter. The installer checks which addresses arrived.
+> Both have [limits under frame loss](docs/17_upstream.md#matching-acc-frames).
+>
+> **Status of `acc`.** The confirmed fields (●) include the radar’s ACC
+> target (distance, lateral position, closing speed, target ID, cycle clock) and its PCS alarm. The radar’s fault flag is
+> likely (◐). It is the one installable profile here.
 > What is still open is research it does not depend on: the raw object list's far-range speed excursions
 > ([07](docs/07_velocity_excursions.md)) and a physical speed reference for moving targets, plus road miles on the C-HR
 > and Yaris.

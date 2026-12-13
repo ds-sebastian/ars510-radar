@@ -35,7 +35,7 @@ while testing).
 
 | profile | config |
 |---|---|
-| `acc` | the radar's ACC target alone as one point, the upstream proposal, open as [commaai/opendbc#3860](https://github.com/commaai/opendbc/pull/3860) ([`upstream/ars510_acc_target.py`](../upstream/ars510_acc_target.py) with [`toyota_tss2_ars510.dbc`](../upstream/toyota_tss2_ars510.dbc), opendbc's CANParser, 45 code lines): the car Toyota's own ACC follows, published as soon as the radar picks it; every other car comes from the camera ([docs/17](../docs/17_upstream.md#towards-an-upstream-comma-interface)) |
+| `acc` | the radar's ACC target alone as one point, using address checks instead of the [counter matching](../docs/17_upstream.md#matching-acc-frames) in [commaai/opendbc#3860](https://github.com/commaai/opendbc/pull/3860) ([`upstream/ars510_acc_target.py`](../upstream/ars510_acc_target.py) with [`toyota_tss2_ars510.dbc`](../upstream/toyota_tss2_ars510.dbc), opendbc's CANParser, 45 code lines): the car Toyota's own ACC follows, published as soon as the radar picks it; every other car comes from the camera ([docs/17](../docs/17_upstream.md#towards-an-upstream-comma-interface)) |
 
 These profile names are not installable; `--profile` with one of them, or a reinstall over one, installs `acc` and
 prints a note:
