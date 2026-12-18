@@ -1,0 +1,227 @@
+{
+ "description": "UDS CommunicationControl on the ARS510's three logical diagnostic addresses: which forms are accepted, which car-bus outputs stop, and how fast they return. Owner car, parked, ignition on, radar firmware 8821F0R03100, radar line through a CAN filter board (the radar's own 0x343 is also visible as the board's 0x543 copy; all other radar frames pass unchanged).",
+ "addresses": {
+  "radar": "0x750 sub-address 0x0F -> 0x758",
+  "radar_cruise2": "0x790 -> 0x798",
+  "pre_collision2": "0x791 -> 0x799"
+ },
+ "accepted_forms": {
+  "all_three": "28 xx 01 (normal messages)",
+  "refused_0x31": "communicationType 0x02, 0x03 and subnet nibbles 1-F",
+  "refused_0x12": "28 05 (enhanced address information)"
+ },
+ "same_session_timing": "10 03 answers 0032 01f4 on all three",
+ "runs": [
+  {
+   "target": "radar",
+   "recover": "explicit",
+   "frames_in_hold": {
+    "0x343": 0,
+    "0x543": 0,
+    "0x344": 0,
+    "0x283": 0,
+    "0x411": 0,
+    "0x365": 0,
+    "0x366": 0,
+    "0x33E": 0
+   },
+   "return_ms": {
+    "0x343": 39.7,
+    "0x543": 39.7,
+    "0x344": 39.7,
+    "0x283": 30.6,
+    "0x411": 30.6,
+    "0x365": 190.6,
+    "0x366": 80.0,
+    "0x33E": 48.8
+   },
+   "x320_bit13_share": {
+    "hold": 0.951,
+    "after": 0.004
+   }
+  },
+  {
+   "target": "radar",
+   "recover": "explicit",
+   "frames_in_hold": {
+    "0x343": 0,
+    "0x543": 0,
+    "0x344": 0,
+    "0x283": 0,
+    "0x411": 0,
+    "0x365": 0,
+    "0x366": 0,
+    "0x33E": 0
+   },
+   "return_ms": {
+    "0x343": 36.7,
+    "0x543": 39.3,
+    "0x344": 36.7,
+    "0x283": 28.7,
+    "0x411": 19.4,
+    "0x365": 189.6,
+    "0x366": 79.2,
+    "0x33E": 47.8
+   },
+   "x320_bit13_share": {
+    "hold": 0.951,
+    "after": 0.004
+   }
+  },
+  {
+   "target": "radar",
+   "recover": "explicit",
+   "frames_in_hold": {
+    "0x343": 0,
+    "0x543": 0,
+    "0x344": 0,
+    "0x283": 0,
+    "0x411": 0,
+    "0x365": 0,
+    "0x366": 0,
+    "0x33E": 0
+   },
+   "return_ms": {
+    "0x343": 39.6,
+    "0x543": 39.6,
+    "0x344": 39.6,
+    "0x283": 28.5,
+    "0x411": 20.2,
+    "0x365": 189.3,
+    "0x366": 79.1,
+    "0x33E": 48.8
+   },
+   "x320_bit13_share": {
+    "hold": 0.95,
+    "after": 0.004
+   }
+  },
+  {
+   "target": "radar",
+   "recover": "timeout",
+   "frames_in_hold": {
+    "0x343": 0,
+    "0x543": 0,
+    "0x344": 0,
+    "0x283": 0,
+    "0x411": 0,
+    "0x365": 0,
+    "0x366": 0,
+    "0x33E": 0
+   },
+   "return_ms": {
+    "0x343": 4034.3,
+    "0x543": 4034.3,
+    "0x344": 4034.3,
+    "0x283": 4022.2,
+    "0x411": 4013.9,
+    "0x365": 4185.2,
+    "0x366": 4072.8,
+    "0x33E": 4043.4
+   },
+   "x320_bit13_share": {
+    "hold": 0.951,
+    "after": 0.336
+   }
+  },
+  {
+   "target": "cruise2",
+   "recover": "explicit",
+   "frames_in_hold": {
+    "0x343": 0,
+    "0x543": 0,
+    "0x344": 0,
+    "0x283": 0,
+    "0x411": 0,
+    "0x365": 0,
+    "0x366": 0,
+    "0x33E": 0
+   },
+   "return_ms": {
+    "0x343": 37.5,
+    "0x543": 40.2,
+    "0x344": 40.2,
+    "0x283": 29.3,
+    "0x411": 20.3,
+    "0x365": 190.3,
+    "0x366": 78.0,
+    "0x33E": 48.3
+   },
+   "x320_bit13_share": {
+    "hold": 0.951,
+    "after": 0.004
+   }
+  },
+  {
+   "target": "pcs2",
+   "recover": "explicit",
+   "frames_in_hold": {
+    "0x343": 0,
+    "0x543": 0,
+    "0x344": 0,
+    "0x283": 0,
+    "0x411": 0,
+    "0x365": 0,
+    "0x366": 0,
+    "0x33E": 0
+   },
+   "return_ms": {
+    "0x343": 40.0,
+    "0x543": 40.0,
+    "0x344": 40.0,
+    "0x283": 27.7,
+    "0x411": 30.8,
+    "0x365": 190.3,
+    "0x366": 80.5,
+    "0x33E": 49.1
+   },
+   "x320_bit13_share": {
+    "hold": 0.951,
+    "after": 0.004
+   }
+  }
+ ],
+ "summary": {
+  "hold_s": 2.0,
+  "outputs_stopped": [
+   "0x343",
+   "0x344",
+   "0x283",
+   "0x411",
+   "0x365",
+   "0x366",
+   "0x33E"
+  ],
+  "acc_only_disable_observed": false,
+  "explicit_28_00_01_return_ms": {
+   "0x283": [
+    27.7,
+    30.6
+   ],
+   "0x344": [
+    36.7,
+    40.2
+   ],
+   "0x343": [
+    36.7,
+    40.0
+   ],
+   "0x411": [
+    19.4,
+    30.8
+   ],
+   "0x365": [
+    189.3,
+    190.6
+   ]
+  },
+  "session_timeout_return_s_after_hold": 4.0,
+  "session_timeout_return_s_after_last_tester_present": 5.0,
+  "bus1_during_hold": "0x80, 0x85, 0x100, 0x195, 0x196 at normal rates",
+  "dash": "AEB warning about 1 s per disable, off between runs, clear after an ignition cycle (owner report)"
+ },
+ "not_observed_in_scope": "an ACC-only (0x343-only) disable at any of the three addresses with any accepted form; other cars, firmwares and other diagnostic services untested",
+ "not_tested": "whether 28 01 01 is accepted while moving",
+ "timing_note": "times are host receive times in panda batches (about 10 ms jitter); 0x344 is sent every 50 ms",
+ "source": "workspace experiment SCR-1821 (owner session, parked)"
+}
