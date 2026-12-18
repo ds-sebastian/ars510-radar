@@ -8,6 +8,8 @@ vision only, acc and acc_summaries all exist). upstream_vs_vision_checks.png: th
 by drive group (replay_every_drive.json), and judged by the driver (upstream_case.json, profiles_vs_vision.json).
 replay_every_drive.json is rebuilt from the replay tick files in the research workspace; adding replayed drives re-runs that
 scorer and then this script.
+upstream_vs_vision_modes.png: the same comparison with every drive replayed in chill and in experimental mode
+(planner_mode_replay.json).
 upstream_revealed_queue.png: one road moment, logged leads and a closed-loop replay (analysis/revealed_queue_case.csv.gz).
 """
 from __future__ import annotations
@@ -67,6 +69,30 @@ def vs_vision() -> None:
            "upstream_vs_vision_checks.png repeats the comparison against references that do not. The latest owner drives\n"
            "were recorded with `fused` running; like the others they are replayed open loop.", fontsize=7.4, color=INK2, va="bottom")
   fig.tight_layout(rect=(0, 0.22, 1, 1)); fig.savefig(OUT / "upstream_vs_vision.png", dpi=130); plt.close(fig)
+
+
+def modes() -> None:
+  """The headline by planner mode: every charted drive replayed in chill and in experimental mode."""
+  M = j("planner_mode_replay.json"); P = M["pools"]["chart_pool"]; rec = M["recorded_mode"]["chart_pool"]
+  names, modes_ = ["vision only", "acc"], (("chill", "chill"), ("experimental", "experimental"))
+  fig, axs = plt.subplots(1, 2, figsize=(8.2, 4.6)); w = 0.38; x = np.arange(len(modes_))
+  for ax, m, t in ((axs[0], "unnecessary_s", "unnecessary braking (oracle)"), (axs[1], "missed_s", "missed braking (oracle)")):
+    top = 0
+    for i, n in enumerate(names):
+      vals = [P["modes"][md]["all"][n][m] for md, _ in modes_]; top = max(top, *vals)
+      b = ax.bar(x + (i - 0.5) * w, vals, w * 0.92, color=COL[n], label=TICK[n].replace("\n", " "))
+      for r, v, (md, _) in zip(b, vals, modes_):
+        ax.text(r.get_x() + r.get_width() / 2, v, f"{v:g}\n{v / P['modes'][md]['all'][n]['moving_h']:.1f} s/h", ha="center", va="bottom", fontsize=8.5, color=INK)
+    ax.set_xticks(x, [f"{t} mode" for _, t in modes_]); ax.set_ylabel("s"); ax.set_title(t, loc="left"); ax.set_ylim(0, top * 1.25)
+    ax.grid(axis="x", visible=False)
+  axs[0].legend(loc="upper right", frameon=False)
+  ch, ex = P["modes"]["chill"]["acc_minus_vision"]["unnecessary_s"], P["modes"]["experimental"]["acc_minus_vision"]["unnecessary_s"]
+  fig.text(0.01, 0.015, f"The {P['routes']} routes of upstream_vs_vision.png, each replayed twice open loop: experimental mode forced off, then on (that chart\n"
+           f"replays each drive in the mode it was recorded in; {rec['experimental_moving_h']:.1f} of {rec['moving_h']:.1f} moving h were experimental). In experimental mode the\n"
+           f"planner takes the lowest of the radar-lead, cruise and driving-model accelerations, and the oracle is replayed the same way, so the\n"
+           f"model's own braking counts as correct. acc minus vision only, unnecessary: chill {ch['per_h']:+.2f} s/h [{ch['ci95'][0]:+.2f}, {ch['ci95'][1]:+.2f}],\n"
+           f"experimental {ex['per_h']:+.2f} s/h [{ex['ci95'][0]:+.2f}, {ex['ci95'][1]:+.2f}] (route bootstrap, 95 %).", fontsize=7.4, color=INK2, va="bottom")
+  fig.tight_layout(rect=(0, 0.22, 1, 1)); fig.savefig(OUT / "upstream_vs_vision_modes.png", dpi=130); plt.close(fig)
 
 
 def checks() -> None:
@@ -148,5 +174,5 @@ def revealed_queue() -> None:
 
 
 if __name__ == "__main__":
-  vs_vision(); checks(); revealed_queue()
+  vs_vision(); modes(); checks(); revealed_queue()
   print("wrote", ", ".join(sorted(p.name for p in OUT.glob("upstream_*.png"))))

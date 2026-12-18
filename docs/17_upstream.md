@@ -232,12 +232,25 @@ target and leans toward this file on unnecessary and missed seconds. Numbers:
 ### Against vision only (what the PR adds over today)
 
 On these cars openpilot runs vision only today. Replayed on every drive that has all three
-(140 routes, 33.15 moving h, two cars) through the unchanged radard and planner, `acc` and the `acc_summaries` variant (not installable) cut vision only's unnecessary braking from 217.0 to 36.1 / 36.0
+(140 routes, 33.15 moving h, two cars) through the unchanged radard and planner, each drive in the planner mode it was
+recorded in (13.7 h experimental, the rest chill), `acc` and the `acc_summaries` variant (not installable) cut vision only's unnecessary braking from 217.0 to 36.1 / 36.0
 oracle seconds and its missed braking from 65.1 to 34.2 / 34.4 s:
 
 ![acc against vision only, with the acc_summaries variant (not installable)](img/analysis/upstream_vs_vision.png)
 
 *In the figure `acc (default)` is `acc`, the one profile; `acc_summaries` is a variant that is not installable.*
+
+**In chill and in experimental mode.** Replaying the same drives with experimental mode forced off, then on (the oracle
+replayed in the same mode), `acc` beats vision only in both. In chill, unnecessary braking falls from 288.7 to 54.7 s and
+missed braking from 70.0 to 34.3 s (−7.06 s per moving hour, 95 % CI −9.58 … −4.80). In experimental mode, from 48.1 to
+10.6 s and from 55.5 to 31.4 s (−1.13 s/h, −1.83 … −0.51); hard radar-only episodes fall from 18 to 7. The gap is smaller in
+experimental mode because the planner there takes the lowest of the radar-lead, cruise and driving-model accelerations: the
+model's own request decides about 40 % of moving time for both profiles and for the oracle, so their requests coincide
+there. Radar-lead errors still pass through the minimum; all of `acc`'s remaining unnecessary seconds start on a radar-lead
+plan. Open loop, so the model's own choice of speed is not simulated. Numbers:
+[`planner_mode_replay.json`](../data/analysis/summaries/planner_mode_replay.json).
+
+![acc against vision only in chill and in experimental mode](img/analysis/upstream_vs_vision_modes.png)
 
 The oracle builds its hindsight lead from the ACC target 96 % of the time, so it favours the radar. Three checks:
 
