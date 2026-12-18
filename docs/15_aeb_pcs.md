@@ -31,8 +31,12 @@ under 0.15 s, the car never flagged 0x344 as missing (0x320 bit 13 sets 0.16-0.1
 `00 20 …` at once in 3 of 3 runs. A 2 s hold in the same session showed the window again. It is the car's flag that matters,
 not the radar's silence time. With the panda sending the radar's own idle 0x344 (`0000010000000050`, 20 Hz) through a 2 s hold,
 the car never set its flag, and the radar came back ready at once in 3 of 3 runs (0x411 `00 20 …`, 0x344 back in 29-40 ms). A plain
-2 s hold in the same session showed the window. Longer silences are untested, and whether PCS could brake inside the window is not known.
-A continuous idle 0x344 also tells the car that PCS is fine while the radar is silent, which breaks [the dash rule below](#the-dash-pcs-shows-what-is-true). The dash showed an AEB warning for about a second per disable, and it was clear after an ignition
+2 s hold in the same session showed the window. The frame does not need the bit the reference DBC names PCSOPR (PCS operational). The same idle frame with
+that bit cleared (`00 00 00 00 00 00 00 4f`) keeps the car's flag clear too. After 60 s of radar silence with that frame and openpilot's
+PCS-off 0x411 (`4020000010010000`, 1 Hz) on the bus, the radar came back ready at once, in 2 of 2 runs (0x320 bit 13 set on 0 of
+1,253 frames, 0x411 `00 20 …` on the first frames back). During the hold the owner saw a PCS warning, likely the one seen on unfiltered openpilot-longitudinal drives,
+which was later off; its exact text and which frame drives it were not recorded (see [the dash rule](#the-dash-pcs-shows-what-is-true)). Silences
+longer than 60 s are untested, and whether PCS brakes after a wake is not known. The dash showed an AEB warning for about a second per disable, and it was clear after an ignition
 cycle. Whether `28 01 01` is accepted while moving is not recorded ([`uds_output_control.json`](../data/analysis/summaries/uds_output_control.json)).
 
 **How other openpilot cars keep AEB (◐, opendbc source).** openpilot longitudinal replaces only the ACC command, and panda
