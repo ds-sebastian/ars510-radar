@@ -26,8 +26,10 @@ of any of them was seen in six 2 s holds, while bus 1 kept its normal rates. An 
 cycle: 0x283 in 28-31 ms, 0x344 in 37-40 ms, 0x343 in 37-40 ms. If the session is left to time out instead, they return about 5 s
 after the last tester-present. The radar is not back to normal at once, though. 0x344 and 0x283 return with their idle payloads, but 0x411
 reads `48 20 …` instead of `00 20 …` for about 1.5 s after every re-enable, and 0x366 byte 1 bit 4 is set for the same time. This
-happened in all six runs, after timeouts as well. Whether PCS could brake inside that window, and whether the window only follows
-the car having flagged 0x344 as missing during the hold, is not known. The dash showed an AEB warning for about a second per disable, and it was clear after an ignition
+happened in all six 2 s holds, after timeouts as well. It goes with a long silence. In 0.06 s holds the gap in 0x344 stayed
+under 0.15 s, the car never flagged 0x344 as missing (0x320 bit 13 sets 0.16-0.19 s after the last 0x344), and 0x411 came back as
+`00 20 …` at once in 3 of 3 runs. A 2 s hold in the same session showed the window again. The car's flag and the radar's own silence
+time rise together, so which of the two triggers the window is not separated, and whether PCS could brake inside it is not known. The dash showed an AEB warning for about a second per disable, and it was clear after an ignition
 cycle. Whether `28 01 01` is accepted while moving is not recorded ([`uds_output_control.json`](../data/analysis/summaries/uds_output_control.json)).
 
 **How other openpilot cars keep AEB (◐, opendbc source).** openpilot longitudinal replaces only the ACC command, and panda
