@@ -24,7 +24,10 @@ communication control only for normal messages (`28 xx 01`). They refuse the net
 enhanced-address form. A `28 01 01` on any of the three stops 0x343, 0x344, 0x283, 0x411, 0x365, 0x366 and 0x33E together. No frame
 of any of them was seen in six 2 s holds, while bus 1 kept its normal rates. An explicit `28 00 01` brings them back within one send
 cycle: 0x283 in 28-31 ms, 0x344 in 37-40 ms, 0x343 in 37-40 ms. If the session is left to time out instead, they return about 5 s
-after the last tester-present. The dash showed an AEB warning for about a second per disable, and it was clear after an ignition
+after the last tester-present. The radar is not back to normal at once, though. 0x344 and 0x283 return with their idle payloads, but 0x411
+reads `48 20 …` instead of `00 20 …` for about 1.5 s after every re-enable, and 0x366 byte 1 bit 4 is set for the same time. This
+happened in all six runs, after timeouts as well. Whether PCS could brake inside that window, and whether the window only follows
+the car having flagged 0x344 as missing during the hold, is not known. The dash showed an AEB warning for about a second per disable, and it was clear after an ignition
 cycle. Whether `28 01 01` is accepted while moving is not recorded ([`uds_output_control.json`](../data/analysis/summaries/uds_output_control.json)).
 
 **How other openpilot cars keep AEB (◐, opendbc source).** openpilot longitudinal replaces only the ACC command, and panda

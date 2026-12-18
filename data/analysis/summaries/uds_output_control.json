@@ -218,7 +218,14 @@
   "session_timeout_return_s_after_hold": 4.0,
   "session_timeout_return_s_after_last_tester_present": 5.0,
   "bus1_during_hold": "0x80, 0x85, 0x100, 0x195, 0x196 at normal rates",
-  "dash": "AEB warning about 1 s per disable, off between runs, clear after an ignition cycle (owner report)"
+  "dash": "AEB warning about 1 s per disable, off between runs, clear after an ignition cycle (owner report)",
+  "not_ready_after_reenable": {
+   "0x411": "4820000000008000 from the first frame back, 0020000000008000 after 1.52-1.56 s (6/6 runs, timeout run included); before the disable 0020000000008000",
+   "0x366_byte1_bit4": "set from the first frame back for about 1.6 s",
+   "0x344_0x283": "idle payloads unchanged on return",
+   "0x320_bit13": "set 0.16-0.19 s after the last 0x344 in each hold; clears 55-81 ms after re-enable",
+   "open": "whether the window is intrinsic to every re-enable or follows the car's 0x344-missing flag; whether PCS can brake inside it"
+  }
  },
  "not_observed_in_scope": "an ACC-only (0x343-only) disable at any of the three addresses with any accepted form; other cars, firmwares and other diagnostic services untested",
  "not_tested": "whether 28 01 01 is accepted while moving",
