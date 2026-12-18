@@ -1,0 +1,523 @@
+{
+ "description": "Open-loop replays of every drive behind upstream_vs_vision.png through openpilot's unchanged radard and plannerd, in three planner modes: as charted (each drive in the mode it was recorded in), chill (selfdriveState.experimentalMode forced off on every drive) and experimental (forced on; the hindsight-lead oracle is replayed in the same mode, so the driving model's own braking counts as correct for every label). Scored with the frozen definitions of replay_every_drive.json (unnecessary = more than 0.5 m/s2 below the oracle for >= 0.3 s; missed = oracle <= -1 while the label stays above -0.5 for >= 0.3 s; confident moments only, first 30 s of each chunk dropped). Differences are acc minus vision only per moving hour with a route-block bootstrap (2000 resamples). e2e_share_moving = share of moving ticks where the planner took the model's own acceleration. Plan-source split: the label's planner source at the first tick of each episode (lead = radar lead, cruise, e2e).",
+ "recorded_mode": {
+  "every_chunk": {
+   "chunks": 598,
+   "experimental_chunks": 210,
+   "moving_h": 35.08,
+   "experimental_moving_h": 13.7
+  },
+  "chart_pool": {
+   "chunks": 563,
+   "experimental_chunks": 210,
+   "moving_h": 33.15,
+   "experimental_moving_h": 13.7
+  }
+ },
+ "pools": {
+  "every_chunk": {
+   "chunks": 598,
+   "routes": 152,
+   "modes": {
+    "as_charted": {
+     "all": {
+      "acc": {
+       "routes": 152,
+       "chunks": 598,
+       "moving_h": 35.08,
+       "hard": 19,
+       "mild": 57,
+       "hard_moving": 10,
+       "mild_moving": 48,
+       "flips": 10424,
+       "unnecessary_s": 41.3,
+       "missed_s": 36.2,
+       "flips_per_h": 297.0,
+       "onset_vs_vision_s": -0.0,
+       "missed_cruise_s": 12.2,
+       "unnecessary_lead_s": 41.3,
+       "missed_lead_s": 19.1,
+       "missed_e2e_s": 5.0,
+       "unnecessary_per_h": 1.18,
+       "missed_per_h": 1.03
+      },
+      "vision only": {
+       "routes": 152,
+       "chunks": 598,
+       "moving_h": 35.08,
+       "hard": 0,
+       "mild": 0,
+       "hard_moving": 0,
+       "mild_moving": 0,
+       "flips": 0,
+       "unnecessary_s": 240.0,
+       "missed_s": 70.1,
+       "flips_per_h": 0.0,
+       "onset_vs_vision_s": 0.0,
+       "missed_cruise_s": 19.3,
+       "unnecessary_lead_s": 240.0,
+       "missed_lead_s": 41.0,
+       "missed_e2e_s": 9.7,
+       "unnecessary_per_h": 6.84,
+       "missed_per_h": 2.0
+      }
+     },
+     "acc_minus_vision": {
+      "unnecessary_s": {
+       "per_h": -5.666,
+       "ci95": [
+        -8.027,
+        -3.775
+       ],
+       "routes": 152
+      },
+      "missed_s": {
+       "per_h": -0.964,
+       "ci95": [
+        -1.462,
+        -0.521
+       ],
+       "routes": 152
+      },
+      "hard": {
+       "per_h": 0.542,
+       "ci95": [
+        0.209,
+        0.965
+       ],
+       "routes": 152
+      },
+      "mild": {
+       "per_h": 1.625,
+       "ci95": [
+        1.064,
+        2.267
+       ],
+       "routes": 152
+      }
+     },
+     "e2e_share_moving": {
+      "acc": 0.125,
+      "vision only": 0.114
+     }
+    },
+    "chill": {
+     "all": {
+      "acc": {
+       "routes": 152,
+       "chunks": 598,
+       "moving_h": 35.08,
+       "hard": 19,
+       "mild": 62,
+       "hard_moving": 10,
+       "mild_moving": 53,
+       "flips": 10424,
+       "unnecessary_s": 59.9,
+       "missed_s": 36.3,
+       "flips_per_h": 297.0,
+       "onset_vs_vision_s": 0.014,
+       "missed_cruise_s": 14.4,
+       "unnecessary_lead_s": 59.9,
+       "missed_lead_s": 21.9,
+       "missed_e2e_s": 0.0,
+       "unnecessary_per_h": 1.71,
+       "missed_per_h": 1.04
+      },
+      "vision only": {
+       "routes": 152,
+       "chunks": 598,
+       "moving_h": 35.08,
+       "hard": 0,
+       "mild": 0,
+       "hard_moving": 0,
+       "mild_moving": 0,
+       "flips": 0,
+       "unnecessary_s": 311.7,
+       "missed_s": 75.0,
+       "flips_per_h": 0.0,
+       "onset_vs_vision_s": 0.0,
+       "missed_cruise_s": 26.7,
+       "unnecessary_lead_s": 311.7,
+       "missed_lead_s": 48.2,
+       "missed_e2e_s": 0.0,
+       "unnecessary_per_h": 8.89,
+       "missed_per_h": 2.14
+      }
+     },
+     "acc_minus_vision": {
+      "unnecessary_s": {
+       "per_h": -7.179,
+       "ci95": [
+        -9.612,
+        -5.026
+       ],
+       "routes": 152
+      },
+      "missed_s": {
+       "per_h": -1.101,
+       "ci95": [
+        -1.639,
+        -0.673
+       ],
+       "routes": 152
+      },
+      "hard": {
+       "per_h": 0.542,
+       "ci95": [
+        0.245,
+        0.964
+       ],
+       "routes": 152
+      },
+      "mild": {
+       "per_h": 1.768,
+       "ci95": [
+        1.194,
+        2.49
+       ],
+       "routes": 152
+      }
+     },
+     "e2e_share_moving": {
+      "acc": 0.0,
+      "vision only": 0.0
+     }
+    },
+    "experimental": {
+     "all": {
+      "acc": {
+       "routes": 152,
+       "chunks": 598,
+       "moving_h": 35.08,
+       "hard": 8,
+       "mild": 38,
+       "hard_moving": 8,
+       "mild_moving": 38,
+       "flips": 10424,
+       "unnecessary_s": 11.9,
+       "missed_s": 33.4,
+       "flips_per_h": 297.0,
+       "onset_vs_vision_s": -0.028,
+       "missed_cruise_s": 4.0,
+       "unnecessary_lead_s": 11.9,
+       "missed_lead_s": 13.8,
+       "missed_e2e_s": 15.7,
+       "unnecessary_per_h": 0.34,
+       "missed_per_h": 0.95
+      },
+      "vision only": {
+       "routes": 152,
+       "chunks": 598,
+       "moving_h": 35.08,
+       "hard": 0,
+       "mild": 0,
+       "hard_moving": 0,
+       "mild_moving": 0,
+       "flips": 0,
+       "unnecessary_s": 55.7,
+       "missed_s": 60.4,
+       "flips_per_h": 0.0,
+       "onset_vs_vision_s": 0.0,
+       "missed_cruise_s": 8.2,
+       "unnecessary_lead_s": 55.7,
+       "missed_lead_s": 18.2,
+       "missed_e2e_s": 34.0,
+       "unnecessary_per_h": 1.59,
+       "missed_per_h": 1.72
+      }
+     },
+     "acc_minus_vision": {
+      "unnecessary_s": {
+       "per_h": -1.249,
+       "ci95": [
+        -1.942,
+        -0.656
+       ],
+       "routes": 152
+      },
+      "missed_s": {
+       "per_h": -0.77,
+       "ci95": [
+        -1.195,
+        -0.397
+       ],
+       "routes": 152
+      },
+      "hard": {
+       "per_h": 0.228,
+       "ci95": [
+        0.08,
+        0.422
+       ],
+       "routes": 152
+      },
+      "mild": {
+       "per_h": 1.083,
+       "ci95": [
+        0.708,
+        1.525
+       ],
+       "routes": 152
+      }
+     },
+     "e2e_share_moving": {
+      "acc": 0.421,
+      "vision only": 0.39
+     }
+    }
+   }
+  },
+  "chart_pool": {
+   "chunks": 563,
+   "routes": 140,
+   "modes": {
+    "as_charted": {
+     "all": {
+      "acc": {
+       "routes": 140,
+       "chunks": 563,
+       "moving_h": 33.15,
+       "hard": 18,
+       "mild": 52,
+       "hard_moving": 9,
+       "mild_moving": 43,
+       "flips": 9985,
+       "unnecessary_s": 36.1,
+       "missed_s": 34.2,
+       "flips_per_h": 301.0,
+       "onset_vs_vision_s": -0.0,
+       "missed_cruise_s": 12.2,
+       "unnecessary_lead_s": 36.1,
+       "missed_lead_s": 17.1,
+       "missed_e2e_s": 5.0,
+       "unnecessary_per_h": 1.09,
+       "missed_per_h": 1.03
+      },
+      "vision only": {
+       "routes": 140,
+       "chunks": 563,
+       "moving_h": 33.15,
+       "hard": 0,
+       "mild": 0,
+       "hard_moving": 0,
+       "mild_moving": 0,
+       "flips": 0,
+       "unnecessary_s": 217.0,
+       "missed_s": 65.1,
+       "flips_per_h": 0.0,
+       "onset_vs_vision_s": 0.0,
+       "missed_cruise_s": 17.6,
+       "unnecessary_lead_s": 217.0,
+       "missed_lead_s": 37.8,
+       "missed_e2e_s": 9.7,
+       "unnecessary_per_h": 6.55,
+       "missed_per_h": 1.96
+      }
+     },
+     "acc_minus_vision": {
+      "unnecessary_s": {
+       "per_h": -5.457,
+       "ci95": [
+        -8.089,
+        -3.385
+       ],
+       "routes": 140
+      },
+      "missed_s": {
+       "per_h": -0.931,
+       "ci95": [
+        -1.422,
+        -0.5
+       ],
+       "routes": 140
+      },
+      "hard": {
+       "per_h": 0.543,
+       "ci95": [
+        0.193,
+        0.977
+       ],
+       "routes": 140
+      },
+      "mild": {
+       "per_h": 1.568,
+       "ci95": [
+        1.006,
+        2.31
+       ],
+       "routes": 140
+      }
+     },
+     "e2e_share_moving": {
+      "acc": 0.132,
+      "vision only": 0.12
+     }
+    },
+    "chill": {
+     "all": {
+      "acc": {
+       "routes": 140,
+       "chunks": 563,
+       "moving_h": 33.15,
+       "hard": 18,
+       "mild": 57,
+       "hard_moving": 9,
+       "mild_moving": 48,
+       "flips": 9985,
+       "unnecessary_s": 54.7,
+       "missed_s": 34.3,
+       "flips_per_h": 301.0,
+       "onset_vs_vision_s": 0.016,
+       "missed_cruise_s": 14.4,
+       "unnecessary_lead_s": 54.7,
+       "missed_lead_s": 19.9,
+       "missed_e2e_s": 0.0,
+       "unnecessary_per_h": 1.65,
+       "missed_per_h": 1.04
+      },
+      "vision only": {
+       "routes": 140,
+       "chunks": 563,
+       "moving_h": 33.15,
+       "hard": 0,
+       "mild": 0,
+       "hard_moving": 0,
+       "mild_moving": 0,
+       "flips": 0,
+       "unnecessary_s": 288.7,
+       "missed_s": 70.0,
+       "flips_per_h": 0.0,
+       "onset_vs_vision_s": 0.0,
+       "missed_cruise_s": 25.0,
+       "unnecessary_lead_s": 288.7,
+       "missed_lead_s": 45.0,
+       "missed_e2e_s": 0.0,
+       "unnecessary_per_h": 8.71,
+       "missed_per_h": 2.11
+      }
+     },
+     "acc_minus_vision": {
+      "unnecessary_s": {
+       "per_h": -7.059,
+       "ci95": [
+        -9.582,
+        -4.797
+       ],
+       "routes": 140
+      },
+      "missed_s": {
+       "per_h": -1.076,
+       "ci95": [
+        -1.598,
+        -0.654
+       ],
+       "routes": 140
+      },
+      "hard": {
+       "per_h": 0.543,
+       "ci95": [
+        0.208,
+        0.986
+       ],
+       "routes": 140
+      },
+      "mild": {
+       "per_h": 1.719,
+       "ci95": [
+        1.144,
+        2.453
+       ],
+       "routes": 140
+      }
+     },
+     "e2e_share_moving": {
+      "acc": 0.0,
+      "vision only": 0.0
+     }
+    },
+    "experimental": {
+     "all": {
+      "acc": {
+       "routes": 140,
+       "chunks": 563,
+       "moving_h": 33.15,
+       "hard": 7,
+       "mild": 33,
+       "hard_moving": 7,
+       "mild_moving": 33,
+       "flips": 9985,
+       "unnecessary_s": 10.6,
+       "missed_s": 31.4,
+       "flips_per_h": 301.0,
+       "onset_vs_vision_s": -0.027,
+       "missed_cruise_s": 4.0,
+       "unnecessary_lead_s": 10.6,
+       "missed_lead_s": 13.8,
+       "missed_e2e_s": 13.7,
+       "unnecessary_per_h": 0.32,
+       "missed_per_h": 0.95
+      },
+      "vision only": {
+       "routes": 140,
+       "chunks": 563,
+       "moving_h": 33.15,
+       "hard": 0,
+       "mild": 0,
+       "hard_moving": 0,
+       "mild_moving": 0,
+       "flips": 0,
+       "unnecessary_s": 48.1,
+       "missed_s": 55.5,
+       "flips_per_h": 0.0,
+       "onset_vs_vision_s": 0.0,
+       "missed_cruise_s": 6.5,
+       "unnecessary_lead_s": 48.1,
+       "missed_lead_s": 17.0,
+       "missed_e2e_s": 32.0,
+       "unnecessary_per_h": 1.45,
+       "missed_per_h": 1.67
+      }
+     },
+     "acc_minus_vision": {
+      "unnecessary_s": {
+       "per_h": -1.13,
+       "ci95": [
+        -1.834,
+        -0.514
+       ],
+       "routes": 140
+      },
+      "missed_s": {
+       "per_h": -0.725,
+       "ci95": [
+        -1.138,
+        -0.347
+       ],
+       "routes": 140
+      },
+      "hard": {
+       "per_h": 0.211,
+       "ci95": [
+        0.06,
+        0.41
+       ],
+       "routes": 140
+      },
+      "mild": {
+       "per_h": 0.995,
+       "ci95": [
+        0.626,
+        1.439
+       ],
+       "routes": 140
+      }
+     },
+     "e2e_share_moving": {
+      "acc": 0.428,
+      "vision only": 0.398
+     }
+    }
+   }
+  }
+ }
+}

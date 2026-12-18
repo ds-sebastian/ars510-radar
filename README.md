@@ -104,6 +104,10 @@ the radar's summary cars) and `fused`, the object-list filter (research):
 
 *In the figure `acc (default)` is `acc`, the one profile; `acc_summaries` is a variant that is not installable.*
 
+- **Chill and experimental mode.** The table replays each drive in the mode it was recorded in. Forced to one mode,
+  `acc` cuts vision only's unnecessary braking from 288.7 to 54.7 s in chill and from 48.1 to 10.6 s in experimental mode,
+  where the driving model's own request decides about 40 % of moving time for both
+  ([17](docs/17_upstream.md#against-vision-only-what-the-pr-adds-over-today)).
 - **The hindsight lead favours the radar** (it is built mostly from the ACC target). Where it agrees with a camera-only
   hindsight lead, vision only still brakes unnecessarily 3.22 s per moving hour against `acc`'s 0.67 (−2.55, 95 % CI
   −4.40 … −1.09); against the camera-only lead alone they tie. The gain is largest on the second car and the 27
