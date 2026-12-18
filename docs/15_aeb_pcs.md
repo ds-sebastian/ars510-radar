@@ -18,6 +18,15 @@ UDS communication control (`28 01 01`) stops all of the
 radar's normal car-bus messages at once, 0x283 / 0x344 included: after the request on U2 (12.50 s) the 26 min log holds 0 frames of
 0x283 and 0 of 0x344 ([`radar_car_bus_messages.json`](../data/analysis/summaries/radar_car_bus_messages.json)).
 
+**There is no narrower switch (● observed, one car parked, firmware 03100).** The radar answers diagnostics on three
+addresses: 0x750 / 0x0F (the one openpilot disables), Radar Cruise2 (0x790) and Pre-Collision 2 (0x791). All three accept
+communication control only for normal messages (`28 xx 01`). They refuse the network-management types, every subnet number and the
+enhanced-address form. A `28 01 01` on any of the three stops 0x343, 0x344, 0x283, 0x411, 0x365, 0x366 and 0x33E together. No frame
+of any of them was seen in six 2 s holds, while bus 1 kept its normal rates. An explicit `28 00 01` brings them back within one send
+cycle: 0x283 in 28-31 ms, 0x344 in 37-40 ms, 0x343 in 37-40 ms. If the session is left to time out instead, they return about 5 s
+after the last tester-present. The dash showed an AEB warning for about a second per disable, and it was clear after an ignition
+cycle. Whether `28 01 01` is accepted while moving is not recorded ([`uds_output_control.json`](../data/analysis/summaries/uds_output_control.json)).
+
 **How other openpilot cars keep AEB (◐, opendbc source).** openpilot longitudinal replaces only the ACC command, and panda
 forwards every other message from the camera side of the harness, so a stock AEB request in a message of its own keeps reaching
 the brakes: Ford `ACCDATA_2` (panda also keeps `CmbbDeny_B_Actl` at 0), Rivian `ACM_AebRequest`, VW MQB `ACC_10` and MEB
@@ -345,7 +354,9 @@ signal summaries and reproduction instructions.
 ## Advanced: a radar setting that drops only 0x343 (○ candidate)
 
 Another route to AEB under openpilot longitudinal is a Toyota-specific setting, if one exists, that mutes only the
-radar's ACC command (0x343) while its PCS messages keep running. Standard communication control mutes every message.
+radar's ACC command (0x343) while its PCS messages keep running. Communication control is not that setting: on all three of the radar's
+diagnostic addresses it mutes every message, and it accepts no other message type or subnet
+([above](#aeb-on-an-unfiltered-radar-line)).
 Someone with Toyota's dealer tool (Techstream) or service information can check whether the radar offers such a setting.
 Explore it **only on a spare radar on the bench**: a changed radar configuration can leave the radar faulted, AEB included.
 Report what you find through a [research finding](https://github.com/ds-sebastian/ars510-radar/issues/new/choose).
