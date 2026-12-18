@@ -31,7 +31,8 @@ openpilot drives the radar-ACC Toyotas, the **RAV4 2022-25, C-HR 2021-22 and Yar
 on camera alone, because their front radar, a **Continental ARS510**, speaks its own segmented object-list format, so
 stock openpilot takes its leads from the camera. This repo decodes that radar and plugs it into openpilot and its forks, so radard gets radar leads with
 measured distance and speed. It contains the decoder, an installer, the evidence behind every decoded field, and
-replay comparisons against vision only.
+replay comparisons against vision only. In replay `acc` brakes unnecessarily less than vision only in both chill and
+experimental mode, and misses less braking in both ([what to expect](#what-to-expect-on-the-road)).
 
 ![decoded objects on the highway](docs/img/shots/highway_busy.jpg)
 
@@ -98,11 +99,18 @@ the radar's summary cars) and `fused`, the object-list filter (research):
 | unnecessary braking against the hindsight lead, 140 routes (33.15 moving h) | 217.0 s | 36.1 s | 36.0 s | 54.8 s |
 | missed braking against the hindsight lead, 140 routes | 65.1 s | 34.2 s | 34.4 s | 30.2 s |
 | lead flips between radar and vision, per hour, 140 routes | 0 | 301 | 324 | 325 |
+| same 140 routes, all forced to chill: unnecessary / missed braking | 288.7 s / 70.0 s | 54.7 s / 34.3 s | not replayed | not replayed |
+| same 140 routes, all forced to experimental: unnecessary / missed braking | 48.1 s / 55.5 s | 10.6 s / 31.4 s | not replayed | not replayed |
 | 26 owner routes held out from every replay (2.56 moving h): unnecessary / missed braking | 40.1 s / 9.9 s | 7.7 s / 5.3 s | 7.7 s / 5.5 s | 11.4 s / 3.6 s |
 
 ![acc against vision only, with the acc_summaries variant (not installable)](docs/img/analysis/upstream_vs_vision.png)
 
 *In the figure `acc (default)` is `acc`, the one profile; `acc_summaries` is a variant that is not installable.*
+
+![acc against vision only, chill and experimental mode](docs/img/analysis/upstream_vs_vision_modes.png)
+
+*The same 140 routes replayed once with every drive forced to chill and once forced to experimental mode; the hindsight
+lead is replayed in the same mode.*
 
 - **Chill and experimental mode.** The table replays each drive in the mode it was recorded in. Forced to one mode,
   `acc` cuts vision only's unnecessary braking from 288.7 to 54.7 s in chill and from 48.1 to 10.6 s in experimental mode,
