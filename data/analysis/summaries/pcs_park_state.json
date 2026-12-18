@@ -1,0 +1,67 @@
+{
+  "scope": "One owner RAV4 recording with a filtered radar line. Four long intervals in Park. Frame evidence only.",
+  "method": "Group consecutive received bus 0 frames at 0x283 by full payload across log boundaries. Measure from first to last matching frame. Count gear, PCS and alarm frames in that interval.",
+  "payload_0x283": "00 00 00 00 10 00 9C",
+  "state": 4,
+  "force_N": 0,
+  "runs": [
+    {
+      "seconds": 126.022,
+      "frames_0x283": 4202,
+      "max_gap_ms": 42.453,
+      "gear_0x3bc": {
+        "32": 124
+      },
+      "pcs_0x344": {
+        "0000010000000050": 2521
+      },
+      "radar_0x100": {
+        "00000000000000": 1260
+      }
+    },
+    {
+      "seconds": 395.683,
+      "frames_0x283": 13191,
+      "max_gap_ms": 40.624,
+      "gear_0x3bc": {
+        "32": 387
+      },
+      "pcs_0x344": {
+        "0000010000000050": 7914
+      },
+      "radar_0x100": {
+        "00000000000000": 3957
+      }
+    },
+    {
+      "seconds": 487.13,
+      "frames_0x283": 16238,
+      "max_gap_ms": 42.433,
+      "gear_0x3bc": {
+        "32": 476
+      },
+      "pcs_0x344": {
+        "0000010000000050": 9742
+      },
+      "radar_0x100": {
+        "00000000000000": 4872
+      }
+    },
+    {
+      "seconds": 872.856,
+      "frames_0x283": 29095,
+      "max_gap_ms": 42.847,
+      "gear_0x3bc": {
+        "32": 852
+      },
+      "pcs_0x344": {
+        "0000010000000050": 17456
+      },
+      "radar_0x100": {
+        "00000000000000": 8728
+      }
+    }
+  ],
+  "total_frames_0x283": 62726,
+  "interpretation": "All recorded gear codes are Park (32). The braking function and the trigger for this state remain unknown."
+}
