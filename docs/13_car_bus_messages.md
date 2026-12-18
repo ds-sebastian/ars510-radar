@@ -27,9 +27,15 @@ All nine stop when openpilot disables the radar ([01](01_radar_bus.md#openpilots
 Toyota names come from the leaked `toyota_2017_ref_pt.dbc` in opendbc. 0x343, 0x344 and 0x283 end in the Toyota
 checksum: (address high byte + low byte + DLC + data bytes) & 0xFF. In normal driving 0x283, 0x344, 0x411, 0x494 and 0x4FF hold their idle payloads
 (4.1 h of owner drives and U1; 0x411 over 752 owner segments, where it reads `40 20 …`, `PCS_INDICATOR` 1, from about 0.2 s to 3 s
-after each of 27 cold starts). Parked in P with an object 2.4-3.2 m straight ahead, 0x283 has shown `STATE` 4 with no force
-(`00 00 00 00 10 00 9C`) for 0.3-2.5 s, five times on three cars (one in comma's fleet logs); what triggers it is open.
-0x33E, 0x365 and 0x366 change with the lead. On a spare Yaris `8821F0D043` unit powered on a bench without a car (#245), bus 0 carries 11 addresses instead of 9: `0x183` (33 Hz), `0x6E9` (5 Hz), and `0x6EA` (5 Hz) appear in place of `0x365`, with 4-byte MAC-like tails on `0x183`, `0x283`, and `0x344`; all 11 stop under UDS `28 01 01` and resume ~5 s after the last `3E 00`.
+after each of 27 cold starts). 0x33E, 0x365 and 0x366 change with the lead.
+
+**0x283 can stay non-idle in Park for minutes (● frames).** Alongside [brief episodes](../data/analysis/summaries/carbus_feedback.json)
+with a close object, longer runs occur. In one RAV4 recording with a filtered radar line,
+four runs of `STATE` 4 (`00 00 00 00 10 00 9C`) lasted 126–873 s. All 62,726 frames carried zero force.
+Every gear sample within those runs indicated Park. The car-bus 0x344 and radar-bus 0x100 stayed idle.
+The trigger and function of this state remain open ([frame counts and gaps](../data/analysis/summaries/pcs_park_state.json)).
+
+On a spare Yaris `8821F0D043` unit powered on a bench without a car (#245), bus 0 carries 11 addresses instead of 9: `0x183` (33 Hz), `0x6E9` (5 Hz), and `0x6EA` (5 Hz) appear in place of `0x365`, with 4-byte MAC-like tails on `0x183`, `0x283`, and `0x344`; all 11 stop under UDS `28 01 01` and resume ~5 s after the last `3E 00`.
 
 ### 0x365: lead distance and relative speed (●)
 
@@ -242,9 +248,10 @@ opendbc's `toyotacan.create_pcs_commands` builds 0x283 + 0x344.
 
 ## AEB on an unfiltered radar line
 
-**Today:** stock AEB runs with stock ACC (openpilot lateral only, radar line unfiltered) and with openpilot longitudinal through a
-radar CAN filter. With openpilot longitudinal on an unfiltered radar line, the radar is disabled and the car's PCS brake request is off; the dash
-shows "Pre-Collision System Malfunction" and the PCS OFF lamp.
+**On the radar-ACC RAV4, stock ACC with openpilot steering leaves the factory PCS path intact.**
+With openpilot longitudinal and an unfiltered radar line, the radar's car-bus output stops, including the PCS request
+messages. The dash shows "Pre-Collision System Malfunction" and the PCS OFF lamp. The [filtered setups](../data/analysis/summaries/pcs_filtered_setups.json)
+preserve the PCS message streams. Automatic brake intervention during openpilot longitudinal remains unverified.
 
 Why the disable takes AEB with it, the recorded stock PCS alarm (U3), how a relay of the radar's own decision would
 work, what the dash should show and the recordings that settle the open stages are in [15: AEB and PCS](15_aeb_pcs.md).

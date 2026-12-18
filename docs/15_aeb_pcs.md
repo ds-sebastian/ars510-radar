@@ -7,12 +7,14 @@ allows are in [13](13_car_bus_messages.md).
 
 ## AEB on an unfiltered radar line
 
-**Today:** stock AEB runs with stock ACC (openpilot lateral only, radar line unfiltered) and with openpilot longitudinal through a
-radar CAN filter. With openpilot longitudinal on an unfiltered radar line, the radar is disabled and the car's PCS brake request is off; the dash
-shows "Pre-Collision System Malfunction" and the PCS OFF lamp.
+**On the radar-ACC RAV4, stock ACC with openpilot steering leaves the factory PCS path intact.**
+With openpilot longitudinal and an unfiltered radar line, the radar's car-bus output stops, including the PCS request
+messages. The dash shows "Pre-Collision System Malfunction" and the PCS OFF lamp. The [filtered setups](../data/analysis/summaries/pcs_filtered_setups.json)
+preserve the PCS message streams. Automatic brake intervention during openpilot longitudinal remains unverified.
 
-**Why the disable takes AEB with it.** AEB is a live request: the radar sends non-idle 0x283 / 0x344 frames at the
-moment it decides to brake, and the brake system acts on them. UDS communication control (`28 01 01`) stops all of the
+**Why the disable removes the factory request path.** Toyota's signal names point to 0x283 and 0x344 as the
+brake request channels. The exact sequence that produces automatic braking remains unrecorded.
+UDS communication control (`28 01 01`) stops all of the
 radar's normal car-bus messages at once, 0x283 / 0x344 included: after the request on U2 (12.50 s) the 26 min log holds 0 frames of
 0x283 and 0 of 0x344 ([`radar_car_bus_messages.json`](../data/analysis/summaries/radar_car_bus_messages.json)).
 
@@ -49,7 +51,7 @@ actuate, so AEB or relay work treats them as commands, not status
 | frame | fields that request braking (Toyota names) | recorded: idle → U3 alarm | panda |
 |---|---|---|---|
 | 0x344 `ACC1F01` (20 Hz) | `DSS1GDRV` deceleration (0.1 m/s²), `PREFILL` / `PBPREPMP` pre-fill, `PBATRGR` / `PBRTRGR` / `IBTRGR` brake-assist triggers, `PCSABK` autobrake, `BRKHLD` hold | all 0 → 0; `PCSALM` 0 → 1, `PCSOPR` 1 throughout; fleet: `PBATRGR` in 4 events (below) | any content |
-| 0x283 `DS11F01` (33 Hz) | `FORCE` (2 N), `STATE` (3 = braking), `BRAKE_STATUS`, `PCSABK2`, `PBRTRGR2` | 0 → 0; `PCSNOCHG` 0 → 1; `STATE` 4 for 0.3-2.5 s in Park ([13](13_car_bus_messages.md)) | bytes 0-5 zero |
+| 0x283 `DS11F01` (33 Hz) | `FORCE` (2 N), `STATE` (3 = braking), `BRAKE_STATUS`, `PCSABK2`, `PBRTRGR2` | 0 → 0; `PCSNOCHG` 0 → 1; `STATE` 4 with zero force in Park ([13](13_car_bus_messages.md)) | bytes 0-5 zero |
 | 0x366 `DS11D71` (5 Hz) | the reference DBC's alarm / autobrake / pre-brake request bits; on this radar those positions carry its target fields, and the PCS alarm is bit 13 | alarm bit 0 → 1 | any content |
 
 In our 3.90 M 0x344 frames (3,337 stored RAV4 logs) and in comma's public fleet logs of radar-ACC cars (7,865 one-minute segments, 108 moving hours
@@ -216,9 +218,10 @@ What this means for a build today:
   FCW in 0x411 under alpha long; a relay would swap in Toyota's decision for openpilot's. The alarm-stage frames (0x344
   `PCSALM`, 0x283 `PCSNOCHG`) may also prime brake assist in the brake system, so their effect is the first thing to
   record.
-- **0x283 has a low-speed state the relay must also carry.** In Park with a stationary object 2-3 m ahead the radar has sent
-  `STATE` 4 with no force for 0.3-2.5 s (five times, three cars; its meaning is open). Upstream panda lets openpilot send 0x283
-  only with bytes 0-5 zero, so even this frame needs the relay's own panda rule.
+- **A non-idle 0x283 alone cannot identify braking.** The radar has held `STATE` 4 with zero force for
+  [873 s in Park](../data/analysis/summaries/pcs_park_state.json) while 0x100 and 0x344 stayed idle.
+  Its function remains open. An idle-only reconstruction would lose this state, and the upstream panda
+  check requires bytes 0–5 of transmitted 0x283 to be zero.
 - **The installer forwards the alarm as `stockFcw`.** It reads 0x100 on bus 1 (the power-up `FF FF` frame ignored) and
   sets `carState.stockFcw`, as opendbc does from 0x411 with the radar enabled. Upstream, this is kept out of
   [commaai/opendbc#3860](https://github.com/commaai/opendbc/pull/3860) for a separate follow-up PR gated on
