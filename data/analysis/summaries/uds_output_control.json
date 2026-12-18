@@ -224,7 +224,7 @@
    "0x366_byte1_bit4": "set from the first frame back for about 1.6 s",
    "0x344_0x283": "idle payloads unchanged on return",
    "0x320_bit13": "sets 0.16-0.19 s after the last 0x344 in each 2 s hold; clears 55-81 ms after re-enable",
-   "open": "the car's 0x344-missing flag and the radar's silence time rise together, so which one triggers the window is not separated; whether PCS can brake inside it is unknown",
+   "open": "the window follows the car's 0x344-missing flag for 2 s silences; longer silences untested; whether PCS can brake inside the window is unknown",
    "short_holds": {
     "hold_s": 0.06,
     "runs": 3,
@@ -249,6 +249,26 @@
       28.9
      ]
     }
+   },
+   "idle_0x344_kept_on_bus": {
+    "hold_s": 2.0,
+    "runs": 3,
+    "frame": "0000010000000050",
+    "rate_hz": 20,
+    "frames_per_run": 40,
+    "max_gap_ms": [
+     58,
+     62
+    ],
+    "0x320_bit13_set_frames": "0 of 45 each",
+    "0x411_first_frames": "0020000000008000",
+    "0x366_byte1_bit4_frames": 0,
+    "0x344_return_ms": [
+     28.6,
+     38.3,
+     39.5
+    ],
+    "same_session_plain_2s_hold": "window present (0x411 48 20 for 1.5 s, 0x320 bit 13 set 40 of 43)"
    }
   }
  },

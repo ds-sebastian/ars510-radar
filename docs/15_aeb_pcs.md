@@ -28,8 +28,11 @@ after the last tester-present. The radar is not back to normal at once, though. 
 reads `48 20 …` instead of `00 20 …` for about 1.5 s after every re-enable, and 0x366 byte 1 bit 4 is set for the same time. This
 happened in all six 2 s holds, after timeouts as well. It goes with a long silence. In 0.06 s holds the gap in 0x344 stayed
 under 0.15 s, the car never flagged 0x344 as missing (0x320 bit 13 sets 0.16-0.19 s after the last 0x344), and 0x411 came back as
-`00 20 …` at once in 3 of 3 runs. A 2 s hold in the same session showed the window again. The car's flag and the radar's own silence
-time rise together, so which of the two triggers the window is not separated, and whether PCS could brake inside it is not known. The dash showed an AEB warning for about a second per disable, and it was clear after an ignition
+`00 20 …` at once in 3 of 3 runs. A 2 s hold in the same session showed the window again. It is the car's flag that matters,
+not the radar's silence time. With the panda sending the radar's own idle 0x344 (`0000010000000050`, 20 Hz) through a 2 s hold,
+the car never set its flag, and the radar came back ready at once in 3 of 3 runs (0x411 `00 20 …`, 0x344 back in 29-40 ms). A plain
+2 s hold in the same session showed the window. Longer silences are untested, and whether PCS could brake inside the window is not known.
+A continuous idle 0x344 also tells the car that PCS is fine while the radar is silent, which breaks [the dash rule below](#the-dash-pcs-shows-what-is-true). The dash showed an AEB warning for about a second per disable, and it was clear after an ignition
 cycle. Whether `28 01 01` is accepted while moving is not recorded ([`uds_output_control.json`](../data/analysis/summaries/uds_output_control.json)).
 
 **How other openpilot cars keep AEB (◐, opendbc source).** openpilot longitudinal replaces only the ACC command, and panda
