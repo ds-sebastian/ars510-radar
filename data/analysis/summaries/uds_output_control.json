@@ -307,11 +307,89 @@
     },
     "dash": "owner report: a PCS warning during the hold (likely as on unfiltered openpilot-longitudinal drives, not reading off), later off; text and timing not recorded",
     "fault_codes": "unchanged after an ignition cycle"
+   },
+   "pcs_diagnostics_and_census": {
+    "abs_address": "0x7B0 -> 0x7B8 (read-only)",
+    "service_census_1byte_def_vs_ext": {
+     "radar_0x750_0F": {
+      "0x21_0x23_0x2C": "0x11 / 0x11",
+      "0x22_0x31": "0x13 / 0x13",
+      "0x27_0x28_0x2E_0x85": "0x7F / 0x13",
+      "0x2F": "0x11 / 0x11"
+     },
+     "cruise2_0x790": {
+      "0x21_0x23_0x27_0x2C_0x2F": "0x11 / 0x11",
+      "0x22_0x31": "0x13 / 0x13",
+      "0x28_0x2E_0x85": "0x7F / 0x13"
+     },
+     "pcs2_0x791": {
+      "0x21_0x23_0x27_0x2C": "0x11 / 0x11",
+      "0x22_0x31": "0x13 / 0x13",
+      "0x28_0x2E_0x2F_0x85": "0x7F / 0x13"
+     }
+    },
+    "pcs2_validity_0x100B": {
+     "readable_during_28_01_01": true,
+     "baseline": "e000e000 (bit 10 msb0 PCS PB Invalid = 0)",
+     "plain_5s_hold": {
+      "0x320_bit13_steady": "100 of 101",
+      "0x100B_timeline": "e000e000 pre and t+1.0 s -> e020e000 (PCS PB Invalid = 1) at t+3.0 s and t+4.5 s and post-wake 0.08, 0.50, 1.00 s -> e000e000 by 2.00 s",
+      "0x411_not_ready": "4820000000008000 on 3 frames through 1.52 s; 0020000000008000 at 1.59 s",
+      "0x366_byte1_bit4_frames": "8 through 1.48 s",
+      "return_ms": {
+       "0x283": 31.4,
+       "0x344": 40.6
+      }
+     },
+     "honest_idle_60s_hold": {
+      "frames_sent": "0x344 00 00 00 00 00 00 00 4f (20 Hz) + 0x411 4020000010010000 (1 Hz)",
+      "max_bus_0x344_gap_ms": 65.3,
+      "0x320_bit13_steady": "0 of 1248",
+      "0x100B_timeline": "e000e000 pre, at t+2, 10, 30, 55 s during hold, and post-wake 0.05, 0.20, 0.50, 1.00, 2.00, 5.00 s",
+      "0x411_first_ready_ms": 30.6,
+      "return_ms": {
+       "0x283": 30.6,
+       "0x344": 39.8
+      }
+     },
+     "short_injected_5s_holds": {
+      "variants": [
+       "opr1 only (0000010000000050)",
+       "opr0 only (00 00 00 00 00 00 00 4f)",
+       "opr0 + 0x411 (4020000010010000)"
+      ],
+      "0x320_bit13_steady": "0 of 103 in all three",
+      "0x411_not_ready_frames": 0,
+      "0x100B_mid_and_post": "e000e000 in all three",
+      "0x100E_mid_and_post": "00 in all three"
+     }
+    },
+    "abs_0x7B0_dtcs": "19 02 FF identical across all 9 pre, mid-hold and post reads (0 new active or pending DTCs during plain 5 s or 60 s holds despite 0x283 and 0x366 being absent); radar, cruise2 and pcs2 DTC lists also unchanged before vs after",
+    "supported_did_bitmaps_0x1000_counts": {
+     "cruise2": 32,
+     "pcs2": 24,
+     "abs": 62
+    },
+    "pcs2_catalog_dids_positive": [
+     "0x0102",
+     "0x0103",
+     "0x0109",
+     "0x1004",
+     "0x1008",
+     "0x1009",
+     "0x100B",
+     "0x100E",
+     "0x1014",
+     "0x1015",
+     "0x101C",
+     "0x101D",
+     "0x2001"
+    ]
    }
   }
  },
- "not_observed_in_scope": "an ACC-only (0x343-only) disable at any of the three addresses with any accepted form; other cars, firmwares and other diagnostic services untested",
+ "not_observed_in_scope": "an ACC-only (0x343-only) disable at any of the three addresses with any accepted form, nor SecurityAccess (0x27) or IOControl (0x2F) on 0x790 (NRC 0x11); 0x2E / 0x31 payloads and other cars / firmwares untested",
  "not_tested": "whether 28 01 01 is accepted while moving",
  "timing_note": "times are host receive times in panda batches (about 10 ms jitter); 0x344 is sent every 50 ms",
- "source": "workspace experiment SCR-1821 (owner session, parked)"
+ "source": "workspace experiments SCR-1821 and SCR-1823 (owner sessions, parked)"
 }
