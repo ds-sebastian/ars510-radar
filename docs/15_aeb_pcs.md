@@ -36,8 +36,7 @@ that bit cleared (`00 00 00 00 00 00 00 4f`) keeps the car's flag clear too. Aft
 PCS-off 0x411 (`4020000010010000`, 1 Hz) on the bus, the radar came back ready at once, in 2 of 2 runs (0x320 bit 13 set on 0 of
 1,253 frames, 0x411 `00 20 …` on the first frames back). During the hold the owner saw a PCS warning, likely the one seen on unfiltered openpilot-longitudinal drives,
 which was later off; its exact text and which frame drives it were not recorded (see [the dash rule](#the-dash-pcs-shows-what-is-true)). Silences
-longer than 60 s are untested, and whether PCS brakes after a wake is not known. The dash showed an AEB warning for about a second per disable, and it was clear after an ignition
-cycle. Whether `28 01 01` is accepted while moving is not recorded ([`uds_output_control.json`](../data/analysis/summaries/uds_output_control.json)).
+longer than 60 s are untested, and whether PCS brakes after a wake is not known. The dash showed an AEB warning for about a second per disable, and it was clear after an ignition cycle. Pre-Collision 2 (0x791) stays readable over UDS (`0x22`) during `28 01 01` holds, and its braking-validity flag (`0x100B`, bit 10 msb0) follows the car's `0x344`-missing flag: in a plain 5 s hold (`0x320` bit 13 set on 100 of 101 frames) it flips from `e0 00 e0 00` to `e0 20 e0 00` by 3 s, stays set through 1.0 s after wake and clears by 2.0 s alongside `0x411`'s 1.5 s not-ready window, whereas in a 60 s hold with the `PCSOPR=0` idle `0x344` and openpilot's `0x411` (`0x320` bit 13 set on 0 of 1,248 frames, max `0x344` gap 65.3 ms) `0x100B` stays `e0 00 e0 00` throughout the hold and from 0.05 s after wake. The ABS / skid-control ECU (`0x7B0`) adds zero new active or pending DTCs across pre-, mid-hold and post-wake reads (`19 02 FF`, 9 snapshots) despite `0x283` and `0x366` being absent for 60 s. A 1-byte UDS service census across the three addresses shows Radar Cruise2 (`0x790`) refuses SecurityAccess (`0x27`) and IOControl (`0x2F`) with `NRC 0x11` while sharing `0x22`, `0x28`, `0x2E`, `0x31` and `0x85` session support (`0x7F` default / `0x13` extended); Pre-Collision 2 (`0x791`) additionally supports `0x2F` (`0x7F` / `0x13`), and the radar (`0x750` / `0x0F`) supports `0x27` (`0x7F` / `0x13`) but not `0x2F`. Diagnostic validity and unchanged DTCs while parked do not show whether PCS brakes after a wake, and whether `28 01 01` is accepted while moving is not recorded ([`uds_output_control.json`](../data/analysis/summaries/uds_output_control.json)).
 
 **How other openpilot cars keep AEB (◐, opendbc source).** openpilot longitudinal replaces only the ACC command, and panda
 forwards every other message from the camera side of the harness, so a stock AEB request in a message of its own keeps reaching
@@ -367,7 +366,7 @@ signal summaries and reproduction instructions.
 
 Another route to AEB under openpilot longitudinal is a Toyota-specific setting, if one exists, that mutes only the
 radar's ACC command (0x343) while its PCS messages keep running. Communication control is not that setting: on all three of the radar's
-diagnostic addresses it mutes every message, and it accepts no other message type or subnet
+diagnostic addresses it mutes every message, and it accepts no other message type or subnet; Radar Cruise2 (`0x790`) also refuses SecurityAccess (`0x27`) and IOControl (`0x2F`) (`NRC 0x11`)
 ([above](#aeb-on-an-unfiltered-radar-line)).
 Someone with Toyota's dealer tool (Techstream) or service information can check whether the radar offers such a setting.
 Explore it **only on a spare radar on the bench**: a changed radar configuration can leave the radar faulted, AEB included.
