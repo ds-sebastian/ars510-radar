@@ -239,15 +239,22 @@ drives) and earlier tuned profiles. The road record of `acc` is still small; its
   was present for all 435 engaged seconds. The one bookmark (a far lead braking on an on-ramp merge, followed at
   2.5-2.8 s) was a real slowdown: replayed, the radar profiles ask −1.2 m/s², the hindsight-optimal request, and vision only
   −0.8.
-- **A third driver's 2025 RAV4 ICE with `acc`** (◐ external report, [#273](https://github.com/ds-sebastian/ars510-radar/issues/273),
+- **A third driver's 2025 RAV4 ICE with `acc`** (● verified raw rlogs on 254 non-held-out segments,
+  [#273](https://github.com/ds-sebastian/ars510-radar/issues/273),
   [#275](https://github.com/ds-sebastian/ars510-radar/issues/275),
-  [rav4-ars510-radar-findings](https://github.com/S3hlat/rav4-ars510-radar-findings)): sunnypilot `staging` with
-  [`sunnypilot/opendbc#563`](https://github.com/sunnypilot/opendbc/pull/563) on firmware `8821F0R03100` behind a CAN
-  filter; 3 low-speed drives (47 segments, 0.50 moving h, 0 radar errors, 81.3 % radar-backed lead share across alpha
-  longitudinal and stock ACC), plus an independent parser replay of
-  [`commaai/opendbc#3860`](https://github.com/commaai/opendbc/pull/3860) across 627 archived segments (10.17 h,
-  607,071 cycles, 0 counter-mismatch drops, 31 single-cycle power-up `0x196` fault frames ignored, 0 ≥ 2-cycle fault
-  stretches). Raw rlogs are offered privately in `#273` for held-out planner replay.
+  [`third_car_non_heldout.json`](../data/analysis/summaries/third_car_non_heldout.json),
+  [`pcs_alarm_third_car.json`](../data/analysis/summaries/pcs_alarm_third_car.json)): `TOYOTA_RAV4_TSS2_2023` (non-SecOC,
+  `flags = 0x5da`), firmware `8821F0R03100`, ocelot Pro / `smart_dsu` filter active across all 254 segments (27 families,
+  4.03 h / 2.90 moving h, 0 UDS disable commands): 0 `0x80`/`0x85` CRC failures across 476,320 records, 0 bad
+  `0x235`/`0x237`/`0x239` check bytes across 2.18 M frames (3 `0x235` lateral-speed wraps in one cycle), 0 invalid
+  non-startup `0x23B` frames, 0 `can_valid` counter-mismatch drops (1 raw mismatch across a 0.75 s startup gap), and
+  25 single-cycle power-up `0x196` fault frames with 0 ≥ 2-cycle stretches. On the 22-segment patched drive
+  (sunnypilot `staging` with [`sunnypilot/opendbc#563`](https://github.com/sunnypilot/opendbc/pull/563), 9.92 moving min),
+  engaged leads were 94.5 % radar-backed (4,864 / 5,145 ticks; 94.4 % while `longActive`), and one verified stock
+  warning-stage PCS alarm fired while openpilot longitudinal was actively braking. The contributor's full 627-segment
+  parser replay ([rav4-ars510-radar-findings](https://github.com/S3hlat/rav4-ars510-radar-findings)) reports 0
+  counter-mismatch drops and 31 power-up `0x196` fault frames across 10.17 h; the 4 largest highway families (348
+  segments) are received and sealed for held-out `radard`/planner replay.
 - **A second driver's 2025 RAV4 Hybrid** (sunnypilot, `fused` 2.1.0, [issue #66](https://github.com/ds-sebastian/ars510-radar/issues/66)):
   similar numbers to the owner's car. Radar and camera disagree on closing speed by more than 3 m/s for 1.7% of the
   lead time (owner: 1.8%), 7.0% beyond 70 m (owner: 8.2%), and the ACC target is present 99 / 95 / 66% of the

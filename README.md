@@ -47,7 +47,7 @@ bus, and the integration selects the parser by the car model ([01](docs/01_radar
 | car | openpilot platform | radar firmware (0x750 / 0x0f) | status |
 |---|---|---|---|
 | Toyota RAV4 / RAV4 Hybrid 2022 | `TOYOTA_RAV4_TSS2_2022` | `8821F0R01100`, `8821F0R03100` | ● the decode, replays and road drives (owner's car) |
-| Toyota RAV4 / RAV4 Hybrid 2023-25 | `TOYOTA_RAV4_TSS2_2023` | `8821F0R03100` | ● replays and road drives (a second driver's 2025 Hybrid); external road/parser report on a third driver's 2025 ICE (#273, #275) |
+| Toyota RAV4 / RAV4 Hybrid 2023-25 | `TOYOTA_RAV4_TSS2_2023` | `8821F0R03100` | ● replays and road drives (a second driver's 2025 Hybrid); raw-rlog decode, filtered PCS alarm, and 254-segment non-held-out scan verified on a third driver's 2025 ICE (#273, #275; 348 held-out segments queued for planner replay) |
 | Toyota C-HR 2021, C-HR Hybrid 2021-22 | `TOYOTA_CHR_TSS2` | `8821FF410200` to `8821FF410500` | ◐ same radar frames on comma's test routes; **testers wanted** |
 | Toyota Yaris 2020, 2023 (non-US) | `TOYOTA_YARIS` | `8821F0D04100`, `8821F0D05300` | ◐ same radar frames on comma's test routes; road-verified on a 2020 EU Yaris Hybrid (`8821F0D04100`, stock ACC, #248); **testers wanted** (openpilot longitudinal) |
 
