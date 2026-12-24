@@ -201,11 +201,13 @@ later), and with the radar switched off over UDS no frame in 26 segments changed
 **What the car sees on a filtered setup (◐).** In 2,420 filtered openpilot-longitudinal segments the radar's 0x344, 0x283, 0x411, 0x365, 0x366 and
 0x33E keep arriving after openpilot takes over 0x343, and bit 13 of 0x320 stays clear except around the hand-over
 ([15](15_aeb_pcs.md#aeb-on-an-unfiltered-radar-line), [`pcs_filtered_setups.json`](../data/analysis/summaries/pcs_filtered_setups.json)).
-An external report on a third filtered RAV4 (2025 ICE, sunnypilot;
+Independently verified raw rlogs on a third filtered RAV4 (2025 ICE, sunnypilot;
 [#275](https://github.com/ds-sebastian/ars510-radar/issues/275),
-[rav4-ars510-radar-findings](https://github.com/S3hlat/rav4-ars510-radar-findings)) also logged a stock warning-stage PCS
-alarm reaching the car bus and dash while openpilot was engaged (◐ external report, raw rlog review pending;
-autonomous braking remains unverified, [15](15_aeb_pcs.md#aeb-on-an-unfiltered-radar-line)).
+[`pcs_alarm_third_car.json`](../data/analysis/summaries/pcs_alarm_third_car.json),
+[`third_car_non_heldout.json`](../data/analysis/summaries/third_car_non_heldout.json)) confirm both the filtered-line
+check (`0x320` bit 13 set on 152 of 290,257 frames, 0.052 %, mostly segment-0 hand-overs across 254 scanned segments)
+and a stock warning-stage PCS alarm reaching the car bus and cluster while openpilot longitudinal was actively braking
+(●; autonomous braking remains unverified, [15](15_aeb_pcs.md#aeb-on-an-unfiltered-radar-line)).
 
 **0x320 bit 13 = "0x344 stopped" (●).** 0x320 (`VSC1S07`) is the gateway's brake-system status to the
 driving-support ECU. Its bit 13 (byte 1 bit 5; Toyota name `P2BRXMK`) sets about 0.15 s after the radar's 0x344

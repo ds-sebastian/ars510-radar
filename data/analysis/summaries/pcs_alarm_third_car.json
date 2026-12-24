@@ -1,0 +1,176 @@
+{
+ "description": "Third RAV4 (2025 ICE, radar firmware 8821F0R03100, filtered radar line via ocelot Pro / smart_dsu, sunnypilot staging), issue #275: independently verified raw-rlog capture of a stock warning-stage PCS alarm while openpilot longitudinal was actively braking behind a radar-matched lead. Clock: seconds relative to t0 (first bus-1 0x100 = 0x02 frame at 37.3704 s in the alarm segment). Car bus = bus 0 (src 0), radar bus = bus 1 (src 1). Payloads written as spaced hex bytes.",
+ "car_platform": "TOYOTA_RAV4_TSS2_2023",
+ "car_params_flags": "0x5da",
+ "secoc": false,
+ "radar_acc": true,
+ "firmware": "8821F0R03100",
+ "camera_firmware": "8646F0R05300",
+ "software": "sunnypilot staging @ a71c3256c0bc (2026.003.000)",
+ "filtered_radar_line": true,
+ "alarm_onset_seg_s": 37.3704,
+ "alarm_duration_s": 1.56,
+ "edges_rel_t0_s": {
+  "bus1_0x195_0x196_open": -1.61,
+  "bus1_0x195_0x196_last_nonidle": 0.91,
+  "bus1_0x195_0x196_idle": 0.97,
+  "bus0_0x226_wstp_set": -0.029,
+  "driver_brake_pressed": -0.027,
+  "selfdrive_state_disabled": -0.024,
+  "car_control_long_active_false": -0.022,
+  "bus1_0x100_set": 0.0,
+  "bus0_0x283_set": 0.0,
+  "bus0_0x411_set": 0.0,
+  "car_state_stock_fcw_set": 0.002,
+  "bus0_0x344_pcsalm_set": 0.01,
+  "bus0_0x366_alarm_set": 0.019,
+  "bus0_0x33e_b6b7_set": 0.019,
+  "bus1_0x100_last_set": 1.49,
+  "bus0_0x344_last_set": 1.51,
+  "bus0_0x33e_last_set": 1.52,
+  "bus0_0x283_last_set": 1.55,
+  "bus0_0x366_last_set": 1.55,
+  "bus1_0x100_clear": 1.56,
+  "bus0_0x344_clear": 1.56,
+  "bus0_0x411_clear": 1.56,
+  "car_state_stock_fcw_clear": 1.562,
+  "bus0_0x283_clear": 1.58,
+  "bus0_0x366_clear": 1.58,
+  "bus0_0x33e_b6b7_clear": 1.72
+ },
+ "onset_same_can_batch": [
+  "bus1 0x100: 02 00 00 00 00 00 00",
+  "bus0 0x283: 00 00 00 00 00 02 8e",
+  "bus0 0x411: 10 20 00 03 00 00 80 00"
+ ],
+ "clear_same_can_batch": [
+  "bus1 0x100: 00 00 00 00 00 00 00",
+  "bus0 0x344: 00 00 01 00 00 00 00 50",
+  "bus0 0x411: 00 20 00 00 00 00 80 00"
+ ],
+ "frame_counts": {
+  "bus1_0x100_alarm": 16,
+  "bus0_0x283_pcsnochg": 53,
+  "bus0_0x411_fcw": 2,
+  "bus0_0x344_pcsalm": 31,
+  "bus0_0x366_alarm": 9,
+  "bus0_0x33e_b6b7": 9,
+  "bus1_0x195_0x196_nonidle_cycles": 43
+ },
+ "car_0x366_extra_edge_frames": {
+  "set_frame_hex": "50 04 40 0b 00 02 00",
+  "set_gap_ms": 70.0,
+  "clear_frame_hex": "50 00 46 85 00 0a 00",
+  "clear_gap_ms": 30.4,
+  "nominal_period_ms": 200.0
+ },
+ "openpilot_longitudinal_3s_pre_onset": {
+  "long_active_samples": 237,
+  "total_samples": 300,
+  "long_active_s": 2.37,
+  "long_active_windows_rel_t0_s": [
+   [-3.003, -2.964],
+   [-2.672, -0.873],
+   [-0.544, -0.034]
+  ],
+  "gas_override_windows_rel_t0_s": [
+   [-2.958, -2.676],
+   [-0.868, -0.548]
+  ],
+  "sendcan_0x343_negative_frames": 81,
+  "sendcan_0x343_total_frames": 100,
+  "sendcan_0x343_min_accel_mps2": -2.031,
+  "sendcan_0x343_min_dt_s": -0.026,
+  "bus0_0x343_frames": 0,
+  "bus1_0x343_frames": 0,
+  "bus2_0x343_frames": 0,
+  "longitudinal_plan_fcw_ticks": 0,
+  "longitudinal_plan_total_ticks": 100,
+  "v_ego_start_mps": 7.88,
+  "v_ego_onset_mps": 5.01,
+  "min_a_ego_pre_onset_mps2": -2.42,
+  "min_a_ego_pre_onset_dt_s": -0.878,
+  "min_0p2s_dvdt_pre_onset_mps2": -2.43,
+  "min_0p2s_dvdt_pre_onset_dt_s": -0.839,
+  "min_0p2s_dvdt_post_onset_mps2": -2.67,
+  "min_0p2s_dvdt_post_onset_dt_s": 1.002
+ },
+ "event_pair_0x195_0x196": {
+  "open_range_m": 14.8,
+  "open_obj_speed_mps": 3.81,
+  "open_req_decel_mps2": -1.425,
+  "at_onset_range_m": 9.05,
+  "req_decel_crosses_minus1p8_dt_s": 0.07,
+  "req_decel_min_mps2": -1.9,
+  "req_decel_min_window_rel_t0_s": [0.2, 0.79],
+  "fault_flag_frames": 0
+ },
+ "target_agreement": {
+  "acc_target_id": 0,
+  "acc_target_class": 1,
+  "acc_target_width_cm": 177,
+  "acc_in_object_list": true,
+  "acc_onset_range_m": 9.05,
+  "acc_onset_v_rel_mps": -3.625,
+  "acc_in_path_level_dip": "4 -> 3 -> 4 from -1.170 to +0.830 s (yRel -0.17 to -0.34 m), returning to 5 (True) at +0.920 s",
+  "car_0x366_onset": {
+   "id": 0,
+   "range_m": 9.09,
+   "y_rel_m": 0.0,
+   "v_rel_mps": -3.75
+  },
+  "car_0x33e_ttc_s": {
+   "pre_onset_minus_0p080": 2.648,
+   "onset_plus_0p019": 2.235,
+   "min_plus_0p719_and_0p920": 1.795,
+   "last_set_plus_1p520": 2.102,
+   "clear_plus_1p720": 3.024
+  },
+  "car_0x33e_vs_acc_residual_seg19": {
+   "n": 26,
+   "median_s": 0.084,
+   "iqr_s": [0.002, 0.194]
+  },
+  "object_list_0x80_slot2": {
+   "native_id": 25,
+   "age": 126,
+   "range_at_minus_0p011_m": 9.62,
+   "range_at_plus_0p050_m": 9.25
+  },
+  "radar_state_lead_one_3s_pre": {
+   "samples": 60,
+   "radar_sourced": 60,
+   "track_id": 22,
+   "d_rel_start_m": 19.9,
+   "d_rel_end_m": 9.5
+  }
+ },
+ "warning_stage_only": {
+  "bus0_0x283_force_nonzero": 0,
+  "bus0_0x283_state_nonzero": 0,
+  "bus0_0x344_pbatrgr": 0,
+  "bus0_0x344_decel_prefill_autobrake": 0,
+  "bus0_0x366_pbatrgr_echo": 0,
+  "bus0_0x226_pmc_at_wstp_mpa": 0.7,
+  "bus0_0x226_pmc_peak_mpa": 2.48,
+  "bus0_0x226_pmc_peak_dt_s": 0.81,
+  "bus0_0x226_fba_abs_vsc": false,
+  "bus0_0x320_min_gvc_mps2": -2.56,
+  "bus0_0x320_min_gvc_dt_s": 1.312,
+  "bus0_0x320_p2brxmk_bit13": 0
+ },
+ "window_segments_check": {
+  "segments_checked": 3,
+  "id80_records": [995, 995, 996],
+  "id80_crc_failures": 0,
+  "acc_check_235_237_239_ok": 27000,
+  "acc_check_bad": 0,
+  "b23b_valid": 9000,
+  "b23b_invalid": 0,
+  "b196_fault_frames": 0,
+  "b320_p2brxmk_frames": 0,
+  "b320_total_frames": 3600,
+  "adjacent_seg_non_alarm_event_pair_cycles": 77
+ },
+ "source": "private raw-rlog transfer verified from issue #275 (segments 18-20 of the 22-segment filtered drive); not bundled"
+}
