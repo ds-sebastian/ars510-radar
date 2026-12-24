@@ -158,7 +158,11 @@ For a step-by-step guide to building, patching, wiring, over-CAN flashing, and v
 board, see [toyota-openpilot-research: radar CAN filter guide](https://github.com/ds-sebastian/toyota-openpilot-research/blob/main/docs/radar-can-filter/guide.md).
 
 The radar's car-bus link runs to the gateway, which relays it onto the car bus. The comma harness sits at the camera,
-so the radar's 0x343 reaches the powertrain on a path that bypasses the panda. With one 0x343 sender allowed on the
+so the radar's 0x343 reaches the powertrain on a path that bypasses the panda. In Toyota's RAV4 topology tables
+([kaikozlov/toyota-diagnostics](https://github.com/kaikozlov/toyota-diagnostics), `12770`/`12772`), `Front Radar` and
+`Front Camera Module` connect to separate branches of `No. 2 CAN Junction Connector` (Bus 1) feeding the gateway
+(`EPS` and `ABS/VSC/TRAC` on Bus 4, `ECM`/`HV` on Bus 2, `Combination Meter` on Bus 5), which explains why intercepting
+the camera harness does not block the radar's 0x343. With one 0x343 sender allowed on the
 bus, openpilot longitudinal needs one of two setups:
 
 | | radar CAN filter (smartDSU-style) | openpilot's radar disable (alpha long) |
