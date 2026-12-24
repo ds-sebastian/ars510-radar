@@ -86,7 +86,13 @@ What upstream review is likely to ask, from recent openpilot / opendbc radar PRs
 1. **Small, separable PRs.** The proposal is decode and one point, tested on recorded frames.
 2. **Fleet evidence.** Replays come from two RAV4s on one firmware (`8821F0R03100`): the owner's, and a second
    car held out of all tuning ([11](11_profiles_compared.md#drives-held-out-from-every-choice)). Its radar unit has the same speed noise
-   ([06](06_accuracy.md#velocity)). Drives on other cars and firmware are what upstream would weigh.
+   ([06](06_accuracy.md#velocity)). An independent parser replay of `#3860` on a third car (2025 RAV4 ICE, `8821F0R03100`,
+   627 segments / 10.17 h; [#273](https://github.com/ds-sebastian/ars510-radar/issues/273),
+   [rav4-ars510-radar-findings](https://github.com/S3hlat/rav4-ars510-radar-findings)) reports 0 counter-mismatch drops,
+   31 single-cycle power-up `0x196` fault frames ignored and 0 ≥ 2-cycle fault stretches, and notes that `0x239`
+   `TIMESTAMP` briefly advances at ~20 ms right after power-up in route-start segments (~18.8 Hz vs 16.6 Hz
+   steady-state, still inside `radard`'s 8–24 Hz window); full `radard`/planner replay on that car awaits private rlog
+   transfer. Drives on other cars and firmware are what upstream would weigh.
 3. **Process replay coverage.** A route segment with the radar in openpilot's process-replay tests.
 4. **Alpha longitudinal compatibility.** Covered for `8821F0R03100`: after openpilot's UDS radar-disable request the
    radar's car-bus messages stop while bus 1 keeps sending on an unfiltered radar line

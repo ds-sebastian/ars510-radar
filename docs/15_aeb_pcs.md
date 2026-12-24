@@ -61,6 +61,19 @@ no braking field in 0x283 / 0x344 was observed in these segments, which hold 7 a
 radar-on rate (probability of none 0.15-0.37), so the drives neither support nor exclude a hidden suppression. Braking on a filtered setup stays unobserved
 ([`pcs_filtered_setups.json`](../data/analysis/summaries/pcs_filtered_setups.json)).
 
+An external contributor report (◐ external report, raw rlog review pending;
+[#275](https://github.com/ds-sebastian/ars510-radar/issues/275),
+[rav4-ars510-radar-findings](https://github.com/S3hlat/rav4-ars510-radar-findings)) logs one stock PCS alarm on a third
+RAV4 (2025 ICE, firmware `8821F0R03100`, ocelot Pro / `smart_dsu` filter, sunnypilot with
+[`sunnypilot/opendbc#563`](https://github.com/sunnypilot/opendbc/pull/563)) while openpilot was engaged: `0x100` byte 0 =
+`0x02` for 16 frames (1.56 s; 1 alarm in 8.82 moving h, 0.113/h), with the byte-identical car-bus sequence (`0x283`
+`…028e` and `0x411` FCW in the same tick, `0x344` `PCSALM` +10 ms, `0x366` byte 1 bit 2 and `0x33E` byte 6 bit 7
++19 ms; driver brake press 27 ms pre-onset, exact pre-onset `carControl.longActive` and `0x195`/`0x196` timing pending
+raw rlog review; dash warning tone/alert confirmed by the driver). It was warning-stage only (`0x283` force and state 0,
+`0x344` deceleration and `PBATRGR` 0, `0x366` byte 1 bit 0 clear in 0 of 11 frames, `0x226` `FBA` 0), and the radar was
+enabled behind a filter, so automatic brake intervention on a filtered setup and alarms under `DISABLE_RADAR` remain
+unverified.
+
 ## What the PCS frames can request
 
 Panda passes 0x344 and 0x366 with any content and checks only 0x343 (`ACCEL_CMD` range) and 0x283 (bytes 0-5 zero). The brake
@@ -120,7 +133,7 @@ inflatable's empty object-list position is consistent with a weak reflection at 
 | 56.913-56.922 | 0x100 → 0 | 0x411, 0x283, 0x344 back to idle |
 | 57.18 | event pair back to idle | |
 
-**0x100 byte 0 = 0x02 is the radar's PCS alarm flag on bus 1 (●, 9 alarms on 8 cars).** It starts and ends with the car-bus
+**0x100 byte 0 = 0x02 is the radar's PCS alarm flag on bus 1 (●, 9 alarms on 8 cars**; a contributor-reported 10th alarm on a filtered 2025 RAV4 ICE with openpilot engaged, warning stage only, is tracked in [#275](https://github.com/ds-sebastian/ars510-radar/issues/275) pending raw rlog review**).** It starts and ends with the car-bus
 alarm, and in every stored log of the owner, second and other cars (3,417 rlogs with bus 1, 2.00 M 0x100 frames) it occurs in these 9 frames and in O8 below. The
 other non-zero 0x100 is the `FF FF` first frame after power-up. The event pair fires in many drives with the PCS
 outputs idle: it is the radar's threat state, and 0x100 marks the decision to warn. Numbers:
@@ -226,7 +239,7 @@ with a covered or dirty radar shows which candidate reacts, and "PCS on" reports
 | relay stage | radar bus (input) | car bus (output) | status |
 |---|---|---|---|
 | idle link | records arriving | idle 0x283 (33 Hz) and 0x344 (20 Hz), continuous | ● recorded (O5) |
-| alarm / FCW | 0x100 byte 0 = 0x02 (radar enabled) | 0x283 `PCSNOCHG`, 0x344 `PCSALM`, 0x411 FCW | ● 9 alarms (U3, O8 and 7 in the fleet logs); the installer forwards it as `stockFcw`; with the radar disabled, ◐ expected to fire (its threat stages keep running on bus 1, [13](13_car_bus_messages.md#openpilot-longitudinal-filter-or-disable)), no alarm recorded yet |
+| alarm / FCW | 0x100 byte 0 = 0x02 (radar enabled) | 0x283 `PCSNOCHG`, 0x344 `PCSALM`, 0x411 FCW | ● 9 alarms (U3, O8 and 7 in the fleet logs; plus contributor-reported 10th alarm on a filtered 2025 RAV4 ICE, openpilot engaged, warning stage only, [#275](https://github.com/ds-sebastian/ars510-radar/issues/275), rlog verification pending); the installer forwards it as `stockFcw`; with the radar disabled, ◐ expected to fire (its threat stages keep running on bus 1, [13](13_car_bus_messages.md#openpilot-longitudinal-filter-or-disable)), no alarm recorded yet |
 | pre-fill, brake assist | none found: no bus-1 bit steps with `PBATRGR` (4 events); only the event pair was active | 0x344 `PBATRGR`, echoed in 0x366 byte 1 bit 0 and 0x33E byte 6 bit 7 (fleet, 4 events); pre-fill not set in any recorded frame | ◐ brake-assist trigger on the car bus only |
 | autonomous braking | to record | 0x283 `FORCE` / `STATE` 3, 0x344 `DSS1GDRV`: values and sequence to record | ○ |
 
@@ -369,5 +382,13 @@ radar's ACC command (0x343) while its PCS messages keep running. Communication c
 diagnostic addresses it mutes every message, and it accepts no other message type or subnet; Radar Cruise2 (`0x790`) also refuses SecurityAccess (`0x27`) and IOControl (`0x2F`) (`NRC 0x11`)
 ([above](#aeb-on-an-unfiltered-radar-line)).
 Someone with Toyota's dealer tool (Techstream) or service information can check whether the radar offers such a setting.
+An offline lookup in the Techstream-derived catalog ([kaikozlov/toyota-diagnostics](https://github.com/kaikozlov/toyota-diagnostics))
+of `fr_radsen` (`0x750/0x0F`, `Fr_RadSen_P5.ddb`) and `rcs2` (`0x790`, `RCS2_P5.ddb`) found **no Customize settings** on
+either ECU and no Active Tests on `fr_radsen` (only buzzer tests `0xA410`/`0xA411` on `rcs2`;
+[#274](https://github.com/ds-sebastian/ars510-radar/issues/274),
+[rav4-ars510-radar-findings](https://github.com/S3hlat/rav4-ars510-radar-findings)). Pre-Collision 2 (`0x791`, where
+[`uds_output_control.json`](../data/analysis/summaries/uds_output_control.json) saw `0x2F` IOControl support) has not yet
+been cross-referenced against that catalog, and `fr_radsen` `0x2093` (*Front Radar Sensor Function Restriction Mode*) is a
+read-only Data List status DID (`NRC 0x31` in default session on `03100`).
 Explore it **only on a spare radar on the bench**: a changed radar configuration can leave the radar faulted, AEB included.
 Report what you find through a [research finding](https://github.com/ds-sebastian/ars510-radar/issues/new/choose).

@@ -239,6 +239,15 @@ drives) and earlier tuned profiles. The road record of `acc` is still small; its
   was present for all 435 engaged seconds. The one bookmark (a far lead braking on an on-ramp merge, followed at
   2.5-2.8 s) was a real slowdown: replayed, the radar profiles ask −1.2 m/s², the hindsight-optimal request, and vision only
   −0.8.
+- **A third driver's 2025 RAV4 ICE with `acc`** (◐ external report, [#273](https://github.com/ds-sebastian/ars510-radar/issues/273),
+  [#275](https://github.com/ds-sebastian/ars510-radar/issues/275),
+  [rav4-ars510-radar-findings](https://github.com/S3hlat/rav4-ars510-radar-findings)): sunnypilot `staging` with
+  [`sunnypilot/opendbc#563`](https://github.com/sunnypilot/opendbc/pull/563) on firmware `8821F0R03100` behind a CAN
+  filter; 3 low-speed drives (47 segments, 0.50 moving h, 0 radar errors, 81.3 % radar-backed lead share across alpha
+  longitudinal and stock ACC), plus an independent parser replay of
+  [`commaai/opendbc#3860`](https://github.com/commaai/opendbc/pull/3860) across 627 archived segments (10.17 h,
+  607,071 cycles, 0 counter-mismatch drops, 31 single-cycle power-up `0x196` fault frames ignored, 0 ≥ 2-cycle fault
+  stretches). Raw rlogs are offered privately in `#273` for held-out planner replay.
 - **A second driver's 2025 RAV4 Hybrid** (sunnypilot, `fused` 2.1.0, [issue #66](https://github.com/ds-sebastian/ars510-radar/issues/66)):
   similar numbers to the owner's car. Radar and camera disagree on closing speed by more than 3 m/s for 1.7% of the
   lead time (owner: 1.8%), 7.0% beyond 70 m (owner: 8.2%), and the ACC target is present 99 / 95 / 66% of the
