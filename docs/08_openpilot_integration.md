@@ -251,10 +251,16 @@ drives) and earlier tuned profiles. The road record of `acc` is still small; its
   25 single-cycle power-up `0x196` fault frames with 0 ≥ 2-cycle stretches. On the 22-segment patched drive
   (sunnypilot `staging` with [`sunnypilot/opendbc#563`](https://github.com/sunnypilot/opendbc/pull/563), 9.92 moving min),
   engaged leads were 94.5 % radar-backed (4,864 / 5,145 ticks; 94.4 % while `longActive`), and one verified stock
-  warning-stage PCS alarm fired while openpilot longitudinal was actively braking. The contributor's full 627-segment
-  parser replay ([rav4-ars510-radar-findings](https://github.com/S3hlat/rav4-ars510-radar-findings)) reports 0
-  counter-mismatch drops and 31 power-up `0x196` fault frames across 10.17 h; the 4 largest highway families (348
-  segments) are received and sealed for held-out `radard`/planner replay.
+  warning-stage PCS alarm fired while openpilot longitudinal was actively braking. The 4 largest highway-heavy routes
+  (`H1`–`H4`, 348 segments, 5.58 moving h, pre-patch `staging@5bdbed61300e`) were replayed open loop through unmodified
+  `openpilot 10b9e73` `RadarD` + `LongitudinalPlanner`
+  ([`third_car_heldout_replay.json`](../data/analysis/summaries/third_car_heldout_replay.json)): `acc` kept leads 92.5 %
+  radar-backed (96.3 % within 80 m) at 55.5 flips/h (`fused` 90.8 % / 94.8 %, 59.8 flips/h), recorded 0.00 / 0.00 s
+  unnecessary / missed braking against both `ORACLE` and `AGREE` in chill and experimental mode, and had 0 unconfirmed
+  hard brakes and 0 driver-on-gas episodes. Across all 602 verified raw-rlog segments (9.78 h, 8.49 moving h), there were
+  0 `0x80`/`0x85` CRC failures (1,162,401 records), 0 bad ACC check bytes (5.28 M frames; 12 `0x235` wraps, 0 `0x237`
+  lateral wraps), 0 invalid non-startup `0x23B` frames, 0 ≥ 2-cycle `0x196` fault stretches (29 single-cycle power-up
+  frames), and `0x2FF` present on 602 / 602 segments with 0 UDS disable commands.
 - **A second driver's 2025 RAV4 Hybrid** (sunnypilot, `fused` 2.1.0, [issue #66](https://github.com/ds-sebastian/ars510-radar/issues/66)):
   similar numbers to the owner's car. Radar and camera disagree on closing speed by more than 3 m/s for 1.7% of the
   lead time (owner: 1.8%), 7.0% beyond 70 m (owner: 8.2%), and the ACC target is present 99 / 95 / 66% of the

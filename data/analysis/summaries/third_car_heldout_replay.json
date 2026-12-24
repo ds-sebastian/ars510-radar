@@ -1,0 +1,1847 @@
+{
+ "description": "Open-loop replay of the third RAV4 (2025 ICE, TOYOTA_RAV4_TSS2_2023, flags 0x5da, radar FW 8821F0R03100, ocelot Pro / smart_dsu CAN filter) across the 4 held-out highway-heavy routes (H1-H4, 348 consecutive segments, 5.584 moving h) through unmodified openpilot 10b9e73 RadarD and LongitudinalPlanner (acados shadow MPC) in both chill and experimental modes, force-engaged (longControlState=pid), first 30 s per route dropped from scoring, using the frozen docs/11 and planner_mode_replay.json definitions. Also reports passive bus checks on those 348 segments and combined 602-segment totals with third_car_non_heldout.json.",
+ "car_platform": "TOYOTA_RAV4_TSS2_2023",
+ "car_params_flags": "0x5da",
+ "secoc": false,
+ "radar_acc": true,
+ "firmware": "8821F0R03100",
+ "software": "sunnypilot staging @ 5bdbed61300e (pre-patch, filtered radar line)",
+ "replay_openpilot_commit": "10b9e73859cb",
+ "replay_opendbc_commit": "b4ef5e1cf406",
+ "exposure": {
+  "routes": 4,
+  "segments": 348,
+  "segment_counts": [
+   129,
+   88,
+   66,
+   65
+  ],
+  "ticks_total": 413748,
+  "ticks_scored": 411344,
+  "nan_count": 0,
+  "gap_resets": 0,
+  "duration_h": 5.749,
+  "moving_h_gt05": 5.5838,
+  "moving_h_ge10": 5.5724,
+  "long_active_moving_h": 4.364,
+  "cruise_enabled_moving_h": 4.51,
+  "speed_ge20_h": 5.162,
+  "speed_15_20_h": 0.087,
+  "speed_lt15_moving_h": 0.34,
+  "lead_xStd_gt1000": 0,
+  "lead_xStd_percentiles_by_route": {
+   "H1": {
+    "p0": 0.466,
+    "p50": 21.932,
+    "p90": 29.253,
+    "p99": 42.307,
+    "p100": 122.759
+   },
+   "H2": {
+    "p0": 0.25,
+    "p50": 21.87,
+    "p90": 29.905,
+    "p99": 43.4,
+    "p100": 105.712
+   },
+   "H3": {
+    "p0": 0.284,
+    "p50": 15.187,
+    "p90": 27.944,
+    "p99": 41.583,
+    "p100": 239.311
+   },
+   "H4": {
+    "p0": 0.252,
+    "p50": 5.96,
+    "p90": 26.364,
+    "p99": 39.374,
+    "p100": 129.627
+   }
+  },
+  "logged_personality": "aggressive"
+ },
+ "lead_stats": {
+  "pooled": {
+   "vision": {
+    "moving_lead_ticks": 117912,
+    "moving_lead_radar_ticks": 0,
+    "radar_lead_share": 0.0,
+    "moving_lead_lt80_ticks": 83072,
+    "moving_lead_lt80_radar_ticks": 0,
+    "radar_lead_share_lt80m": 0.0,
+    "lead_flips": 0,
+    "flips_per_moving_h": 0.0
+   },
+   "acc": {
+    "moving_lead_ticks": 117912,
+    "moving_lead_radar_ticks": 109010,
+    "radar_lead_share": 0.9245,
+    "moving_lead_lt80_ticks": 81944,
+    "moving_lead_lt80_radar_ticks": 78894,
+    "radar_lead_share_lt80m": 0.9628,
+    "lead_flips": 310,
+    "flips_per_moving_h": 55.52
+   },
+   "fused": {
+    "moving_lead_ticks": 117912,
+    "moving_lead_radar_ticks": 107065,
+    "radar_lead_share": 0.908,
+    "moving_lead_lt80_ticks": 81894,
+    "moving_lead_lt80_radar_ticks": 77667,
+    "radar_lead_share_lt80m": 0.9484,
+    "lead_flips": 334,
+    "flips_per_moving_h": 59.82
+   },
+   "oracle": {
+    "moving_lead_ticks": 117912,
+    "moving_lead_radar_ticks": 116114,
+    "radar_lead_share": 0.9848,
+    "moving_lead_lt80_ticks": 82150,
+    "moving_lead_lt80_radar_ticks": 81213,
+    "radar_lead_share_lt80m": 0.9886,
+    "lead_flips": 875,
+    "flips_per_moving_h": 156.7
+   },
+   "camref": {
+    "moving_lead_ticks": 117912,
+    "moving_lead_radar_ticks": 116251,
+    "radar_lead_share": 0.9859,
+    "moving_lead_lt80_ticks": 83160,
+    "moving_lead_lt80_radar_ticks": 82698,
+    "radar_lead_share_lt80m": 0.9944,
+    "lead_flips": 1084,
+    "flips_per_moving_h": 194.13
+   }
+  },
+  "by_route": {
+   "H1": {
+    "acc": {
+     "moving_lead_ticks": 25628,
+     "moving_lead_radar_ticks": 23529,
+     "radar_lead_share": 0.9181,
+     "moving_lead_lt80_ticks": 16197,
+     "moving_lead_lt80_radar_ticks": 15915,
+     "radar_lead_share_lt80m": 0.9826,
+     "lead_flips": 52,
+     "flips_per_moving_h": 24.93
+    },
+    "fused": {
+     "moving_lead_ticks": 25628,
+     "moving_lead_radar_ticks": 23122,
+     "radar_lead_share": 0.9022,
+     "moving_lead_lt80_ticks": 16198,
+     "moving_lead_lt80_radar_ticks": 15666,
+     "radar_lead_share_lt80m": 0.9672,
+     "lead_flips": 56,
+     "flips_per_moving_h": 26.84
+    }
+   },
+   "H2": {
+    "acc": {
+     "moving_lead_ticks": 25952,
+     "moving_lead_radar_ticks": 23397,
+     "radar_lead_share": 0.9015,
+     "moving_lead_lt80_ticks": 11430,
+     "moving_lead_lt80_radar_ticks": 10661,
+     "radar_lead_share_lt80m": 0.9327,
+     "lead_flips": 79,
+     "flips_per_moving_h": 55.06
+    },
+    "fused": {
+     "moving_lead_ticks": 25952,
+     "moving_lead_radar_ticks": 22751,
+     "radar_lead_share": 0.8767,
+     "moving_lead_lt80_ticks": 11432,
+     "moving_lead_lt80_radar_ticks": 10249,
+     "radar_lead_share_lt80m": 0.8965,
+     "lead_flips": 92,
+     "flips_per_moving_h": 64.12
+    }
+   },
+   "H3": {
+    "acc": {
+     "moving_lead_ticks": 29547,
+     "moving_lead_radar_ticks": 27445,
+     "radar_lead_share": 0.9289,
+     "moving_lead_lt80_ticks": 21820,
+     "moving_lead_lt80_radar_ticks": 20675,
+     "radar_lead_share_lt80m": 0.9475,
+     "lead_flips": 108,
+     "flips_per_moving_h": 101.11
+    },
+    "fused": {
+     "moving_lead_ticks": 29547,
+     "moving_lead_radar_ticks": 26821,
+     "radar_lead_share": 0.9077,
+     "moving_lead_lt80_ticks": 21804,
+     "moving_lead_lt80_radar_ticks": 20264,
+     "radar_lead_share_lt80m": 0.9294,
+     "lead_flips": 112,
+     "flips_per_moving_h": 104.86
+    }
+   },
+   "H4": {
+    "acc": {
+     "moving_lead_ticks": 36785,
+     "moving_lead_radar_ticks": 34639,
+     "radar_lead_share": 0.9417,
+     "moving_lead_lt80_ticks": 32497,
+     "moving_lead_lt80_radar_ticks": 31643,
+     "radar_lead_share_lt80m": 0.9737,
+     "lead_flips": 71,
+     "flips_per_moving_h": 71.36
+    },
+    "fused": {
+     "moving_lead_ticks": 36785,
+     "moving_lead_radar_ticks": 34371,
+     "radar_lead_share": 0.9344,
+     "moving_lead_lt80_ticks": 32460,
+     "moving_lead_lt80_radar_ticks": 31488,
+     "radar_lead_share_lt80m": 0.9701,
+     "lead_flips": 74,
+     "flips_per_moving_h": 74.38
+    }
+   }
+  }
+ },
+ "modes": {
+  "chill": {
+   "confident_moving_h": {
+    "ORACLE": 1.1302,
+    "CAMREF": 1.4683,
+    "AGREE": 1.0603
+   },
+   "unwrap_ticks_differing": 0,
+   "pooled": {
+    "vision": {
+     "fcw_ticks": 0,
+     "fcw_moving_ticks": 0,
+     "e2e_share_moving": 0.0,
+     "source_shares_moving": {
+      "cruise": 0.8217,
+      "lead0": 0.1515,
+      "lead1": 0.0268
+     },
+     "refs": {
+      "ORACLE": {
+       "unnecessary_episodes": 11,
+       "unnecessary_s": 12.9,
+       "unnecessary_per_h": 2.31,
+       "unnecessary_by_source_s": {
+        "lead": 12.9
+       },
+       "missed_episodes": 5,
+       "missed_s": 3.4,
+       "missed_per_h": 0.609,
+       "missed_by_source_s": {
+        "lead": 2.75,
+        "cruise": 0.65
+       }
+      },
+      "CAMREF": {
+       "unnecessary_episodes": 39,
+       "unnecessary_s": 67.65,
+       "unnecessary_per_h": 12.115,
+       "unnecessary_by_source_s": {
+        "lead": 67.65
+       },
+       "missed_episodes": 18,
+       "missed_s": 32.7,
+       "missed_per_h": 5.856,
+       "missed_by_source_s": {
+        "lead": 28.2,
+        "cruise": 4.5
+       }
+      },
+      "AGREE": {
+       "unnecessary_episodes": 7,
+       "unnecessary_s": 8.35,
+       "unnecessary_per_h": 1.495,
+       "unnecessary_by_source_s": {
+        "lead": 8.35
+       },
+       "missed_episodes": 4,
+       "missed_s": 2.85,
+       "missed_per_h": 0.51,
+       "missed_by_source_s": {
+        "lead": 2.55,
+        "cruise": 0.3
+       }
+      }
+     }
+    },
+    "acc": {
+     "fcw_ticks": 0,
+     "fcw_moving_ticks": 0,
+     "e2e_share_moving": 0.0,
+     "source_shares_moving": {
+      "cruise": 0.828,
+      "lead0": 0.1689,
+      "lead1": 0.0031
+     },
+     "refs": {
+      "ORACLE": {
+       "unnecessary_episodes": 0,
+       "unnecessary_s": 0.0,
+       "unnecessary_per_h": 0.0,
+       "unnecessary_by_source_s": {},
+       "missed_episodes": 0,
+       "missed_s": 0.0,
+       "missed_per_h": 0.0,
+       "missed_by_source_s": {}
+      },
+      "CAMREF": {
+       "unnecessary_episodes": 37,
+       "unnecessary_s": 59.2,
+       "unnecessary_per_h": 10.602,
+       "unnecessary_by_source_s": {
+        "lead": 59.2
+       },
+       "missed_episodes": 16,
+       "missed_s": 31.15,
+       "missed_per_h": 5.579,
+       "missed_by_source_s": {
+        "lead": 24.3,
+        "cruise": 6.85
+       }
+      },
+      "AGREE": {
+       "unnecessary_episodes": 0,
+       "unnecessary_s": 0.0,
+       "unnecessary_per_h": 0.0,
+       "unnecessary_by_source_s": {},
+       "missed_episodes": 0,
+       "missed_s": 0.0,
+       "missed_per_h": 0.0,
+       "missed_by_source_s": {}
+      }
+     },
+     "hard_ticks": 13,
+     "hard_moving_ticks": 1,
+     "hard": 2,
+     "hard_moving": 1,
+     "mild": 3,
+     "mild_moving": 2
+    },
+    "fused": {
+     "fcw_ticks": 0,
+     "fcw_moving_ticks": 0,
+     "e2e_share_moving": 0.0,
+     "source_shares_moving": {
+      "cruise": 0.828,
+      "lead0": 0.1686,
+      "lead1": 0.0033
+     },
+     "refs": {
+      "ORACLE": {
+       "unnecessary_episodes": 1,
+       "unnecessary_s": 0.45,
+       "unnecessary_per_h": 0.081,
+       "unnecessary_by_source_s": {
+        "lead": 0.45
+       },
+       "missed_episodes": 1,
+       "missed_s": 0.45,
+       "missed_per_h": 0.081,
+       "missed_by_source_s": {
+        "lead": 0.45
+       }
+      },
+      "CAMREF": {
+       "unnecessary_episodes": 40,
+       "unnecessary_s": 58.35,
+       "unnecessary_per_h": 10.45,
+       "unnecessary_by_source_s": {
+        "lead": 58.35
+       },
+       "missed_episodes": 17,
+       "missed_s": 31.9,
+       "missed_per_h": 5.713,
+       "missed_by_source_s": {
+        "lead": 25.0,
+        "cruise": 6.9
+       }
+      },
+      "AGREE": {
+       "unnecessary_episodes": 0,
+       "unnecessary_s": 0.0,
+       "unnecessary_per_h": 0.0,
+       "unnecessary_by_source_s": {},
+       "missed_episodes": 0,
+       "missed_s": 0.0,
+       "missed_per_h": 0.0,
+       "missed_by_source_s": {}
+      }
+     },
+     "hard_ticks": 0,
+     "hard_moving_ticks": 0,
+     "hard": 0,
+     "hard_moving": 0,
+     "mild": 3,
+     "mild_moving": 3
+    },
+    "oracle": {
+     "fcw_ticks": 0,
+     "fcw_moving_ticks": 0,
+     "e2e_share_moving": 0.0,
+     "source_shares_moving": {
+      "cruise": 0.8269,
+      "lead0": 0.1725,
+      "lead1": 0.0006
+     },
+     "refs": {
+      "ORACLE": {
+       "unnecessary_episodes": 0,
+       "unnecessary_s": 0.0,
+       "unnecessary_per_h": 0.0,
+       "unnecessary_by_source_s": {},
+       "missed_episodes": 0,
+       "missed_s": 0.0,
+       "missed_per_h": 0.0,
+       "missed_by_source_s": {}
+      },
+      "CAMREF": {
+       "unnecessary_episodes": 42,
+       "unnecessary_s": 61.0,
+       "unnecessary_per_h": 10.924,
+       "unnecessary_by_source_s": {
+        "lead": 61.0
+       },
+       "missed_episodes": 17,
+       "missed_s": 29.4,
+       "missed_per_h": 5.265,
+       "missed_by_source_s": {
+        "lead": 22.65,
+        "cruise": 6.75
+       }
+      },
+      "AGREE": {
+       "unnecessary_episodes": 0,
+       "unnecessary_s": 0.0,
+       "unnecessary_per_h": 0.0,
+       "unnecessary_by_source_s": {},
+       "missed_episodes": 0,
+       "missed_s": 0.0,
+       "missed_per_h": 0.0,
+       "missed_by_source_s": {}
+      }
+     }
+    },
+    "camref": {
+     "fcw_ticks": 0,
+     "fcw_moving_ticks": 0,
+     "e2e_share_moving": 0.0,
+     "source_shares_moving": {
+      "cruise": 0.8292,
+      "lead0": 0.1706,
+      "lead1": 0.0002
+     },
+     "refs": {
+      "ORACLE": {
+       "unnecessary_episodes": 20,
+       "unnecessary_s": 33.05,
+       "unnecessary_per_h": 5.919,
+       "unnecessary_by_source_s": {
+        "lead": 33.05
+       },
+       "missed_episodes": 2,
+       "missed_s": 1.5,
+       "missed_per_h": 0.269,
+       "missed_by_source_s": {
+        "lead": 1.15,
+        "cruise": 0.35
+       }
+      },
+      "CAMREF": {
+       "unnecessary_episodes": 0,
+       "unnecessary_s": 0.0,
+       "unnecessary_per_h": 0.0,
+       "unnecessary_by_source_s": {},
+       "missed_episodes": 0,
+       "missed_s": 0.0,
+       "missed_per_h": 0.0,
+       "missed_by_source_s": {}
+      },
+      "AGREE": {
+       "unnecessary_episodes": 0,
+       "unnecessary_s": 0.0,
+       "unnecessary_per_h": 0.0,
+       "unnecessary_by_source_s": {},
+       "missed_episodes": 0,
+       "missed_s": 0.0,
+       "missed_per_h": 0.0,
+       "missed_by_source_s": {}
+      }
+     }
+    }
+   },
+   "driver_brakes": {
+    "n_presses": 108,
+    "by_stream": {
+     "vision": {
+      "ant10_count": 25,
+      "ant05_count": 48,
+      "early_braking_10_share": 0.2315,
+      "early_braking_05_share": 0.4444
+     },
+     "acc": {
+      "ant10_count": 30,
+      "ant05_count": 47,
+      "early_braking_10_share": 0.2778,
+      "early_braking_05_share": 0.4352,
+      "n_paired": 57,
+      "onset_vs_vision_mean_s": 0.1868,
+      "onset_vs_vision_median_s": 0.0
+     },
+     "fused": {
+      "ant10_count": 29,
+      "ant05_count": 46,
+      "early_braking_10_share": 0.2685,
+      "early_braking_05_share": 0.4259,
+      "n_paired": 57,
+      "onset_vs_vision_mean_s": 0.2579,
+      "onset_vs_vision_median_s": 0.0
+     },
+     "oracle": {
+      "ant10_count": 27,
+      "ant05_count": 46,
+      "early_braking_10_share": 0.25,
+      "early_braking_05_share": 0.4259,
+      "n_paired": 55,
+      "onset_vs_vision_mean_s": 0.16,
+      "onset_vs_vision_median_s": 0.0496
+     },
+     "camref": {
+      "ant10_count": 32,
+      "ant05_count": 49,
+      "early_braking_10_share": 0.2963,
+      "early_braking_05_share": 0.4537,
+      "n_paired": 54,
+      "onset_vs_vision_mean_s": -0.0139,
+      "onset_vs_vision_median_s": 0.0
+     }
+    }
+   },
+   "radar_only_episodes": {
+    "acc": [
+     {
+      "route": "H4",
+      "seg_idx": 9,
+      "rel_t_s": 584.64,
+      "dur_s": 0.6,
+      "n_ticks": 12,
+      "kind": "mild",
+      "moving": true,
+      "vEgo_start": 35.0,
+      "vEgo_max": 35.01,
+      "min_aTarget": -1.204,
+      "vision_aTarget_at_min": 0.009,
+      "oracle_aTarget_at_min": -1.235,
+      "camref_aTarget_at_min": 0.009,
+      "oracle_confirmed": true,
+      "camref_confirmed": false,
+      "driver_braked_within_3s": false,
+      "driver_on_gas": false,
+      "lead_present": true,
+      "lead_radar": true,
+      "lead_dRel": 106.12,
+      "lead_vRel": -9.25,
+      "acc_present": true,
+      "acc_dRel": 106.12,
+      "acc_vRel": -9.25,
+      "cam_dRel": 98.72,
+      "cam_vRel": -3.38,
+      "plan_source_at_min": "lead0",
+      "note": "far highway closing at 106 m (-9.25 m/s ACC vs -3.4 m/s camera); ORACLE confirmed (-1.235 m/s^2)"
+     },
+     {
+      "route": "H4",
+      "seg_idx": 47,
+      "rel_t_s": 2825.17,
+      "dur_s": 0.05,
+      "n_ticks": 1,
+      "kind": "hard",
+      "moving": true,
+      "vEgo_start": 24.47,
+      "vEgo_max": 24.47,
+      "min_aTarget": -2.094,
+      "vision_aTarget_at_min": -0.471,
+      "oracle_aTarget_at_min": -0.707,
+      "camref_aTarget_at_min": -1.63,
+      "oracle_confirmed": true,
+      "camref_confirmed": true,
+      "driver_braked_within_3s": true,
+      "driver_on_gas": false,
+      "lead_present": true,
+      "lead_radar": true,
+      "lead_dRel": 57.65,
+      "lead_vRel": -5.5,
+      "acc_present": true,
+      "acc_dRel": 57.65,
+      "acc_vRel": -5.5,
+      "cam_dRel": 57.44,
+      "cam_vRel": -3.51,
+      "plan_source_at_min": "lead0",
+      "note": "real highway slowdown (60 -> 52 m, -3.6 -> -7.4 m/s) with active driver braking; all streams later hit -3.50 m/s^2, acc crossed -2.09 m/s^2 ~0.8 s ahead of vision"
+     },
+     {
+      "route": "H4",
+      "seg_idx": 62,
+      "rel_t_s": 3743.74,
+      "dur_s": 0.55,
+      "n_ticks": 11,
+      "kind": "mild",
+      "moving": true,
+      "vEgo_start": 3.02,
+      "vEgo_max": 3.02,
+      "min_aTarget": -1.623,
+      "vision_aTarget_at_min": -0.257,
+      "oracle_aTarget_at_min": -0.157,
+      "camref_aTarget_at_min": -0.183,
+      "oracle_confirmed": false,
+      "camref_confirmed": false,
+      "driver_braked_within_3s": true,
+      "driver_on_gas": false,
+      "lead_present": true,
+      "lead_radar": true,
+      "lead_dRel": 6.65,
+      "lead_vRel": -2.25,
+      "acc_present": true,
+      "acc_dRel": 6.65,
+      "acc_vRel": -2.25,
+      "cam_dRel": 17.76,
+      "cam_vRel": 1.4,
+      "plan_source_at_min": "lead0",
+      "note": "low-speed ~3.0 m/s low_speed_override pick at 6.6 m (-2.25 m/s, in_path=False) with driver braking; released as lateral offset crossed -1.0 m"
+     },
+     {
+      "route": "H4",
+      "seg_idx": 64,
+      "rel_t_s": 3845.59,
+      "dur_s": 0.6,
+      "n_ticks": 12,
+      "kind": "hard",
+      "moving": false,
+      "vEgo_start": -0.03,
+      "vEgo_max": 0.0,
+      "min_aTarget": -3.5,
+      "vision_aTarget_at_min": 1.6,
+      "oracle_aTarget_at_min": -3.5,
+      "camref_aTarget_at_min": 1.6,
+      "oracle_confirmed": true,
+      "camref_confirmed": false,
+      "driver_braked_within_3s": true,
+      "driver_on_gas": false,
+      "lead_present": true,
+      "lead_radar": true,
+      "lead_dRel": 1.6,
+      "lead_vRel": -0.12,
+      "acc_present": true,
+      "acc_dRel": 1.6,
+      "acc_vRel": -0.12,
+      "cam_dRel": null,
+      "cam_vRel": null,
+      "plan_source_at_min": "lead0",
+      "note": "standstill hold at 0.0 m/s, 1.6 m ahead with driver braking and no camera lead"
+     }
+    ],
+    "fused": [
+     {
+      "route": "H3",
+      "seg_idx": 57,
+      "rel_t_s": 3469.67,
+      "dur_s": 0.3,
+      "n_ticks": 6,
+      "kind": "mild",
+      "moving": true,
+      "vEgo_start": 34.16,
+      "vEgo_max": 34.16,
+      "min_aTarget": -1.085,
+      "vision_aTarget_at_min": -0.297,
+      "oracle_aTarget_at_min": -1.034,
+      "camref_aTarget_at_min": -0.773,
+      "oracle_confirmed": true,
+      "camref_confirmed": true,
+      "driver_braked_within_3s": false,
+      "driver_on_gas": false,
+      "lead_present": true,
+      "lead_radar": true,
+      "lead_dRel": 87.61,
+      "lead_vRel": -7.05,
+      "acc_present": true,
+      "acc_dRel": 87.7,
+      "acc_vRel": -7.0,
+      "cam_dRel": 94.96,
+      "cam_vRel": -5.05,
+      "plan_source_at_min": "lead0",
+      "note": "highway closing at 87.6 m (-7.05 m/s ACC vs -5.05 m/s camera); confirmed by ORACLE (-1.034) and CAMREF (-0.773)"
+     },
+     {
+      "route": "H4",
+      "seg_idx": 9,
+      "rel_t_s": 584.84,
+      "dur_s": 0.4,
+      "n_ticks": 8,
+      "kind": "mild",
+      "moving": true,
+      "vEgo_start": 34.99,
+      "vEgo_max": 35.0,
+      "min_aTarget": -1.119,
+      "vision_aTarget_at_min": 0.004,
+      "oracle_aTarget_at_min": -1.174,
+      "camref_aTarget_at_min": 0.004,
+      "oracle_confirmed": true,
+      "camref_confirmed": false,
+      "driver_braked_within_3s": false,
+      "driver_on_gas": false,
+      "lead_present": true,
+      "lead_radar": true,
+      "lead_dRel": 105.88,
+      "lead_vRel": -9.25,
+      "acc_present": false,
+      "acc_dRel": null,
+      "acc_vRel": null,
+      "cam_dRel": 100.86,
+      "cam_vRel": -3.19,
+      "plan_source_at_min": "lead0",
+      "note": "far highway closing at 106 m (-9.25 m/s ACC vs -3.4 m/s camera); ORACLE confirmed (-1.235 m/s^2)"
+     },
+     {
+      "route": "H4",
+      "seg_idx": 62,
+      "rel_t_s": 3743.74,
+      "dur_s": 0.3,
+      "n_ticks": 6,
+      "kind": "mild",
+      "moving": true,
+      "vEgo_start": 3.02,
+      "vEgo_max": 3.02,
+      "min_aTarget": -1.563,
+      "vision_aTarget_at_min": 0.095,
+      "oracle_aTarget_at_min": 0.159,
+      "camref_aTarget_at_min": 0.13,
+      "oracle_confirmed": false,
+      "camref_confirmed": false,
+      "driver_braked_within_3s": true,
+      "driver_on_gas": false,
+      "lead_present": true,
+      "lead_radar": true,
+      "lead_dRel": 6.57,
+      "lead_vRel": -2.17,
+      "acc_present": true,
+      "acc_dRel": 6.38,
+      "acc_vRel": -2.25,
+      "cam_dRel": 24.82,
+      "cam_vRel": 3.67,
+      "plan_source_at_min": "lead0",
+      "note": "low-speed ~3.0 m/s low_speed_override pick at 6.6 m (-2.25 m/s, in_path=False) with driver braking; released as lateral offset crossed -1.0 m"
+     }
+    ]
+   },
+   "by_route": {
+    "H1": {
+     "segments": 129,
+     "moving_h_gt05": 2.0861,
+     "confident_moving_h": {
+      "ORACLE": 0.2039,
+      "CAMREF": 0.3076,
+      "AGREE": 0.1851
+     },
+     "driver_brake_presses": 16,
+     "streams": {
+      "vision": {
+       "fcw_ticks": 0,
+       "e2e_share_moving": 0.0,
+       "ORACLE": {
+        "unnecessary_s": 3.6,
+        "missed_s": 1.25
+       },
+       "CAMREF": {
+        "unnecessary_s": 7.8,
+        "missed_s": 2.8
+       },
+       "AGREE": {
+        "unnecessary_s": 2.85,
+        "missed_s": 1.25
+       }
+      },
+      "acc": {
+       "fcw_ticks": 0,
+       "e2e_share_moving": 0.0,
+       "ORACLE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 0.0
+       },
+       "CAMREF": {
+        "unnecessary_s": 4.6,
+        "missed_s": 2.8
+       },
+       "AGREE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 0.0
+       },
+       "hard": 0,
+       "hard_moving": 0,
+       "mild": 0,
+       "mild_moving": 0
+      },
+      "fused": {
+       "fcw_ticks": 0,
+       "e2e_share_moving": 0.0,
+       "ORACLE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 0.0
+       },
+       "CAMREF": {
+        "unnecessary_s": 5.65,
+        "missed_s": 2.8
+       },
+       "AGREE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 0.0
+       },
+       "hard": 0,
+       "hard_moving": 0,
+       "mild": 0,
+       "mild_moving": 0
+      }
+     }
+    },
+    "H2": {
+     "segments": 88,
+     "moving_h_gt05": 1.4347,
+     "confident_moving_h": {
+      "ORACLE": 0.2591,
+      "CAMREF": 0.3154,
+      "AGREE": 0.2469
+     },
+     "driver_brake_presses": 13,
+     "streams": {
+      "vision": {
+       "fcw_ticks": 0,
+       "e2e_share_moving": 0.0,
+       "ORACLE": {
+        "unnecessary_s": 3.05,
+        "missed_s": 0.0
+       },
+       "CAMREF": {
+        "unnecessary_s": 5.05,
+        "missed_s": 3.85
+       },
+       "AGREE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 0.0
+       }
+      },
+      "acc": {
+       "fcw_ticks": 0,
+       "e2e_share_moving": 0.0,
+       "ORACLE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 0.0
+       },
+       "CAMREF": {
+        "unnecessary_s": 2.45,
+        "missed_s": 4.7
+       },
+       "AGREE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 0.0
+       },
+       "hard": 0,
+       "hard_moving": 0,
+       "mild": 0,
+       "mild_moving": 0
+      },
+      "fused": {
+       "fcw_ticks": 0,
+       "e2e_share_moving": 0.0,
+       "ORACLE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 0.0
+       },
+       "CAMREF": {
+        "unnecessary_s": 2.7,
+        "missed_s": 4.7
+       },
+       "AGREE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 0.0
+       },
+       "hard": 0,
+       "hard_moving": 0,
+       "mild": 0,
+       "mild_moving": 0
+      }
+     }
+    },
+    "H3": {
+     "segments": 66,
+     "moving_h_gt05": 1.0681,
+     "confident_moving_h": {
+      "ORACLE": 0.3013,
+      "CAMREF": 0.3631,
+      "AGREE": 0.2735
+     },
+     "driver_brake_presses": 28,
+     "streams": {
+      "vision": {
+       "fcw_ticks": 0,
+       "e2e_share_moving": 0.0,
+       "ORACLE": {
+        "unnecessary_s": 4.15,
+        "missed_s": 1.8
+       },
+       "CAMREF": {
+        "unnecessary_s": 24.25,
+        "missed_s": 14.5
+       },
+       "AGREE": {
+        "unnecessary_s": 3.4,
+        "missed_s": 1.6
+       }
+      },
+      "acc": {
+       "fcw_ticks": 0,
+       "e2e_share_moving": 0.0,
+       "ORACLE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 0.0
+       },
+       "CAMREF": {
+        "unnecessary_s": 24.75,
+        "missed_s": 12.55
+       },
+       "AGREE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 0.0
+       },
+       "hard": 0,
+       "hard_moving": 0,
+       "mild": 0,
+       "mild_moving": 0
+      },
+      "fused": {
+       "fcw_ticks": 0,
+       "e2e_share_moving": 0.0,
+       "ORACLE": {
+        "unnecessary_s": 0.45,
+        "missed_s": 0.45
+       },
+       "CAMREF": {
+        "unnecessary_s": 22.1,
+        "missed_s": 13.05
+       },
+       "AGREE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 0.0
+       },
+       "hard": 0,
+       "hard_moving": 0,
+       "mild": 1,
+       "mild_moving": 1
+      }
+     }
+    },
+    "H4": {
+     "segments": 65,
+     "moving_h_gt05": 0.9949,
+     "confident_moving_h": {
+      "ORACLE": 0.3659,
+      "CAMREF": 0.4822,
+      "AGREE": 0.3548
+     },
+     "driver_brake_presses": 51,
+     "streams": {
+      "vision": {
+       "fcw_ticks": 0,
+       "e2e_share_moving": 0.0,
+       "ORACLE": {
+        "unnecessary_s": 2.1,
+        "missed_s": 0.35
+       },
+       "CAMREF": {
+        "unnecessary_s": 30.55,
+        "missed_s": 11.55
+       },
+       "AGREE": {
+        "unnecessary_s": 2.1,
+        "missed_s": 0.0
+       }
+      },
+      "acc": {
+       "fcw_ticks": 0,
+       "e2e_share_moving": 0.0,
+       "ORACLE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 0.0
+       },
+       "CAMREF": {
+        "unnecessary_s": 27.4,
+        "missed_s": 11.1
+       },
+       "AGREE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 0.0
+       },
+       "hard": 2,
+       "hard_moving": 1,
+       "mild": 3,
+       "mild_moving": 2
+      },
+      "fused": {
+       "fcw_ticks": 0,
+       "e2e_share_moving": 0.0,
+       "ORACLE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 0.0
+       },
+       "CAMREF": {
+        "unnecessary_s": 27.9,
+        "missed_s": 11.35
+       },
+       "AGREE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 0.0
+       },
+       "hard": 0,
+       "hard_moving": 0,
+       "mild": 2,
+       "mild_moving": 2
+      }
+     }
+    }
+   }
+  },
+  "experimental": {
+   "confident_moving_h": {
+    "ORACLE": 1.1302,
+    "CAMREF": 1.4683,
+    "AGREE": 1.0684
+   },
+   "unwrap_ticks_differing": 0,
+   "pooled": {
+    "vision": {
+     "fcw_ticks": 0,
+     "fcw_moving_ticks": 0,
+     "e2e_share_moving": 0.465,
+     "source_shares_moving": {
+      "cruise": 0.4499,
+      "lead0": 0.0721,
+      "lead1": 0.013,
+      "e2e": 0.465
+     },
+     "refs": {
+      "ORACLE": {
+       "unnecessary_episodes": 4,
+       "unnecessary_s": 2.45,
+       "unnecessary_per_h": 0.439,
+       "unnecessary_by_source_s": {
+        "lead": 2.45
+       },
+       "missed_episodes": 4,
+       "missed_s": 2.85,
+       "missed_per_h": 0.51,
+       "missed_by_source_s": {
+        "lead": 1.25,
+        "cruise": 0.3,
+        "e2e": 1.3
+       }
+      },
+      "CAMREF": {
+       "unnecessary_episodes": 4,
+       "unnecessary_s": 4.8,
+       "unnecessary_per_h": 0.86,
+       "unnecessary_by_source_s": {
+        "lead": 4.8
+       },
+       "missed_episodes": 16,
+       "missed_s": 31.65,
+       "missed_per_h": 5.668,
+       "missed_by_source_s": {
+        "lead": 10.45,
+        "e2e": 19.7,
+        "cruise": 1.5
+       }
+      },
+      "AGREE": {
+       "unnecessary_episodes": 2,
+       "unnecessary_s": 0.8,
+       "unnecessary_per_h": 0.143,
+       "unnecessary_by_source_s": {
+        "lead": 0.8
+       },
+       "missed_episodes": 3,
+       "missed_s": 2.35,
+       "missed_per_h": 0.421,
+       "missed_by_source_s": {
+        "lead": 2.05,
+        "cruise": 0.3
+       }
+      }
+     }
+    },
+    "acc": {
+     "fcw_ticks": 0,
+     "fcw_moving_ticks": 0,
+     "e2e_share_moving": 0.4954,
+     "source_shares_moving": {
+      "cruise": 0.4497,
+      "lead0": 0.054,
+      "lead1": 0.0009,
+      "e2e": 0.4954
+     },
+     "refs": {
+      "ORACLE": {
+       "unnecessary_episodes": 0,
+       "unnecessary_s": 0.0,
+       "unnecessary_per_h": 0.0,
+       "unnecessary_by_source_s": {},
+       "missed_episodes": 0,
+       "missed_s": 0.0,
+       "missed_per_h": 0.0,
+       "missed_by_source_s": {}
+      },
+      "CAMREF": {
+       "unnecessary_episodes": 14,
+       "unnecessary_s": 14.6,
+       "unnecessary_per_h": 2.615,
+       "unnecessary_by_source_s": {
+        "lead": 14.6
+       },
+       "missed_episodes": 15,
+       "missed_s": 30.6,
+       "missed_per_h": 5.48,
+       "missed_by_source_s": {
+        "lead": 6.7,
+        "e2e": 22.7,
+        "cruise": 1.2
+       }
+      },
+      "AGREE": {
+       "unnecessary_episodes": 0,
+       "unnecessary_s": 0.0,
+       "unnecessary_per_h": 0.0,
+       "unnecessary_by_source_s": {},
+       "missed_episodes": 0,
+       "missed_s": 0.0,
+       "missed_per_h": 0.0,
+       "missed_by_source_s": {}
+      }
+     },
+     "hard_ticks": 2,
+     "hard_moving_ticks": 2,
+     "hard": 1,
+     "hard_moving": 1,
+     "mild": 2,
+     "mild_moving": 2
+    },
+    "fused": {
+     "fcw_ticks": 0,
+     "fcw_moving_ticks": 0,
+     "e2e_share_moving": 0.4945,
+     "source_shares_moving": {
+      "cruise": 0.4497,
+      "lead0": 0.0548,
+      "lead1": 0.001,
+      "e2e": 0.4945
+     },
+     "refs": {
+      "ORACLE": {
+       "unnecessary_episodes": 1,
+       "unnecessary_s": 0.4,
+       "unnecessary_per_h": 0.072,
+       "unnecessary_by_source_s": {
+        "lead": 0.4
+       },
+       "missed_episodes": 1,
+       "missed_s": 0.45,
+       "missed_per_h": 0.081,
+       "missed_by_source_s": {
+        "lead": 0.45
+       }
+      },
+      "CAMREF": {
+       "unnecessary_episodes": 12,
+       "unnecessary_s": 9.6,
+       "unnecessary_per_h": 1.719,
+       "unnecessary_by_source_s": {
+        "lead": 9.6
+       },
+       "missed_episodes": 16,
+       "missed_s": 31.3,
+       "missed_per_h": 5.606,
+       "missed_by_source_s": {
+        "lead": 7.35,
+        "e2e": 22.75,
+        "cruise": 1.2
+       }
+      },
+      "AGREE": {
+       "unnecessary_episodes": 0,
+       "unnecessary_s": 0.0,
+       "unnecessary_per_h": 0.0,
+       "unnecessary_by_source_s": {},
+       "missed_episodes": 0,
+       "missed_s": 0.0,
+       "missed_per_h": 0.0,
+       "missed_by_source_s": {}
+      }
+     },
+     "hard_ticks": 0,
+     "hard_moving_ticks": 0,
+     "hard": 0,
+     "hard_moving": 0,
+     "mild": 1,
+     "mild_moving": 1
+    },
+    "oracle": {
+     "fcw_ticks": 0,
+     "fcw_moving_ticks": 0,
+     "e2e_share_moving": 0.4917,
+     "source_shares_moving": {
+      "cruise": 0.4498,
+      "lead0": 0.0582,
+      "e2e": 0.4917,
+      "lead1": 0.0002
+     },
+     "refs": {
+      "ORACLE": {
+       "unnecessary_episodes": 0,
+       "unnecessary_s": 0.0,
+       "unnecessary_per_h": 0.0,
+       "unnecessary_by_source_s": {},
+       "missed_episodes": 0,
+       "missed_s": 0.0,
+       "missed_per_h": 0.0,
+       "missed_by_source_s": {}
+      },
+      "CAMREF": {
+       "unnecessary_episodes": 12,
+       "unnecessary_s": 14.2,
+       "unnecessary_per_h": 2.543,
+       "unnecessary_by_source_s": {
+        "lead": 14.2
+       },
+       "missed_episodes": 16,
+       "missed_s": 29.1,
+       "missed_per_h": 5.212,
+       "missed_by_source_s": {
+        "lead": 6.25,
+        "e2e": 21.65,
+        "cruise": 1.2
+       }
+      },
+      "AGREE": {
+       "unnecessary_episodes": 0,
+       "unnecessary_s": 0.0,
+       "unnecessary_per_h": 0.0,
+       "unnecessary_by_source_s": {},
+       "missed_episodes": 0,
+       "missed_s": 0.0,
+       "missed_per_h": 0.0,
+       "missed_by_source_s": {}
+      }
+     }
+    },
+    "camref": {
+     "fcw_ticks": 0,
+     "fcw_moving_ticks": 0,
+     "e2e_share_moving": 0.4911,
+     "source_shares_moving": {
+      "cruise": 0.4497,
+      "lead0": 0.0591,
+      "e2e": 0.4911,
+      "lead1": 0.0001
+     },
+     "refs": {
+      "ORACLE": {
+       "unnecessary_episodes": 16,
+       "unnecessary_s": 25.95,
+       "unnecessary_per_h": 4.647,
+       "unnecessary_by_source_s": {
+        "lead": 25.95
+       },
+       "missed_episodes": 2,
+       "missed_s": 1.9,
+       "missed_per_h": 0.34,
+       "missed_by_source_s": {
+        "e2e": 1.9
+       }
+      },
+      "CAMREF": {
+       "unnecessary_episodes": 0,
+       "unnecessary_s": 0.0,
+       "unnecessary_per_h": 0.0,
+       "unnecessary_by_source_s": {},
+       "missed_episodes": 0,
+       "missed_s": 0.0,
+       "missed_per_h": 0.0,
+       "missed_by_source_s": {}
+      },
+      "AGREE": {
+       "unnecessary_episodes": 0,
+       "unnecessary_s": 0.0,
+       "unnecessary_per_h": 0.0,
+       "unnecessary_by_source_s": {},
+       "missed_episodes": 0,
+       "missed_s": 0.0,
+       "missed_per_h": 0.0,
+       "missed_by_source_s": {}
+      }
+     }
+    }
+   },
+   "driver_brakes": {
+    "n_presses": 108,
+    "by_stream": {
+     "vision": {
+      "ant10_count": 31,
+      "ant05_count": 65,
+      "early_braking_10_share": 0.287,
+      "early_braking_05_share": 0.6019
+     },
+     "acc": {
+      "ant10_count": 34,
+      "ant05_count": 65,
+      "early_braking_10_share": 0.3148,
+      "early_braking_05_share": 0.6019,
+      "n_paired": 79,
+      "onset_vs_vision_mean_s": 0.062,
+      "onset_vs_vision_median_s": 0.0
+     },
+     "fused": {
+      "ant10_count": 35,
+      "ant05_count": 64,
+      "early_braking_10_share": 0.3241,
+      "early_braking_05_share": 0.5926,
+      "n_paired": 79,
+      "onset_vs_vision_mean_s": 0.0943,
+      "onset_vs_vision_median_s": 0.0
+     },
+     "oracle": {
+      "ant10_count": 31,
+      "ant05_count": 64,
+      "early_braking_10_share": 0.287,
+      "early_braking_05_share": 0.5926,
+      "n_paired": 78,
+      "onset_vs_vision_mean_s": -0.0103,
+      "onset_vs_vision_median_s": 0.0
+     },
+     "camref": {
+      "ant10_count": 36,
+      "ant05_count": 68,
+      "early_braking_10_share": 0.3333,
+      "early_braking_05_share": 0.6296,
+      "n_paired": 79,
+      "onset_vs_vision_mean_s": -0.0924,
+      "onset_vs_vision_median_s": 0.0
+     }
+    }
+   },
+   "radar_only_episodes": {
+    "acc": [
+     {
+      "route": "H4",
+      "seg_idx": 9,
+      "rel_t_s": 584.64,
+      "dur_s": 0.6,
+      "n_ticks": 12,
+      "kind": "mild",
+      "moving": true,
+      "vEgo_start": 35.0,
+      "vEgo_max": 35.01,
+      "min_aTarget": -1.198,
+      "vision_aTarget_at_min": -0.007,
+      "oracle_aTarget_at_min": -1.229,
+      "camref_aTarget_at_min": -0.007,
+      "oracle_confirmed": true,
+      "camref_confirmed": false,
+      "driver_braked_within_3s": false,
+      "driver_on_gas": false,
+      "lead_present": true,
+      "lead_radar": true,
+      "lead_dRel": 106.12,
+      "lead_vRel": -9.25,
+      "acc_present": true,
+      "acc_dRel": 106.12,
+      "acc_vRel": -9.25,
+      "cam_dRel": 98.72,
+      "cam_vRel": -3.38,
+      "plan_source_at_min": "lead0",
+      "note": "far highway closing at 106 m (-9.25 m/s ACC vs -3.4 m/s camera); ORACLE confirmed (-1.235 m/s^2)"
+     },
+     {
+      "route": "H4",
+      "seg_idx": 47,
+      "rel_t_s": 2825.17,
+      "dur_s": 0.1,
+      "n_ticks": 2,
+      "kind": "hard",
+      "moving": true,
+      "vEgo_start": 24.47,
+      "vEgo_max": 24.47,
+      "min_aTarget": -2.269,
+      "vision_aTarget_at_min": -0.48,
+      "oracle_aTarget_at_min": -0.755,
+      "camref_aTarget_at_min": -1.681,
+      "oracle_confirmed": true,
+      "camref_confirmed": true,
+      "driver_braked_within_3s": true,
+      "driver_on_gas": false,
+      "lead_present": true,
+      "lead_radar": true,
+      "lead_dRel": 57.33,
+      "lead_vRel": -5.75,
+      "acc_present": true,
+      "acc_dRel": 57.33,
+      "acc_vRel": -5.75,
+      "cam_dRel": 57.68,
+      "cam_vRel": -3.53,
+      "plan_source_at_min": "lead0",
+      "note": "real highway slowdown (60 -> 52 m, -3.6 -> -7.4 m/s) with active driver braking; all streams later hit -3.50 m/s^2, acc crossed -2.09 m/s^2 ~0.8 s ahead of vision"
+     },
+     {
+      "route": "H4",
+      "seg_idx": 62,
+      "rel_t_s": 3743.79,
+      "dur_s": 0.5,
+      "n_ticks": 10,
+      "kind": "mild",
+      "moving": true,
+      "vEgo_start": 2.93,
+      "vEgo_max": 2.93,
+      "min_aTarget": -1.618,
+      "vision_aTarget_at_min": -0.236,
+      "oracle_aTarget_at_min": -0.236,
+      "camref_aTarget_at_min": -0.236,
+      "oracle_confirmed": false,
+      "camref_confirmed": false,
+      "driver_braked_within_3s": true,
+      "driver_on_gas": false,
+      "lead_present": true,
+      "lead_radar": true,
+      "lead_dRel": 6.53,
+      "lead_vRel": -2.25,
+      "acc_present": true,
+      "acc_dRel": 6.53,
+      "acc_vRel": -2.25,
+      "cam_dRel": 23.25,
+      "cam_vRel": 2.92,
+      "plan_source_at_min": "lead0",
+      "note": "low-speed ~3.0 m/s low_speed_override pick at 6.6 m (-2.25 m/s, in_path=False) with driver braking; released as lateral offset crossed -1.0 m"
+     }
+    ],
+    "fused": [
+     {
+      "route": "H4",
+      "seg_idx": 9,
+      "rel_t_s": 584.84,
+      "dur_s": 0.35,
+      "n_ticks": 7,
+      "kind": "mild",
+      "moving": true,
+      "vEgo_start": 34.99,
+      "vEgo_max": 35.0,
+      "min_aTarget": -1.112,
+      "vision_aTarget_at_min": -0.002,
+      "oracle_aTarget_at_min": -1.168,
+      "camref_aTarget_at_min": -0.002,
+      "oracle_confirmed": true,
+      "camref_confirmed": false,
+      "driver_braked_within_3s": false,
+      "driver_on_gas": false,
+      "lead_present": true,
+      "lead_radar": true,
+      "lead_dRel": 105.88,
+      "lead_vRel": -9.25,
+      "acc_present": false,
+      "acc_dRel": null,
+      "acc_vRel": null,
+      "cam_dRel": 100.86,
+      "cam_vRel": -3.19,
+      "plan_source_at_min": "lead0",
+      "note": "far highway closing at 106 m (-9.25 m/s ACC vs -3.4 m/s camera); ORACLE confirmed (-1.235 m/s^2)"
+     }
+    ]
+   },
+   "by_route": {
+    "H1": {
+     "segments": 129,
+     "moving_h_gt05": 2.0861,
+     "confident_moving_h": {
+      "ORACLE": 0.2039,
+      "CAMREF": 0.3076,
+      "AGREE": 0.1854
+     },
+     "driver_brake_presses": 16,
+     "streams": {
+      "vision": {
+       "fcw_ticks": 0,
+       "e2e_share_moving": 0.4927,
+       "ORACLE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 1.25
+       },
+       "CAMREF": {
+        "unnecessary_s": 0.0,
+        "missed_s": 2.8
+       },
+       "AGREE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 1.25
+       }
+      },
+      "acc": {
+       "fcw_ticks": 0,
+       "e2e_share_moving": 0.5117,
+       "ORACLE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 0.0
+       },
+       "CAMREF": {
+        "unnecessary_s": 0.35,
+        "missed_s": 2.8
+       },
+       "AGREE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 0.0
+       },
+       "hard": 0,
+       "hard_moving": 0,
+       "mild": 0,
+       "mild_moving": 0
+      },
+      "fused": {
+       "fcw_ticks": 0,
+       "e2e_share_moving": 0.5113,
+       "ORACLE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 0.0
+       },
+       "CAMREF": {
+        "unnecessary_s": 0.75,
+        "missed_s": 2.8
+       },
+       "AGREE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 0.0
+       },
+       "hard": 0,
+       "hard_moving": 0,
+       "mild": 0,
+       "mild_moving": 0
+      }
+     }
+    },
+    "H2": {
+     "segments": 88,
+     "moving_h_gt05": 1.4347,
+     "confident_moving_h": {
+      "ORACLE": 0.2591,
+      "CAMREF": 0.3154,
+      "AGREE": 0.2475
+     },
+     "driver_brake_presses": 13,
+     "streams": {
+      "vision": {
+       "fcw_ticks": 0,
+       "e2e_share_moving": 0.4673,
+       "ORACLE": {
+        "unnecessary_s": 1.65,
+        "missed_s": 0.0
+       },
+       "CAMREF": {
+        "unnecessary_s": 0.0,
+        "missed_s": 3.85
+       },
+       "AGREE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 0.0
+       }
+      },
+      "acc": {
+       "fcw_ticks": 0,
+       "e2e_share_moving": 0.4918,
+       "ORACLE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 0.0
+       },
+       "CAMREF": {
+        "unnecessary_s": 0.8,
+        "missed_s": 4.7
+       },
+       "AGREE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 0.0
+       },
+       "hard": 0,
+       "hard_moving": 0,
+       "mild": 0,
+       "mild_moving": 0
+      },
+      "fused": {
+       "fcw_ticks": 0,
+       "e2e_share_moving": 0.4913,
+       "ORACLE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 0.0
+       },
+       "CAMREF": {
+        "unnecessary_s": 0.5,
+        "missed_s": 4.7
+       },
+       "AGREE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 0.0
+       },
+       "hard": 0,
+       "hard_moving": 0,
+       "mild": 0,
+       "mild_moving": 0
+      }
+     }
+    },
+    "H3": {
+     "segments": 66,
+     "moving_h_gt05": 1.0681,
+     "confident_moving_h": {
+      "ORACLE": 0.3013,
+      "CAMREF": 0.3631,
+      "AGREE": 0.278
+     },
+     "driver_brake_presses": 28,
+     "streams": {
+      "vision": {
+       "fcw_ticks": 0,
+       "e2e_share_moving": 0.3624,
+       "ORACLE": {
+        "unnecessary_s": 0.5,
+        "missed_s": 1.25
+       },
+       "CAMREF": {
+        "unnecessary_s": 1.5,
+        "missed_s": 13.5
+       },
+       "AGREE": {
+        "unnecessary_s": 0.5,
+        "missed_s": 1.1
+       }
+      },
+      "acc": {
+       "fcw_ticks": 0,
+       "e2e_share_moving": 0.3936,
+       "ORACLE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 0.0
+       },
+       "CAMREF": {
+        "unnecessary_s": 7.4,
+        "missed_s": 12.05
+       },
+       "AGREE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 0.0
+       },
+       "hard": 0,
+       "hard_moving": 0,
+       "mild": 0,
+       "mild_moving": 0
+      },
+      "fused": {
+       "fcw_ticks": 0,
+       "e2e_share_moving": 0.3934,
+       "ORACLE": {
+        "unnecessary_s": 0.4,
+        "missed_s": 0.45
+       },
+       "CAMREF": {
+        "unnecessary_s": 3.45,
+        "missed_s": 12.5
+       },
+       "AGREE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 0.0
+       },
+       "hard": 0,
+       "hard_moving": 0,
+       "mild": 0,
+       "mild_moving": 0
+      }
+     }
+    },
+    "H4": {
+     "segments": 65,
+     "moving_h_gt05": 0.9949,
+     "confident_moving_h": {
+      "ORACLE": 0.3659,
+      "CAMREF": 0.4822,
+      "AGREE": 0.3575
+     },
+     "driver_brake_presses": 51,
+     "streams": {
+      "vision": {
+       "fcw_ticks": 0,
+       "e2e_share_moving": 0.5137,
+       "ORACLE": {
+        "unnecessary_s": 0.3,
+        "missed_s": 0.35
+       },
+       "CAMREF": {
+        "unnecessary_s": 3.3,
+        "missed_s": 11.5
+       },
+       "AGREE": {
+        "unnecessary_s": 0.3,
+        "missed_s": 0.0
+       }
+      },
+      "acc": {
+       "fcw_ticks": 0,
+       "e2e_share_moving": 0.5758,
+       "ORACLE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 0.0
+       },
+       "CAMREF": {
+        "unnecessary_s": 6.05,
+        "missed_s": 11.05
+       },
+       "AGREE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 0.0
+       },
+       "hard": 1,
+       "hard_moving": 1,
+       "mild": 2,
+       "mild_moving": 2
+      },
+      "fused": {
+       "fcw_ticks": 0,
+       "e2e_share_moving": 0.5724,
+       "ORACLE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 0.0
+       },
+       "CAMREF": {
+        "unnecessary_s": 4.9,
+        "missed_s": 11.3
+       },
+       "AGREE": {
+        "unnecessary_s": 0.0,
+        "missed_s": 0.0
+       },
+       "hard": 0,
+       "hard_moving": 0,
+       "mild": 1,
+       "mild_moving": 1
+      }
+     }
+    }
+   }
+  }
+ },
+ "passive": {
+  "id80_records": 343041,
+  "id80_crc_fail": 0,
+  "id85_records": 343040,
+  "id85_crc_fail": 0,
+  "acc_cycles_pub": 346693,
+  "acc_cycles_active": 98562,
+  "acc_batch_counter_deferrals": 144,
+  "acc_batch_counter_deferrals_by_route": {
+   "H1": 14,
+   "H2": 34,
+   "H3": 25,
+   "H4": 71
+  },
+  "acc_batch_counter_deferrals_note": "100 Hz CAN-batch boundary waits where 0x239 arrives in a separate 10 ms batch from 0x235/0x237; the clock is not consumed and publishes on the next 20 ms repeat (0.04% of 346,693 published cycles; effective rate 16.67-16.84 Hz across H1-H4).",
+  "acc_wrapped_active_cycles": 0,
+  "acc_ck": {
+   "235:ok": 1035081,
+   "237:ok": 1035091,
+   "239:ok": 1035092,
+   "235:wrapped": 9
+  },
+  "acc_ck_total_frames": 3105273,
+  "acc_ck_bad": 0,
+  "b23b_valid": 1035084,
+  "b23b_startup_000fff": 8,
+  "b23b_invalid_nonstartup": 0,
+  "b196_frames": 345032,
+  "b196_powerup_ff": 4,
+  "b196_fault_frames": 4,
+  "b196_fault_max_run": 1,
+  "b196_fault_ge2_stretches": 0,
+  "b195_nonidle": 501,
+  "b195_onsets": 21,
+  "b100_frames": 207024,
+  "b100_powerup_ffff": 4,
+  "b100_alarm_frames": 0,
+  "b100_other_nz": {},
+  "b2ff_frames": 1059367,
+  "segs_with_2ff": 348,
+  "sendcan_750_0f_28": 0,
+  "sendcan_343_frames": 689312,
+  "b0_343_frames": 786,
+  "b0_343_by_route": {
+   "H1": 199,
+   "H2": 193,
+   "H3": 211,
+   "H4": 183
+  },
+  "b0_343_note": "786 startup frames (199/193/211/183 across H1-H4, ~2 s at 100 Hz per route start before openpilot takeover).",
+  "b344_frames": 414037,
+  "b344_pcsalm": 0,
+  "b344_pbatrgr": 0,
+  "b344_other_nz": {},
+  "b283_frames": 690061,
+  "b283_pcsnochg": 0,
+  "b283_force_nz": 0,
+  "b283_states": {
+   "0": 690061
+  },
+  "b411_frames": 20711,
+  "b411_nonidle": {
+   "40 20 00 00 00 00 80 00": 16,
+   "48 20 00 00 00 00 80 00": 3
+  },
+  "b366_frames": 103510,
+  "b366_alarm": 0,
+  "b366_pbatrgr": 0,
+  "b33e_frames": 103510,
+  "b33e_b6b7": 0,
+  "b320_frames": 414074,
+  "b320_bit13": 28,
+  "b320_bit13_share": 6.8e-05
+ },
+ "combined_third_car_602_segments": {
+  "segments": 602,
+  "duration_h": 9.782,
+  "moving_h": 8.486,
+  "segments_with_0x2ff": 602,
+  "sendcan_750_0f_28": 0,
+  "id80_records": 581143,
+  "id80_crc_fail": 0,
+  "id85_records": 581258,
+  "id85_crc_fail": 0,
+  "records_total": 1162401,
+  "acc_check_total_frames": 5280373,
+  "acc_check_bad": 0,
+  "acc_0x235_wrapped_frames": 12,
+  "acc_0x237_wrapped_frames": 0,
+  "b23b_valid": 1760067,
+  "b23b_startup_000fff": 58,
+  "b23b_invalid_nonstartup": 0,
+  "b196_powerup_ff": 29,
+  "b196_fault_frames": 29,
+  "b196_fault_ge2_stretches": 0,
+  "b320_bit13": 180,
+  "b320_frames": 704331,
+  "b320_bit13_share": 0.000256,
+  "pcs_alarm_events": 1,
+  "pcs_alarm_note": "1 verified warning-stage alarm in #275 seg 19 (non-held-out); 0 alarms in the 348 held-out segments."
+ }
+}
