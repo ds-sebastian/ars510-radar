@@ -126,6 +126,29 @@ The `acc_summaries` and `fused` rows are variants that are not installable.
 | | `acc` | 1.1 | 0.0 | 474 | 0 / 1 |
 | | `acc_summaries` | 1.6 | 0.0 | 543 | 0 / 2 |
 | | `fused` | 1.6 | 0.0 | 433 | 0 / 2 |
+| third car (`2025 RAV4 ICE`), 4 highway-heavy held-out routes (`H1`–`H4`, 348 segs, 5.58 moving h; `chill`) | vision only | 12.9 | 3.4 | 0 | 0 / 0 |
+| | `acc` | **0.0** | **0.0** | **55.5** | 2 / 3 |
+| | `fused` | 0.45 | 0.45 | 59.8 | 0 / 3 |
+
+On the third car's 4 held-out highway-heavy routes (`TOYOTA_RAV4_TSS2_2023`, `8821F0R03100`, 92 % of moving time ≥ 20 m/s,
+logged `aggressive` personality, replayed open loop through unmodified `openpilot 10b9e73` `RadarD` +
+`LongitudinalPlanner`; [`third_car_heldout_replay.json`](../data/analysis/summaries/third_car_heldout_replay.json)),
+`acc` kept leads 92.5 % radar-backed (96.3 % within 80 m; `fused` 90.8 % / 94.8 %) with 0.00 / 0.00 s unnecessary / missed
+braking against both `ORACLE` (1.13 confident h) and `AGREE` (1.06–1.07 h) in both `chill` and `experimental` mode. In
+`chill`, `vision only` had 12.90 / 3.40 s against `ORACLE` (8.35 / 2.85 s against `AGREE`) and 67.65 / 32.70 s against
+`CAMREF` (`acc` 59.20 / 31.15 s, `fused` 58.35 / 31.90 s). In `experimental` (`e2e` share 46.5 % for `vision only`,
+49.5 % for `acc`, 49.5 % for `fused`), `vision only` had 2.45 / 2.85 s against `ORACLE` (0.80 / 2.35 s against `AGREE`)
+and `acc` had 0.00 / 0.00 s against both (14.60 / 30.60 s vs `CAMREF` compared with `vision only`'s 4.80 / 31.65 s);
+`fused` had 0.40 / 0.45 s against `ORACLE` (0.00 / 0.00 s against `AGREE`). Across 108 scored driver brake presses
+(`vEgo ≥ 1.0 m/s`, ≥ 3 s apart), `acc` anticipated ≤ −1.0 m/s² in [−3, +0.5 s] on 27.8 % in `chill` (`vision only`
+23.2 %, `fused` 26.9 %) and 31.5 % in `experimental` (`vision only` 28.7 %, `fused` 32.4 %), with median onset 0.000 s
+relative to `vision only` in both modes (mean +0.187 s `chill`, +0.062 s `experimental`, driven by occasional early
+highway `vision only` −0.5 m/s² dips). `acc` had 0 unconfirmed hard brakes and 0 driver-on-gas episodes: its lone moving
+hard episode (`H4` seg 47, 24.5 m/s, 57.7 m, −5.5 m/s) was a real highway slowdown confirmed by `ORACLE`, `CAMREF`, and
+driver braking where `acc` crossed −2.09 m/s² ~0.8 s before `vision only` (all streams later reached −3.50 m/s²); its
+second `chill` hard episode (`H4` seg 64) was a standstill hold at 0.0 m/s, 1.6 m ahead with no camera lead. Its other
+two mild episodes were a far closing at 106 m (−9.25 m/s, `ORACLE`-confirmed, `H4` seg 9) and a 3.0 m/s
+`low_speed_override` pick at 6.6 m (−2.25 m/s, driver braking, `H4` seg 62).
 
 On the 26 held-out owner routes `acc` minus `fused` per moving hour (route-bootstrap 95 % CI, 19 routes) is −1.45 s of
 unnecessary braking (−2.79 … −0.26) and −22 lead flips (−36.5 … −3.3); the differences in hard (+0.39,

@@ -95,9 +95,14 @@ What upstream review is likely to ask, from recent openpilot / opendbc radar PRs
    `0x235`), and 25 single-cycle power-up `0x196` fault frames with 0 ≥ 2-cycle stretches. The contributor's full
    627-segment parser replay ([rav4-ars510-radar-findings](https://github.com/S3hlat/rav4-ars510-radar-findings)) also
    notes `0x239` `TIMESTAMP` briefly advancing at ~20 ms right after power-up in route-start segments (~18.8 Hz vs
-   16.6 Hz steady-state, still inside `radard`'s 8–24 Hz window). The 4 largest highway families (348 segments) are
-   received and sealed awaiting held-out `radard`/planner replay. Drives on other cars and firmware are what upstream
-   would weigh.
+   16.6 Hz steady-state, still inside `radard`'s 8–24 Hz window). On the 4 held-out highway-heavy routes (`H1`–`H4`,
+   348 consecutive segments, 5.58 moving h;
+   [`third_car_heldout_replay.json`](../data/analysis/summaries/third_car_heldout_replay.json)), open-loop replay
+   through unmodified `openpilot 10b9e73` `RadarD` + `LongitudinalPlanner` shows 0 `0x80`/`0x85` CRC failures, 0 bad
+   ACC check bytes (0 `0x237` lateral wraps, 9 `0x235` wraps), 0 invalid non-startup `0x23B` frames, 0 ≥ 2-cycle `0x196`
+   fault stretches, and 144 CAN-batch boundary counter deferrals (0.04 % of 346,693 published cycles, effective rate
+   16.67–16.84 Hz) — giving 0 CRC failures (1,162,401 records) and 0 bad ACC check bytes (5.28 M frames) across all
+   602 verified raw-rlog segments (9.78 h). Drives on other cars and firmware are what upstream would weigh.
 3. **Process replay coverage.** A route segment with the radar in openpilot's process-replay tests.
 4. **Alpha longitudinal compatibility.** Covered for `8821F0R03100`: after openpilot's UDS radar-disable request the
    radar's car-bus messages stop while bus 1 keeps sending on an unfiltered radar line
@@ -260,6 +265,15 @@ model's own request decides about 40 % of moving time for both profiles and for 
 there. Radar-lead errors still pass through the minimum; all of `acc`'s remaining unnecessary seconds start on a radar-lead
 plan. Open loop, so the model's own choice of speed is not simulated. Numbers:
 [`planner_mode_replay.json`](../data/analysis/summaries/planner_mode_replay.json).
+
+On the third RAV4's 4 held-out highway-heavy routes (`H1`–`H4`, 348 segments, 5.58 moving h, 92 % ≥ 20 m/s,
+unmodified `openpilot 10b9e73` `RadarD` + `LongitudinalPlanner`;
+[`third_car_heldout_replay.json`](../data/analysis/summaries/third_car_heldout_replay.json)), the same pattern holds:
+in `chill`, unnecessary / missed braking falls from 12.90 / 3.40 s (`vision only`) to 0.00 / 0.00 s (`acc`) against
+`ORACLE`, and from 8.35 / 2.85 to 0.00 / 0.00 s against `AGREE` (59.20 / 31.15 vs 67.65 / 32.70 s against `CAMREF`);
+in `experimental` (`e2e` share 46.5 % for `vision only`, 49.5 % for `acc`), from 2.45 / 2.85 to 0.00 / 0.00 s against
+`ORACLE`, and from 0.80 / 2.35 to 0.00 / 0.00 s against `AGREE` (14.60 / 30.60 vs 4.80 / 31.65 s against `CAMREF`),
+with 0 unconfirmed hard brakes and 0 driver-on-gas episodes.
 
 ![acc against vision only in chill and in experimental mode](img/analysis/upstream_vs_vision_modes.png)
 
