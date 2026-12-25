@@ -204,10 +204,11 @@ later), and with the radar switched off over UDS no frame in 26 segments changed
 Independently verified raw rlogs on a third filtered RAV4 (2025 ICE, sunnypilot;
 [#275](https://github.com/ds-sebastian/ars510-radar/issues/275),
 [`pcs_alarm_third_car.json`](../data/analysis/summaries/pcs_alarm_third_car.json),
+[`pcs_alarm_third_car_2.json`](../data/analysis/summaries/pcs_alarm_third_car_2.json),
 [`third_car_non_heldout.json`](../data/analysis/summaries/third_car_non_heldout.json)) confirm both the filtered-line
 check (`0x320` bit 13 set on 152 of 290,257 frames, 0.052 %, mostly segment-0 hand-overs across 254 scanned segments)
-and a stock warning-stage PCS alarm reaching the car bus and cluster while openpilot longitudinal was actively braking
-(●; autonomous braking remains unverified, [15](15_aeb_pcs.md#aeb-on-an-unfiltered-radar-line)).
+and two stock warning-stage PCS alarms reaching the car bus and cluster while openpilot longitudinal was actively braking
+(the second stayed `longActive` = True with `brakePressed` = False through the entire alarm; ●, autonomous braking remains unverified, [15](15_aeb_pcs.md#aeb-on-an-unfiltered-radar-line)).
 
 **0x320 bit 13 = "0x344 stopped" (●).** 0x320 (`VSC1S07`) is the gateway's brake-system status to the
 driving-support ECU. Its bit 13 (byte 1 bit 5; Toyota name `P2BRXMK`) sets about 0.15 s after the radar's 0x344

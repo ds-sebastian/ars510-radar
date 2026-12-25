@@ -64,24 +64,41 @@ radar-on rate (probability of none 0.15-0.37), so the drives neither support nor
 Independently verified from raw rlogs (**●**,
 [#275](https://github.com/ds-sebastian/ars510-radar/issues/275),
 [`pcs_alarm_third_car.json`](../data/analysis/summaries/pcs_alarm_third_car.json),
+[`pcs_alarm_third_car_2.json`](../data/analysis/summaries/pcs_alarm_third_car_2.json),
 [`third_car_non_heldout.json`](../data/analysis/summaries/third_car_non_heldout.json)), a third RAV4 (2025 ICE,
 `TOYOTA_RAV4_TSS2_2023`, `carParams.flags = 0x5da`, firmware `8821F0R03100`, ocelot Pro / `smart_dsu` filter,
-sunnypilot `staging` with [`sunnypilot/opendbc#563`](https://github.com/sunnypilot/opendbc/pull/563)) fired one stock
-PCS alarm while openpilot longitudinal was actively braking behind a radar-matched lead (`carControl.longActive` true
-2.37 s of the 3.0 s before onset; `sendcan 0x343` negative on 81 of 100 frames, peaking −2.03 m/s²; 0 radar `0x343`
-frames on bus 0; `vEgo` 7.88 → 5.01 m/s, min 0.2 s `dv/dt` −2.43 m/s² before driver braking). The event pair
-0x195 / 0x196 opened at −1.61 s (43 cycles, required deceleration crossing −1.81 m/s² at +0.07 s and peaking −1.90 m/s²,
-idle at +0.97 s), the driver pressed the brake at −0.027 s (`0x226` `WSTP=1` at −0.029 s, `PMC` 0.70 → 2.48 MPa peak),
-and `0x100` byte 0 = `0x02` (16 frames, 1.56 s), `0x283` `…028e` (53 frames), and `0x411` FCW (2 frames) set in the
-exact same CAN batch (`carState.stockFcw` +2 ms to +1.56 s; `longitudinalPlan.fcw` stayed false), followed by `0x344`
-`PCSALM` at +10 ms (31 frames), `0x366` byte 1 bit 2 at +19 ms (extra frames at +19 ms and +1.58 s, 9 frames), and
-`0x33E` byte 6 bit 7 at +19 ms (TTC 2.65 → 2.24 → 1.80 → 2.10 s, clearing at +1.72 s). One car (`ACC` id 0, class 1,
-width 177 cm, `0x195` range 9.05 m at onset, `0x366` id 0 / 9.09 m, `0x80` slot 2, `radarState.leadOne` 60/60
-radar-sourced) was tracked throughout, with `ACC` `in_path` briefly dipping `5 → 4 → 3 → 4 → 5` (−1.17 to +0.92 s).
-It was warning-stage only (`0x283` force and state 0, `0x344` deceleration and `PBATRGR` 0, `0x366` byte 1 bit 0
-clear, `0x226` `FBA`/`ABSACT`/`VSCACT` 0), and across all 254 scanned filtered segments of this third car `0x320`
-bit 13 was set on 152 of 290,257 frames (0.052 %, 148 in segment-0 hand-overs and 4 single-frame blips). Automatic brake
-intervention on a filtered setup and alarms under `DISABLE_RADAR` remain unverified.
+sunnypilot `staging` with [`sunnypilot/opendbc#563`](https://github.com/sunnypilot/opendbc/pull/563)) fired **two** stock
+warning-stage PCS alarms while openpilot longitudinal was actively braking behind a radar-matched lead. In the first
+alarm (`pcs_alarm_third_car.json`), `carControl.longActive` was true 2.37 s of the 3.0 s before onset (`sendcan 0x343`
+negative on 81 of 100 frames, peaking −2.03 m/s²; 0 radar `0x343` frames on bus 0; `vEgo` 7.88 → 5.01 m/s, min 0.2 s
+`dv/dt` −2.43 m/s² before driver braking); the event pair 0x195 / 0x196 opened at −1.61 s (43 cycles, required
+deceleration crossing −1.81 m/s² at +0.07 s and peaking −1.90 m/s², idle at +0.97 s), the driver pressed the brake at
+−0.027 s (`0x226` `WSTP=1` at −0.029 s, `PMC` 0.70 → 2.48 MPa peak), and `0x100` byte 0 = `0x02` (16 frames, 1.56 s),
+`0x283` `…028e` (53 frames), and `0x411` FCW (2 frames) set in the exact same CAN batch (`carState.stockFcw` +2 ms to
++1.56 s; `longitudinalPlan.fcw` stayed false), followed by `0x344` `PCSALM` at +10 ms (31 frames), `0x366` byte 1 bit 2
+at +19 ms (extra frames at +19 ms and +1.58 s, 9 frames), and `0x33E` byte 6 bit 7 at +19 ms (TTC 2.65 → 2.24 → 1.80 →
+2.10 s, clearing at +1.72 s) while tracking one car (`ACC` id 0, class 1, width 177 cm, `0x195` range 9.05 m at onset,
+`0x366` id 0 / 9.09 m, `0x80` slot 2, `radarState.leadOne` 60/60 radar-sourced; `ACC` `in_path` dipped `5 → 4 → 3 → 4 → 5`,
+−1.17 to +0.92 s). In the second alarm (`pcs_alarm_third_car_2.json`, a later 31-segment filtered drive, segments 21–23),
+`brakePressed` stayed False across the entire window and `carControl.longActive` stayed True (`pid`) continuously from
+−0.72 to +2.54 s (after three gas taps), closing the driver-brake gap from the first alarm; the driver corroborated the
+dash brake warning and audible beep (bookmarked +35.3 s after onset) with 0 openpilot `selfdriveState` alerts,
+`hudControl.visualAlert` = `none`, and `longitudinalPlan.fcw` = False. `0x100` byte 0 = `0x02` (11 frames, 0.91 s span,
+clearing at +1.00 s in the same batch as `0x411`), `0x283` `…028e` (34 frames), and `0x411` FCW (2 frames) set in the
+exact same onset batch (`carState.stockFcw` +2 ms to +1.00 s), followed by `0x366` byte 1 bit 2 at +20 ms (6 frames, extra
+edge frames at 48 ms and 51 ms gaps), `0x33E` byte 6 bit 7 at +20 ms (6 frames, TTC 2.24 → 2.14 → 1.93 → 2.82 s, clearing
+at +1.14 s), and `0x344` `PCSALM` at +31 ms (20 frames). The event pair 0x195 / 0x196 opened at −2.23 s (50 cycles, idle
++0.77 s) with required deceleration peaking at −1.71 m/s² without crossing −1.8 m/s² (−1.62 m/s² at onset), tracking one
+car throughout (`ACC` id 1, class 1, width 191 cm, 8.4 m, −3.75 m/s, `in_path_level` 5; `0x195` 8.4 m; `0x366` id 1 /
+8.29 m; `0x80` slot 3; `radarState.leadOne` radar-sourced; `modelV2` prob 1.0). Both alarms were warning-stage only
+(`0x283` force and state 0, `0x344` deceleration, prefill, autobrake and `PBATRGR` 0, `0x366` byte 1 bit 0 clear,
+`0x226` `FBA`/`ABSACT`/`VSCACT` 0, and in the second alarm `WSTP` 0, `PMC` 0.00–0.10 MPa, `0x320` `PCSBRSTA` and bit 13
+both 0). In the second alarm, measured `aEgo` peaked at −3.09 m/s² (`0x320` `GVC` −2.80 m/s²) because openpilot's inner
+Toyota PID drove `sendcan 0x343` to −2.39 m/s² (`actuators.accel` −2.04 m/s²) and the car's stock brake controller
+overshot by ~0.6–0.7 m/s² (−0.71 m/s² vs −0.60 m/s² in non-alarm braking in segment 23; 0 radar `0x343` frames on bus 0).
+Across all 254 scanned filtered segments of the original non-held-out set `0x320` bit 13 was set on 152 of 290,257 frames
+(0.052 %, 148 in segment-0 hand-overs and 4 single-frame blips). Automatic brake intervention on a filtered setup and
+alarms under `DISABLE_RADAR` remain unverified.
 
 ## What the PCS frames can request
 
@@ -142,29 +159,32 @@ inflatable's empty object-list position is consistent with a weak reflection at 
 | 56.913-56.922 | 0x100 → 0 | 0x411, 0x283, 0x344 back to idle |
 | 57.18 | event pair back to idle | |
 
-**0x100 byte 0 = 0x02 is the radar's PCS alarm flag on bus 1 (●, 10 alarms on 9 cars).** It starts and ends with the car-bus
-alarm: U3, O8, 7 fleet alarms, and the filtered third-car alarm in [#275](https://github.com/ds-sebastian/ars510-radar/issues/275)
-([`pcs_alarm_third_car.json`](../data/analysis/summaries/pcs_alarm_third_car.json)). In the stored logs of the owner, second and other cars at the time of that scan (3,417 rlogs with bus 1, 2.00 M 0x100 frames) it occurs in U3 and O8. The
+**0x100 byte 0 = 0x02 is the radar's PCS alarm flag on bus 1 (●, 11 alarms on 9 cars).** It starts and ends with the car-bus
+alarm: U3, O8, 7 fleet alarms, and the two filtered third-car alarms in [#275](https://github.com/ds-sebastian/ars510-radar/issues/275)
+([`pcs_alarm_third_car.json`](../data/analysis/summaries/pcs_alarm_third_car.json),
+[`pcs_alarm_third_car_2.json`](../data/analysis/summaries/pcs_alarm_third_car_2.json)). In the stored logs of the owner, second and other cars at the time of that scan (3,417 rlogs with bus 1, 2.00 M 0x100 frames) it occurs in U3 and O8. The
 other non-zero 0x100 is the `FF FF` first frame after power-up. The event pair fires in many drives with the PCS
 outputs idle: it is the radar's threat state, and 0x100 marks the decision to warn. Numbers:
 [`pcs_activation_u3.json`](../data/analysis/summaries/pcs_activation_u3.json). comma's public fleet logs hold 7 more stock
-alarms (6 cars); all 9 alarms are on radar firmware 8821F0R03100. In each, 0x100 = 0x02 starts in the same CAN tick as 0x283 `PCSNOCHG` and
+alarms (6 cars); all 11 alarms are on radar firmware 8821F0R03100. In each, 0x100 = 0x02 starts in the same CAN tick as 0x283 `PCSNOCHG` and
 0x411 FCW, with 0x344 `PCSALM` within 41 ms. The event pair opens a median 0.99 s before the 0x100 onset (0.77-1.27 s in 6 of the 8
 alarms, 0.02 s in one); the alarm during hard stock-ACC braking came with the pair idle. The pair's required deceleration reaches
 −1.8 m/s² between 0.77 s before and 0.04 s after the onset, and its time to collision reaches 2.5 s between 0.61 s before and 0.03 s after (5 of 8)
-([`radar_threat_stages.json`](../data/analysis/summaries/radar_threat_stages.json)). On firmware 8821F0R01100 no alarm was recorded in 34.8 moving hours (0 of 75
+([`radar_threat_stages.json`](../data/analysis/summaries/radar_threat_stages.json)); in the second `#275` alarm, 0x196 required
+deceleration peaked at −1.71 m/s² without crossing −1.8 m/s². On firmware 8821F0R01100 no alarm was recorded in 34.8 moving hours (0 of 75
 comparable threat moments, P = 0.03 at the 03100 rate) with the same PCS sensitivity settings: a candidate (○) firmware
 difference in alarm sensitivity ([`fleet_pcs.json`](../data/analysis/summaries/fleet_pcs.json)).
 
 **An alarm can fire with no ACC target and the gas held (O8, ● frames, one event).** Driving by hand at 9.7 m/s on a residential street with no lane lines, on the owner's car with its radar line filtered, cruise off: 0x100, 0x283 and 0x411 set in one CAN tick, 0x344 `PCSALM` 19 ms later, clear after 0.51 s; no brake stage, and the installer's `stockFcw` follows it. There was no ACC target for seconds around it. The event pair opened only 0.03 s after the onset, for 3 frames. The 0x366 frame that sets the alarm and the pair report one stationary object at 24-25 m, a time to collision of about 2.5 s and about −1.8 m lateral: a parked SUV on the right, while the driver steered right around a parked sedan. The alarm cleared as the wheel came back. The nearer sedan (9 m, 2.6 m left, time to collision 1 s) was not the object. So the usual pattern below, an ACC target with no pedal, is not a necessary condition ([`pcs_alarm_o8.json`](../data/analysis/summaries/pcs_alarm_o8.json)).
 
-**On the car bus the radar's 0x366 target report carries the same alarm in byte 1 bit 2 (●, 10 alarms).** In U3 it is set in 5 of
+**On the car bus the radar's 0x366 target report carries the same alarm in byte 1 bit 2 (●, 11 alarms).** In U3 it is set in 5 of
 982,875 0x366 frames in the stored logs of the owner, second and other cars at the time of that scan, all inside this alarm (56.17-56.93 s), and the radar sends an extra frame when
 it sets and when it clears; the report holds the alarm's target (id 6, the pickup) throughout ([13](13_car_bus_messages.md#0x366-target-report-the-acc-target-and-other-states-),
 [`car_bus_0x366_fields.json`](../data/analysis/summaries/car_bus_0x366_fields.json)). In the fleet logs it sets 20 ms after
-the 0x100 onset in all 7 alarms and stays clear in the brake-assist event without an alarm; in `#275` it likewise sets
-19 ms after onset with extra edge frames on set (70 ms gap) and clear (30 ms gap)
-([`pcs_alarm_third_car.json`](../data/analysis/summaries/pcs_alarm_third_car.json)).
+the 0x100 onset in all 7 alarms and stays clear in the brake-assist event without an alarm; in both `#275` alarms it likewise sets
+19-20 ms after onset with extra edge frames on set and clear (70 ms / 30 ms and 48 ms / 51 ms gaps;
+[`pcs_alarm_third_car.json`](../data/analysis/summaries/pcs_alarm_third_car.json),
+[`pcs_alarm_third_car_2.json`](../data/analysis/summaries/pcs_alarm_third_car_2.json)).
 
 **0x366 byte 1 bit 0 echoes the brake-assist trigger `PBATRGR` (◐).** It is set in exactly the 4 segments where 0x344 `PBATRGR` is set,
 in the same frame as the 0x344 bit, and in none of 2.31 M other 0x366 frames ([13](13_car_bus_messages.md#0x366-target-report-the-acc-target-and-other-states-)).
@@ -251,7 +271,7 @@ with a covered or dirty radar shows which candidate reacts, and "PCS on" reports
 | relay stage | radar bus (input) | car bus (output) | status |
 |---|---|---|---|
 | idle link | records arriving | idle 0x283 (33 Hz) and 0x344 (20 Hz), continuous | ● recorded (O5) |
-| alarm / FCW | 0x100 byte 0 = 0x02 (radar enabled) | 0x283 `PCSNOCHG`, 0x344 `PCSALM`, 0x411 FCW | ● 10 alarms (U3, O8, 7 in the fleet logs, and the verified filtered third-car alarm in [#275](https://github.com/ds-sebastian/ars510-radar/issues/275), [`pcs_alarm_third_car.json`](../data/analysis/summaries/pcs_alarm_third_car.json), warning stage only); the installer forwards it as `stockFcw`; with the radar disabled, ◐ expected to fire (its threat stages keep running on bus 1, [13](13_car_bus_messages.md#openpilot-longitudinal-filter-or-disable)), no alarm recorded yet |
+| alarm / FCW | 0x100 byte 0 = 0x02 (radar enabled) | 0x283 `PCSNOCHG`, 0x344 `PCSALM`, 0x411 FCW | ● 11 alarms (U3, O8, 7 in the fleet logs, and two verified filtered third-car alarms in [#275](https://github.com/ds-sebastian/ars510-radar/issues/275), [`pcs_alarm_third_car.json`](../data/analysis/summaries/pcs_alarm_third_car.json) and [`pcs_alarm_third_car_2.json`](../data/analysis/summaries/pcs_alarm_third_car_2.json), warning stage only; the second stayed `longActive` = True with `brakePressed` = False throughout); the installer forwards it as `stockFcw`; with the radar disabled, ◐ expected to fire (its threat stages keep running on bus 1, [13](13_car_bus_messages.md#openpilot-longitudinal-filter-or-disable)), no alarm recorded yet |
 | pre-fill, brake assist | none found: no bus-1 bit steps with `PBATRGR` (4 events); only the event pair was active | 0x344 `PBATRGR`, echoed in 0x366 byte 1 bit 0 and 0x33E byte 6 bit 7 (fleet, 4 events); pre-fill not set in any recorded frame | ◐ brake-assist trigger on the car bus only |
 | autonomous braking | to record | 0x283 `FORCE` / `STATE` 3, 0x344 `DSS1GDRV`: values and sequence to record | ○ |
 
