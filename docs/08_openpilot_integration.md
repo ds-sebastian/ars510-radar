@@ -243,15 +243,17 @@ drives) and earlier tuned profiles. The road record of `acc` is still small; its
   [#273](https://github.com/ds-sebastian/ars510-radar/issues/273),
   [#275](https://github.com/ds-sebastian/ars510-radar/issues/275),
   [`third_car_non_heldout.json`](../data/analysis/summaries/third_car_non_heldout.json),
-  [`pcs_alarm_third_car.json`](../data/analysis/summaries/pcs_alarm_third_car.json)): `TOYOTA_RAV4_TSS2_2023` (non-SecOC,
+  [`pcs_alarm_third_car.json`](../data/analysis/summaries/pcs_alarm_third_car.json),
+  [`pcs_alarm_third_car_2.json`](../data/analysis/summaries/pcs_alarm_third_car_2.json)): `TOYOTA_RAV4_TSS2_2023` (non-SecOC,
   `flags = 0x5da`), firmware `8821F0R03100`, ocelot Pro / `smart_dsu` filter active across all 254 segments (27 families,
   4.03 h / 2.90 moving h, 0 UDS disable commands): 0 `0x80`/`0x85` CRC failures across 476,320 records, 0 bad
   `0x235`/`0x237`/`0x239` check bytes across 2.18 M frames (3 `0x235` lateral-speed wraps in one cycle), 0 invalid
   non-startup `0x23B` frames, 0 `can_valid` counter-mismatch drops (1 raw mismatch across a 0.75 s startup gap), and
   25 single-cycle power-up `0x196` fault frames with 0 ≥ 2-cycle stretches. On the 22-segment patched drive
   (sunnypilot `staging` with [`sunnypilot/opendbc#563`](https://github.com/sunnypilot/opendbc/pull/563), 9.92 moving min),
-  engaged leads were 94.5 % radar-backed (4,864 / 5,145 ticks; 94.4 % while `longActive`), and one verified stock
-  warning-stage PCS alarm fired while openpilot longitudinal was actively braking. The 4 largest highway-heavy routes
+  engaged leads were 94.5 % radar-backed (4,864 / 5,145 ticks; 94.4 % while `longActive`). Two verified stock
+  warning-stage PCS alarms fired on this car while openpilot longitudinal was actively braking (the second, from a later
+  filtered drive, stayed `longActive` = True with `brakePressed` = False through the entire alarm). The 4 largest highway-heavy routes
   (`H1`–`H4`, 348 segments, 5.58 moving h, pre-patch `staging@5bdbed61300e`) were replayed open loop through unmodified
   `openpilot 10b9e73` `RadarD` + `LongitudinalPlanner`
   ([`third_car_heldout_replay.json`](../data/analysis/summaries/third_car_heldout_replay.json)): `acc` kept leads 92.5 %
