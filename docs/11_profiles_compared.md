@@ -129,6 +129,9 @@ The `acc_summaries` and `fused` rows are variants that are not installable.
 | third car (`2025 RAV4 ICE`), 4 highway-heavy held-out routes (`H1`–`H4`, 348 segs, 5.58 moving h; `chill`) | vision only | 12.9 | 3.4 | 0 | 0 / 0 |
 | | `acc` | **0.0** | **0.0** | **55.5** | 2 / 3 |
 | | `fused` | 0.45 | 0.45 | 59.8 | 0 / 3 |
+| third car (`2025 RAV4 ICE`), 7 live-patched held-out routes (`F0`–`F6`, 58 segs, 0.64 moving h; `chill`) | vision only | 7.70 | 0.00 | 0 | 0 / 0 |
+| | `acc` | **0.60** | **0.00** | 91.8 | 6 / 6 |
+| | `fused` | 0.60 | 0.00 | 68.4 | 2 / 3 |
 
 On the third car's 4 held-out highway-heavy routes (`TOYOTA_RAV4_TSS2_2023`, `8821F0R03100`, 92 % of moving time ≥ 20 m/s,
 logged `aggressive` personality, replayed open loop through unmodified `openpilot 10b9e73` `RadarD` +
@@ -149,6 +152,21 @@ driver braking where `acc` crossed −2.09 m/s² ~0.8 s before `vision only` (al
 second `chill` hard episode (`H4` seg 64) was a standstill hold at 0.0 m/s, 1.6 m ahead with no camera lead. Its other
 two mild episodes were a far closing at 106 m (−9.25 m/s, `ORACLE`-confirmed, `H4` seg 9) and a 3.0 m/s
 `low_speed_override` pick at 6.6 m (−2.25 m/s, driver braking, `H4` seg 62).
+
+On the two later live-patched held-out batches (`F0`–`F5` city, 28 segs, 0.22 moving h; `F6` highway, 30 segs, 0.42 moving h;
+pooled 58 segs, 0.64 moving h, `sunnypilot staging@a71c3256c0bc` with `PR #563`, replayed through the same `openpilot 10b9e73`
+stack; [`third_car_f0_f6_replay.json`](../data/analysis/summaries/third_car_f0_f6_replay.json)), `acc` kept moving leads
+60.3 % radar-backed (71.1 % within 80 m; `fused` 55.8 % / 65.2 %) with 0 replay ticks differing with vs without `0x237`
+unwrapping on `F6`'s 5 wrapped cycles. In `chill`, `F0`–`F5` gave 0.00 / 0.00 s vs `ORACLE` and `AGREE` for both `acc` and
+`fused` (`vision only` 4.55 / 0.00 s and 1.45 / 0.00 s), and `F6` gave 0.60 / 0.00 s vs `ORACLE` and 0.55 / 0.00 s vs
+`AGREE` for both (`vision only` 3.15 / 0.00 s vs both); against `CAMREF` pooled, `vision only` had 8.35 / 0.85 s, `acc`
+4.90 / 2.50 s, and `fused` 5.10 / 2.40 s. In `experimental` (`e2e` share 76.7–78.4 % pooled), both `vision only` and
+`acc` had 0.00 / 0.00 s vs `ORACLE` and `AGREE` (`acc` 0.75 / 0.00 s vs `CAMREF`, `fused` 1.05 / 0.00 s). Across 50
+driver brake presses (`33` city, `17` highway), `vision only` and `acc` tied at 6.0 % / 10.0 % (`ant10` / `ant05`) in
+`chill` and 24.0 % / 54.0 % in `experimental` (`median` onset 0.0 s). All 7 `chill` `acc` episodes (`6` hard, `1` mild)
+were `ORACLE`-confirmed close-range stops (`dRel` 0.90–3.40 m, `vEgo ≤ 0.96 m/s`, driver braked within 3 s, 0 on gas);
+`chill` `fused` had 2 unconfirmed low-speed hard episodes (`acc_present = False`) plus 1 confirmed 58.3 m mild episode
+(`F6` seg 15), which also appeared in `experimental` `fused` (58.7 m).
 
 On the 26 held-out owner routes `acc` minus `fused` per moving hour (route-bootstrap 95 % CI, 19 routes) is −1.45 s of
 unnecessary braking (−2.79 … −0.26) and −22 lead flips (−36.5 … −3.3); the differences in hard (+0.39,

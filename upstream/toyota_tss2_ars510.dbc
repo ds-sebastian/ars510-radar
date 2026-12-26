@@ -185,7 +185,7 @@ CM_ SG_ 567 TRACKER_A "Raw tracker byte: about 35 on a steady target, higher whi
 CM_ SG_ 567 TRACKER_B "Raw tracker byte: about 86 for a stopped target, 128-135 for a steady mover, rises (and wraps) while it accelerates or brakes.";
 CM_ SG_ 567 IN_PATH "1 while the target is confirmed in the path (level 5).";
 CM_ SG_ 567 PRESENT "1 = target present.";
-CM_ SG_ 567 IN_PATH_LEVEL "In-path level 5, 4, 3, 2; steps to the neighboring level only; lower levels sit farther from the path.";
+CM_ SG_ 567 IN_PATH_LEVEL "In-path level 5, 4, 3, 2 (and rare 6 in reverse / off-list coasting); steps to the neighboring level only; lower levels sit farther from the path.";
 CM_ SG_ 567 IN_PATH_CANDIDATE "1 while the target is a candidate (levels 4-2).";
 CM_ BO_ 569 "ACC target, part 3: 50 Hz.";
 CM_ SG_ 569 CHECK_BYTE "CRC-8 like ACC_TARGET_1's, over this frame's signals.";

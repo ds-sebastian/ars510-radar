@@ -53,3 +53,51 @@ def test_target_id_is_six_bits_and_its_top_bit_has_its_own_column():
   chr_frame = bytes.fromhex("116569820B347D20")
   assert acc_check(0x235, chr_frame) == "ok"
   assert parse_acc_target(chr_frame, bytes.fromhex("AD026580F2E8C550")).target_id == 32
+
+
+def test_0x237_flag_columns_level_6_and_startup_sentinel():
+  from ars510.support import ACC_CHECK_237
+
+  # F1/seg0 reversing: PRESENT=1, IN_PATH=0, CANDIDATE=0, IN_PATH_LEVEL=6 (b6 low 3 bits = 100, b7 = 0x60)
+  for hx in ("D6 B0 52 BF C9 1A B4 60", "F0 C0 52 BF C9 1A B4 60", "95 D0 52 BF C9 1A B4 60"):
+    assert acc_check(0x237, bytes.fromhex(hx)) == "ok"
+  lvl6 = parse_acc_target(bytes.fromhex("74 B5 60 80 CB 24 03 03"), bytes.fromhex("D6 B0 52 BF C9 1A B4 60"))
+  assert lvl6 is not None and lvl6.in_path is False and lvl6.in_path_level == 6 and abs(lvl6.d_rel - 4.125) < 1e-9
+
+  # F6/seg26 off-list coasting: PRESENT=0, IN_PATH=1, CANDIDATE=1, IN_PATH_LEVEL=6 (b6 low 3 bits = 001, b7 = 0xE0)
+  off_list = bytes.fromhex("EC 95 2F B6 19 1A B9 E0")
+  assert acc_check(0x237, off_list) == "ok"
+  assert parse_acc_target(bytes.fromhex("00 95 6B 73 AB 24 37 14"), off_list) is None
+
+  # F6/seg23 wrapped LAT_DIST (third car) and un-CRC'd power-up sentinel (remainder 0x13, matching 0x23B's 00 0f ff)
+  assert acc_check(0x237, bytes.fromhex("2E 35 C8 14 92 17 DD 50")) == "wrapped"
+  assert acc_check(0x237, bytes.fromhex("00 0F FF FF FF FF FF F8")) == "bad"
+
+  # Verify ACC_CHECK_237 bits 0..52, constant 0xFE, and wrap term 0x14 match exact 10-byte SAE J1850 CRC-8
+  def crc8_j1850(buf: bytes) -> int:
+    crc = 0xFF
+    for byte in buf:
+      crc ^= byte
+      for _ in range(8):
+        crc = ((crc << 1) ^ 0x1D) & 0xFF if crc & 0x80 else (crc << 1) & 0xFF
+    return crc ^ 0xFF
+
+  def ser_crc(dat: bytes, lat_hi: int = 0) -> int:
+    bits = int.from_bytes(dat[1:], "big")
+    counter = (bits >> 52) & 0xF
+    long_dist = (bits >> 39) & 0x1FFF
+    lat_dist = ((bits >> 27) & 0xFFF) | (lat_hi << 12)
+    trk_a = (bits >> 19) & 0xFF
+    trk_b = (bits >> 11) & 0xFF
+    flags = (bits >> 3) & 0xFF
+    return crc8_j1850(bytes([0x00, counter, long_dist >> 8, long_dist & 0xFF, lat_dist >> 8, lat_dist & 0xFF,
+                             trk_a, trk_b, flags, 0x00]))
+
+  const, wrap, cols = ACC_CHECK_237
+  base = crc8_j1850(bytes(10))
+  assert const == base == 0xFE
+  assert wrap == (ser_crc(bytes(8), lat_hi=1) ^ base) == 0x14
+  for i in range(53):
+    probe = bytes([0]) + (1 << (55 - i)).to_bytes(7, "big")
+    assert cols[i] == (ser_crc(probe) ^ base), i
+

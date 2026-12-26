@@ -244,8 +244,9 @@ drives) and earlier tuned profiles. The road record of `acc` is still small; its
   [#275](https://github.com/ds-sebastian/ars510-radar/issues/275),
   [`third_car_non_heldout.json`](../data/analysis/summaries/third_car_non_heldout.json),
   [`pcs_alarm_third_car.json`](../data/analysis/summaries/pcs_alarm_third_car.json),
-  [`pcs_alarm_third_car_2.json`](../data/analysis/summaries/pcs_alarm_third_car_2.json)): `TOYOTA_RAV4_TSS2_2023` (non-SecOC,
-  `flags = 0x5da`), firmware `8821F0R03100`, ocelot Pro / `smart_dsu` filter active across all 254 segments (27 families,
+  [`pcs_alarm_third_car_2.json`](../data/analysis/summaries/pcs_alarm_third_car_2.json),
+  [`third_car_f0_f6_replay.json`](../data/analysis/summaries/third_car_f0_f6_replay.json)): `TOYOTA_RAV4_TSS2_2023` (non-SecOC,
+  `flags = 0x5da`), firmware `8821F0R03100`, ocelot Pro / `smart_dsu` filter active across all segments (27 non-held-out families,
   4.03 h / 2.90 moving h, 0 UDS disable commands): 0 `0x80`/`0x85` CRC failures across 476,320 records, 0 bad
   `0x235`/`0x237`/`0x239` check bytes across 2.18 M frames (3 `0x235` lateral-speed wraps in one cycle), 0 invalid
   non-startup `0x23B` frames, 0 `can_valid` counter-mismatch drops (1 raw mismatch across a 0.75 s startup gap), and
@@ -259,10 +260,18 @@ drives) and earlier tuned profiles. The road record of `acc` is still small; its
   ([`third_car_heldout_replay.json`](../data/analysis/summaries/third_car_heldout_replay.json)): `acc` kept leads 92.5 %
   radar-backed (96.3 % within 80 m) at 55.5 flips/h (`fused` 90.8 % / 94.8 %, 59.8 flips/h), recorded 0.00 / 0.00 s
   unnecessary / missed braking against both `ORACLE` and `AGREE` in chill and experimental mode, and had 0 unconfirmed
-  hard brakes and 0 driver-on-gas episodes. Across all 602 verified raw-rlog segments (9.78 h, 8.49 moving h), there were
-  0 `0x80`/`0x85` CRC failures (1,162,401 records), 0 bad ACC check bytes (5.28 M frames; 12 `0x235` wraps, 0 `0x237`
-  lateral wraps), 0 invalid non-startup `0x23B` frames, 0 ≥ 2-cycle `0x196` fault stretches (29 single-cycle power-up
-  frames), and `0x2FF` present on 602 / 602 segments with 0 UDS disable commands.
+  hard brakes and 0 driver-on-gas episodes. Two later held-out patched-drive batches (`F0`–`F5` city, 28 segments; `F6`
+  highway, 30 segments; 58 segments total, 0.89 h logged, 0.66 moving h live, 0.46 h engaged, `sunnypilot staging@a71c3256c0bc`
+  with [`sunnypilot/opendbc#563`](https://github.com/sunnypilot/opendbc/pull/563);
+  [`third_car_f0_f6_replay.json`](../data/analysis/summaries/third_car_f0_f6_replay.json)) logged 0 `radarErrors` across
+  63,908 live ticks (71.7 % engaged leads radar-backed, 93.1 % within 80 m, 28.0 % ≥ 80 m; 71.1 % `longActive`),
+  0 bookmarks, 0 `lp.fcw` / `stockFcw`, and 0 PCS alarms; open-loop replay (0.64 moving h scored) gave 0.93 / 0.00 s/h
+  vs `ORACLE` (0.85 / 0.00 vs `AGREE`) in chill and 0.00 / 0.00 s/h vs both in experimental, with 0 unconfirmed hard brakes
+  and 0 replay ticks differing on `F6`'s 5 wrapped `0x237` cycles. Across all 663 verified raw-rlog segments (10.72 h),
+  there were 0 `0x80`/`0x85` CRC failures (1,273,823 records), 0 non-startup bad ACC check bytes under the exact `0x237`
+  CRC-8 columns (5.79 M frames; 12 `0x235` wraps, 15 `0x237` lateral wraps), 0 invalid non-startup `0x23B` frames
+  (72 startup `00 0f ff`), 0 ≥ 2-cycle `0x196` fault stretches (36 single-cycle power-up frames), and `0x2FF` present on
+  663 / 663 segments with 0 UDS disable commands.
 - **A second driver's 2025 RAV4 Hybrid** (sunnypilot, `fused` 2.1.0, [issue #66](https://github.com/ds-sebastian/ars510-radar/issues/66)):
   similar numbers to the owner's car. Radar and camera disagree on closing speed by more than 3 m/s for 1.7% of the
   lead time (owner: 1.8%), 7.0% beyond 70 m (owner: 8.2%), and the ACC target is present 99 / 95 / 66% of the

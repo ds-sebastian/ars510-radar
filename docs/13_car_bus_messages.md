@@ -205,8 +205,10 @@ Independently verified raw rlogs on a third filtered RAV4 (2025 ICE, sunnypilot;
 [#275](https://github.com/ds-sebastian/ars510-radar/issues/275),
 [`pcs_alarm_third_car.json`](../data/analysis/summaries/pcs_alarm_third_car.json),
 [`pcs_alarm_third_car_2.json`](../data/analysis/summaries/pcs_alarm_third_car_2.json),
-[`third_car_non_heldout.json`](../data/analysis/summaries/third_car_non_heldout.json)) confirm both the filtered-line
-check (`0x320` bit 13 set on 152 of 290,257 frames, 0.052 %, mostly segment-0 hand-overs across 254 scanned segments)
+[`third_car_non_heldout.json`](../data/analysis/summaries/third_car_non_heldout.json),
+[`third_car_f0_f6_replay.json`](../data/analysis/summaries/third_car_f0_f6_replay.json)) confirm both the filtered-line
+check (`0x320` bit 13 set on 219 of 772,338 frames, 0.028 %, across 663 verified segments; in `F0`–`F6` all 39 of 64,407
+set frames occurred in segment 0 hand-overs, with 0 outside segment 0)
 and two stock warning-stage PCS alarms reaching the car bus and cluster while openpilot longitudinal was actively braking
 (the second stayed `longActive` = True with `brakePressed` = False through the entire alarm; ●, autonomous braking remains unverified, [15](15_aeb_pcs.md#aeb-on-an-unfiltered-radar-line)).
 

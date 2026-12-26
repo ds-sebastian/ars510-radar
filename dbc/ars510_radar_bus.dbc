@@ -340,7 +340,7 @@ CM_ SG_ 567 TRACKER_B "Tracker byte: the TRACKER_A quantity at a finer scale; 2.
 CM_ SG_ 567 PRESENT "1 with an ACC target.";
 CM_ SG_ 567 IN_PATH "1 while the target is confirmed in the path (level 5).";
 CM_ SG_ 567 IN_PATH_CANDIDATE "1 while the target is a candidate (levels 4-2).";
-CM_ SG_ 567 IN_PATH_LEVEL "In-path level 5, 4, 3, 2; steps to the neighbouring level only; lower levels sit farther from the path.";
+CM_ SG_ 567 IN_PATH_LEVEL "In-path level 5, 4, 3, 2 (and rare 6 in reverse / off-list coasting); steps to the neighbouring level only; lower levels sit farther from the path.";
 CM_ SG_ 567 LONG_DIST "Distance of the ACC target, 0.025 m per code, zero offset (0.02 m median residual against the 0x680 object range).";
 CM_ BO_ 569 "ACC target, part 3, 50 Hz: target class, object-list flag and the radar cycle clock of the 0x235 / 0x237 content (upstream DBC: TIMESTAMP only).";
 CM_ BO_ 571 "50 Hz companion of the ACC target (3 bytes): CRC-8, counter and the target width in cm.";

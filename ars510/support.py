@@ -229,7 +229,7 @@ class AccTarget:
     v_lat: float          # m/s, left positive, about 0.0125 m/s per code
     a_lat: float          # m/s^2, relative lateral acceleration, (code - 100) * 0.125: mostly minus ego's own
     in_path: bool         # in-path confirmed (93.6 % of target frames)
-    in_path_level: int    # 5 confirmed, then 4, 3, 2 as the target moves off the path
+    in_path_level: int    # 5 confirmed, then 4, 3, 2 as the target moves off the path; rare 6 in reverse / off-list coasting
     tracker_codes: tuple[int, int]  # two raw tracker bytes that rise while the target accelerates or brakes
 
 
@@ -285,8 +285,8 @@ ACC_CHECK_237 = (0xFE, 0x14, (
     0x5D, 0x0A, 0x05, 0x8C, 0x46, 0x23, 0x9F, 0xC1,
     0xEE, 0x77, 0xB5, 0xD4, 0x6A, 0x35, 0x94, 0x4A,
     0x25, 0x9C, 0x4E, 0x27, 0x9D, 0xC0, 0x60, 0x30,
-    0x18, 0x0C, 0x06, 0x03, 0x8F, 0x27, 0x2C, 0x2E,
-    0xEF, 0xEF, 0x98, 0x98, 0x77, 0x1D, 0x3A, 0x74))
+    0x18, 0x0C, 0x06, 0x03, 0x8F, 0xC9, 0xEA, 0x75,
+    0xB4, 0x5A, 0x2D, 0x98, 0x4C, 0x1D, 0x3A, 0x74))
 ACC_CHECK_239 = (0x02, None, (
     0xA3, 0xDF, 0xE1, 0xFE, 0x92, 0xD3, 0xE7, 0xFD,
     0x38, 0xB9, 0x65, 0x5C, 0x6A, 0xD4, 0xB5, 0x77,
@@ -300,7 +300,9 @@ ACC_CHECK = {0x235: ACC_CHECK_235, 0x237: ACC_CHECK_237, 0x239: ACC_CHECK_239}
 
 def acc_check(address: int, data: bytes) -> str | None:
     """Check byte of an ACC target frame (0x235 / 0x237 / 0x239): "ok", "wrapped" (valid, and LAT_SPEED / LAT_DIST
-    wrapped: add 2048 / 4096 codes), "bad", or None for another address or length. 0 failures on 2.9 M frames of two cars."""
+    wrapped: add 2048 / 4096 codes), "bad", or None for another address or length. Every non-startup frame passes
+    (0 failures on 2.9 M frames of two cars and 0.48 M frames of F0-F6 on a third); the un-CRC'd 0x237 power-up sentinel
+    00 0f ff ff ff ff ff f8 gives remainder 0x13 ("bad"), matching 0x23B's 00 0f ff."""
     if address not in ACC_CHECK or len(data) != 8:
         return None
     const, wrap, cols = ACC_CHECK[address]
