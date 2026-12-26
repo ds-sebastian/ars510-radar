@@ -101,8 +101,13 @@ What upstream review is likely to ask, from recent openpilot / opendbc radar PRs
    through unmodified `openpilot 10b9e73` `RadarD` + `LongitudinalPlanner` shows 0 `0x80`/`0x85` CRC failures, 0 bad
    ACC check bytes (0 `0x237` lateral wraps, 9 `0x235` wraps), 0 invalid non-startup `0x23B` frames, 0 ≥ 2-cycle `0x196`
    fault stretches, and 144 CAN-batch boundary counter deferrals (0.04 % of 346,693 published cycles, effective rate
-   16.67–16.84 Hz) — giving 0 CRC failures (1,162,401 records) and 0 bad ACC check bytes (5.28 M frames) across all
-   602 verified raw-rlog segments (9.78 h). Drives on other cars and firmware are what upstream would weigh.
+   16.67–16.84 Hz). Two later live-patched held-out batches (`F0`–`F5` city, 28 segments; `F6` highway, 30 segments;
+   58 segments, 0.64 moving h; [`third_car_f0_f6_replay.json`](../data/analysis/summaries/third_car_f0_f6_replay.json))
+   verify the first 15 `0x237` lateral-distance wraps (5 cycles, 0 replay ticks differing with vs without unwrap), prompt
+   the exact 10-byte SAE J1850 CRC-8 fix for `0x237`, and record 97 CAN-batch boundary counter deferrals — giving 0
+   `0x80`/`0x85` CRC failures (1,273,823 records) and 0 non-startup bad ACC check bytes (5.79 M frames; 12 `0x235` wraps,
+   15 `0x237` wraps) across all 663 verified raw-rlog segments (10.72 h). Drives on other cars and firmware are what
+   upstream would weigh.
 3. **Process replay coverage.** A route segment with the radar in openpilot's process-replay tests.
 4. **Alpha longitudinal compatibility.** Covered for `8821F0R03100`: after openpilot's UDS radar-disable request the
    radar's car-bus messages stop while bus 1 keeps sending on an unfiltered radar line
@@ -273,7 +278,11 @@ in `chill`, unnecessary / missed braking falls from 12.90 / 3.40 s (`vision only
 `ORACLE`, and from 8.35 / 2.85 to 0.00 / 0.00 s against `AGREE` (59.20 / 31.15 vs 67.65 / 32.70 s against `CAMREF`);
 in `experimental` (`e2e` share 46.5 % for `vision only`, 49.5 % for `acc`), from 2.45 / 2.85 to 0.00 / 0.00 s against
 `ORACLE`, and from 0.80 / 2.35 to 0.00 / 0.00 s against `AGREE` (14.60 / 30.60 vs 4.80 / 31.65 s against `CAMREF`),
-with 0 unconfirmed hard brakes and 0 driver-on-gas episodes.
+with 0 unconfirmed hard brakes and 0 driver-on-gas episodes. On the follow-up live-patched held-out batch (`F0`–`F6`,
+58 segments, 0.64 moving h; [`third_car_f0_f6_replay.json`](../data/analysis/summaries/third_car_f0_f6_replay.json)),
+`chill` unnecessary / missed braking fell from 7.70 / 0.00 s (`vision only`) to 0.60 / 0.00 s (`acc`) against `ORACLE`,
+and from 4.60 / 0.00 to 0.55 / 0.00 s against `AGREE` (4.90 / 2.50 vs 8.35 / 0.85 s against `CAMREF`); `experimental`
+had 0.00 / 0.00 s against both `ORACLE` and `AGREE` (`acc` 0.75 / 0.00 s vs `CAMREF`), with 0 unconfirmed hard brakes.
 
 ![acc against vision only in chill and in experimental mode](img/analysis/upstream_vs_vision_modes.png)
 

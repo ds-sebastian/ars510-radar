@@ -146,9 +146,15 @@ def test_a_wrapped_lat_dist_is_published_40_96_m_further_left(mod):
 def test_the_wrap_check_matches_the_decoders_check_byte_on_every_bundled_frame(mod):
   frames = [bytes.fromhex(r["data_hex"]) for path in sorted((REPO / "data" / "sample").glob("*.csv.gz"))
             for r in csv.DictReader(gzip.open(path, "rt")) if r["bus"] == "1" and int(r["address"], 16) == 0x237]
-  frames.append(WRAPPED_237)
+  lvl6_rev = bytes.fromhex("D6 B0 52 BF C9 1A B4 60")
+  lvl6_off = bytes.fromhex("EC 95 2F B6 19 1A B9 E0")
+  wrap_f6 = bytes.fromhex("2E 35 C8 14 92 17 DD 50")
+  startup = bytes.fromhex("00 0F FF FF FF FF FF F8")
+  frames.extend([WRAPPED_237, lvl6_rev, lvl6_off, wrap_f6, startup])
   assert len(frames) > 1000
   assert all(mod.lat_dist_wrapped(d) == (acc_check(0x237, d) == "wrapped") for d in frames)
+  assert mod.lat_dist_wrapped(wrap_f6) is True
+  assert all(mod.lat_dist_wrapped(d) is False for d in (lvl6_rev, lvl6_off, startup))
 
 
 def test_opendbc_patch_carries_the_full_dbc_and_matches_counters():

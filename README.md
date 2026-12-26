@@ -47,7 +47,7 @@ bus, and the integration selects the parser by the car model ([01](docs/01_radar
 | car | openpilot platform | radar firmware (0x750 / 0x0f) | status |
 |---|---|---|---|
 | Toyota RAV4 / RAV4 Hybrid 2022 | `TOYOTA_RAV4_TSS2_2022` | `8821F0R01100`, `8821F0R03100` | ● the decode, replays and road drives (owner's car) |
-| Toyota RAV4 / RAV4 Hybrid 2023-25 | `TOYOTA_RAV4_TSS2_2023` | `8821F0R03100` | ● replays and road drives (a second driver's 2025 Hybrid); 602 verified raw-rlog segments, filtered PCS alarm, and 348-segment held-out replay (5.58 moving h, 0.00 / 0.00 s unnecessary / missed vs oracle in chill and experimental) on a third driver's 2025 ICE (#273, #275) |
+| Toyota RAV4 / RAV4 Hybrid 2023-25 | `TOYOTA_RAV4_TSS2_2023` | `8821F0R03100` | ● replays and road drives (a second driver's 2025 Hybrid); 663 verified raw-rlog segments, 2 filtered PCS alarms, and held-out replays (`H1`–`H4`, 348 segs / 5.58 moving h, 0.00 / 0.00 s vs oracle in chill and experimental; live-patched `F0`–`F6`, 58 segs / 0.64 moving h) on a third driver's 2025 ICE (#273, #275) |
 | Toyota C-HR 2021, C-HR Hybrid 2021-22 | `TOYOTA_CHR_TSS2` | `8821FF410200` to `8821FF410500` | ◐ same radar frames on comma's test routes; **testers wanted** |
 | Toyota Yaris 2020, 2023 (non-US) | `TOYOTA_YARIS` | `8821F0D04100`, `8821F0D05300` | ◐ same radar frames on comma's test routes; road-verified on a 2020 EU Yaris Hybrid (`8821F0D04100`, stock ACC, #248); **testers wanted** (openpilot longitudinal) |
 
@@ -152,7 +152,10 @@ lead is replayed in the same mode.*
   80 m) at 55.5 flips/h (`fused` 90.8 % / 94.8 %, 59.8 flips/h) and cut unnecessary / missed braking to 0.00 / 0.00 s
   against both `ORACLE` and `AGREE` in `chill` (`vision only` 12.90 / 3.40 s vs `ORACLE`, 8.35 / 2.85 s vs `AGREE`) and
   `experimental` (`vision only` 2.45 / 2.85 s vs `ORACLE`, 0.80 / 2.35 s vs `AGREE`), with 0 unconfirmed hard brakes
-  and 0 driver-on-gas episodes.
+  and 0 driver-on-gas episodes. On the follow-up live-patched held-out batch (`F0`–`F6`, 58 segments, 0.64 moving h;
+  [`third_car_f0_f6_replay.json`](data/analysis/summaries/third_car_f0_f6_replay.json)), `acc` recorded 0.93 / 0.00 s/h
+  vs `ORACLE` and 0.85 / 0.00 vs `AGREE` in `chill` (`vision only` 11.98 / 0.00 and 7.16 / 0.00), 0.00 / 0.00 s/h vs
+  both in `experimental`, 0 unconfirmed hard brakes, and 0 replay ticks differing across `F6`'s 5 wrapped `0x237` cycles.
 - **On the road** `acc` matched its replays on both cars: radard's radar lead was the ACC target, and the hard
   request followed a real slowing lead ([08](docs/08_openpilot_integration.md#on-the-road)).
 

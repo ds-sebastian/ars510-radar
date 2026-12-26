@@ -62,7 +62,7 @@ moving ACC-target cycles; the first pair only on 39-53 %), it shows the same tra
 | lateral position | 0x237 bits 27-38 (12 bits): `(code − 2000) × 0.01` m, left positive; 1.5 codes = one 0.015 m object-list code. Above +20.95 m the field wraps (the check byte says when); on the right it stops at −20.00 m. Wraps occur about 8 cycles per hour, on targets 25-80 m out and 21-53 m to the left while ego turns or waits at a junction; the radar marks some of them in-path, but the camera has no lead there, so radard never used them in the logs; `acc` adds the 40.96 m back ([check bytes](#check-bytes)) | ● layout and ratio, ◐ absolute unit | `LAT_DIST` |
 | lateral speed | 0x235 bits 8-18: `(code − 1024) × 0.0125` m/s, left positive, **relative in the rotating ego frame**: stationary targets read about −1.1 to −1.2 × yaw rate × distance, and the lateral position changes by 0.98-1.00 × this speed. Crossing traffic beyond 12.8 m/s wraps the field | ● unit consistency, ◐ frame | `LAT_SPEED` |
 | target identity | 0x235 bits 0-5 (6 bits; numbers 32-63 in use on a C-HR 2021 radar, 0-31 on every recorded RAV4 target): the radar tracker's own track number. It stays the same while the radar follows one target and also when the target is dropped and picked up again (56 of 56 returns to the same track; a different track gets a different number in 23 of 23). 31 is an ordinary number (2-3 % of active cycles); read idle from `STATE` (idle sends 63) | ◐ | `TARGET_ID` |
-| in-path state | 0x237 bit 8 confirmed, bit 7 candidate, bits 4-6 level 5 / 4 / 3 / 2 | ◐ | `IN_PATH`, `IN_PATH_CANDIDATE`, `IN_PATH_LEVEL` |
+| in-path state | 0x237 bit 8 confirmed, bit 7 candidate, bits 4-6 level 5 / 4 / 3 / 2 (rare 6) | ◐ | `IN_PATH`, `IN_PATH_CANDIDATE`, `IN_PATH_LEVEL` |
 | relative lateral acceleration | 0x235 bits 19-26: `(code − 100) × 0.125` m/s² (nominal unit), left positive | ◐ | `LAT_ACCEL` |
 | tracker bytes | 0x237 bits 19-26 and 11-18: one maneuver quantity in two encodings; both rise while the target accelerates or brakes. `TRACKER_A` sits at about 35 while the target's over-ground acceleration stays within ±1 m/s², steps to about 46 between 1 and 2 m/s² in either direction, and does not depend on range (three cars). For a stopped target `TRACKER_B` = 2.5 × `TRACKER_A` within one code (94-95 % on three cars); for a moving target the factor is larger (3.7-4.3, growing with range) and `TRACKER_B` wraps past 255. Its excess over 2.5 × `TRACKER_A` behaves like a track uncertainty: it rises about 1.5 codes per cycle while the target coasts outside the object list and decays after it returns, while `TRACKER_A` stays flat | ◐ | `TRACKER_A`, `TRACKER_B` |
 | check byte | byte 0 of 0x235 / 0x237 / 0x239: CRC-8 (polynomial 0x1D) over the frame's signals serialized as zero-padded integers; `support.acc_check` | ● | `CHECK_BYTE` |
@@ -82,7 +82,12 @@ moving ACC-target cycles; the first pair only on 39-53 %), it shows the same tra
   acceleration (−8.2 codes per m/s² of yaw rate × speed: about −1.0 at 0.125 m/s² per code) and adds 3.8 codes per m/s of
   the target's lateral speed. The two terms explain 76 % of its variance and 89 % in curves; it lags the gyro.
 - **In-path state.** Confirmed on 94 % of target frames (level 5). The remaining frames carry candidate levels 4, 3 and 2,
-  with median lateral offsets of 0.7, 1.6 and 2.2 m against 0.3 m at level 5.
+  with median lateral offsets of 0.7, 1.6 and 2.2 m against 0.3 m at level 5. Two rare `IN_PATH_LEVEL = 6` states also
+  appear on the third RAV4 ([`third_car_f0_f6_replay.json`](../data/analysis/summaries/third_car_f0_f6_replay.json)):
+  `PRESENT = 1, IN_PATH = 0, CANDIDATE = 0, LEVEL = 6` (`b6` low 3 bits `100`, `b7` `0x60`) for one cycle while reversing
+  at 0.67 m/s (`F1` seg 0, `d = 4.125 m`, `y = +0.41 m`, `in_object_list = False`), and
+  `PRESENT = 0, IN_PATH = 1, CANDIDATE = 1, LEVEL = 6` (`b6` low 3 bits `001`, `b7` `0xE0`) for four cycles during an
+  `in_object_list = False` dropout (`F6` seg 26, `66.4 → 64.1 m`, returning to `PRESENT = 1, LEVEL = 5`).
 - **Tracker bytes.** The first sits at 35-36 on a steady target, 44-50 while the target accelerates harder than about
   1.2 m/s² and a median of 48-74 while it brakes (harder braking, higher value); the second is about 86 for a stopped
   target, 128-135 for a steady mover, and climbs
@@ -98,16 +103,25 @@ Byte 0 of 0x235, 0x237 and 0x239 is a CRC-8 with polynomial 0x1D (MSB first, the
 the frame's signals serialized as zero-padded integers (each signal in an 8-, 16- or 32-bit container, in payload
 order), not over the raw bytes; that is why CRC searches over bytes 1-7 find nothing. The padding shows as gaps in the
 register positions: 3 zero bits before the 13-bit distance, 4 before the 12-bit lateral position, 5 before each 11-bit
-speed. Being linear, it is stored as one column per payload bit plus a constant (`support.acc_check`). It holds on
-every frame: 1.69 M distinct payloads of two cars and 1.19 M frames of other drives, with no failure, and on all 0x235 / 0x237 /
+speed. For 0x237 this is the exact 10-byte SAE J1850 CRC-8 (init `0xFF`, final xor `0xFF`, zero-input constant `0xFE`)
+over `[0x00, COUNTER, LONG_DIST(u16), LAT_DIST(u16), TRACKER_A, TRACKER_B, FLAGS, 0x00]`, where `FLAGS` packs byte 6
+bits 2-0 and byte 7 bits 7-3 (`b6[2..0] << 5 | b7[7..3]`). Earlier non-startup frames all satisfied
+`PRESENT ^ IN_PATH ^ IN_PATH_CANDIDATE == 0`, leaving a GF(2) nullspace in `cols[45:53]` that also masked the un-CRC'd
+power-up sentinel `00 0f ff ff ff ff ff f8`; the `F1` seg 0 `LEVEL = 6` cycle broke that parity and fixed
+`cols[45:53]` to `0xC9, 0xEA, 0x75, 0xB4, 0x5A, 0x2D, 0x98, 0x4C`, separating the startup sentinel as remainder `0x13`
+(matching 0x23B's `00 0f ff`). Being linear, it is stored as one column per payload bit plus a constant
+(`support.acc_check`). It holds on every non-startup frame: 1.69 M distinct payloads of two cars, 1.19 M frames of
+other drives, all 160,814 non-startup 0x237 frames of `F0`–`F6` on a third car (plus 1,200 bundled sample frames;
+[`third_car_f0_f6_replay.json`](../data/analysis/summaries/third_car_f0_f6_replay.json)), and on all 0x235 / 0x237 /
 0x239 frames of the C-HR and Yaris test routes once the sixth `TARGET_ID` bit has its own column (0x75; the RAV4 data only fixed the
 sum of byte 7's top three columns, [`ci_platforms.json`](../data/analysis/summaries/ci_platforms.json)).
 
 Lateral speed (0x235) and lateral position (0x237) are one bit wider inside the radar than on the bus. When that bit
 is set the CAN field wraps, and the check byte differs by that bit's CRC term (0x9C and 0x14): `acc_check` returns
 `"wrapped"`, and the lateral speed is continuous with its neighbours only when 2048 codes are added
-([`acc_check_bytes.json`](../data/analysis/summaries/acc_check_bytes.json)). The `acc` profile
-reads the 0x237 check byte this way and publishes a wrapped lateral position with the 40.96 m added back.
+([`acc_check_bytes.json`](../data/analysis/summaries/acc_check_bytes.json)). The third car's `F6` seg 23 adds 15
+verified 0x237 wrap frames (5 radar cycles, raw lateral −13.42 → −18.64 m, unwrapped +27.54 → +22.32 m; 0 replay ticks
+differed). The `acc` profile reads the 0x237 check byte this way and publishes a wrapped lateral position with the 40.96 m added back.
 
 ### Units of the ACC target
 
