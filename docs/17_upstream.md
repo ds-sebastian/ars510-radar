@@ -104,10 +104,11 @@ What upstream review is likely to ask, from recent openpilot / opendbc radar PRs
    16.67–16.84 Hz). Two later live-patched held-out batches (`F0`–`F5` city, 28 segments; `F6` highway, 30 segments;
    58 segments, 0.64 moving h; [`third_car_f0_f6_replay.json`](../data/analysis/summaries/third_car_f0_f6_replay.json))
    verify the first 15 `0x237` lateral-distance wraps (5 cycles, 0 replay ticks differing with vs without unwrap), prompt
-   the exact 10-byte SAE J1850 CRC-8 fix for `0x237`, and record 97 CAN-batch boundary counter deferrals — giving 0
-   `0x80`/`0x85` CRC failures (1,273,823 records) and 0 non-startup bad ACC check bytes (5.79 M frames; 12 `0x235` wraps,
-   15 `0x237` wraps) across all 663 verified raw-rlog segments (10.72 h). Drives on other cars and firmware are what
-   upstream would weigh.
+   the exact 10-byte SAE J1850 CRC-8 fix for `0x237`, and record 97 CAN-batch boundary counter deferrals. Adding the
+   52-segment `B0`–`B7` batch (84 batch-counter deferrals, 9 more `IN_PATH_LEVEL = 6` frames across 3 cycles;
+   [`third_car_braking_ics.json`](../data/analysis/summaries/third_car_braking_ics.json)) gives 0 `0x80`/`0x85` CRC
+   failures (1,368,605 records) and 0 non-startup bad ACC check bytes (6.23 M frames; 12 `0x235` wraps, 15 `0x237` wraps)
+   across all 715 verified raw-rlog segments (11.53 h). Drives on other cars and firmware are what upstream would weigh.
 3. **Process replay coverage.** A route segment with the radar in openpilot's process-replay tests.
 4. **Alpha longitudinal compatibility.** Covered for `8821F0R03100`: after openpilot's UDS radar-disable request the
    radar's car-bus messages stop while bus 1 keeps sending on an unfiltered radar line

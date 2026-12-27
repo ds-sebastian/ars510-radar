@@ -29,11 +29,18 @@ checksum: (address high byte + low byte + DLC + data bytes) & 0xFF. In normal dr
 (4.1 h of owner drives and U1; 0x411 over 752 owner segments, where it reads `40 20 …`, `PCS_INDICATOR` 1, from about 0.2 s to 3 s
 after each of 27 cold starts). 0x33E, 0x365 and 0x366 change with the lead.
 
-**0x283 can stay non-idle in Park for minutes (● frames).** Alongside [brief episodes](../data/analysis/summaries/carbus_feedback.json)
+**0x283 can stay non-idle with zero force in Park or slow Drive (● frames).** Alongside [brief episodes](../data/analysis/summaries/carbus_feedback.json)
 with a close object, longer runs occur. In one RAV4 recording with a filtered radar line,
-four runs of `STATE` 4 (`00 00 00 00 10 00 9C`) lasted 126–873 s. All 62,726 frames carried zero force.
-Every gear sample within those runs indicated Park. The car-bus 0x344 and radar-bus 0x100 stayed idle.
-The trigger and function of this state remain open ([frame counts and gaps](../data/analysis/summaries/pcs_park_state.json)).
+four runs of `STATE` 4 (`00 00 00 00 10 00 9C`) lasted 126–873 s (all 62,726 frames zero force, Park, `0x344` and `0x100`
+idle; [`pcs_park_state.json`](../data/analysis/summaries/pcs_park_state.json)). On the third RAV4 (715 verified segments,
+1,383,640 `0x283` frames; [`third_car_braking_ics.json`](../data/analysis/summaries/third_car_braking_ics.json)), three
+complete `STATE` 4 runs (3,400 frames, zero force, `0x344` and `0x100` idle) show it is **not Park-only** and is
+**independent of sonar ICS / PKSB**: `B5` seg 5→6 (70.37 s, 2,347 frames, Park), `B5` seg 8 (28.36 s, 946 frames, Park),
+and `F0` seg 5 (3.17 s, 107 frames, **Drive**, `v = 1.23 → 0.00 m/s`). Each began with a close stationary target ahead
+(~0.8–3.9 m across `0x366`, ACC class 0, or `0x80`). It cleared 41–49 ms after shifting into Reverse (`0x3BC` = `00 10`,
+2 of 3 runs, while ACC and `0x366` stayed active) or on the exact cycle `0x366` dropped to idle (`B5` seg 6, no gear
+change, `brakePressed` = False). During both `B5` Park runs `0x292`, `0x226` `CCS`, `0x32E`, and `0x43A` were 100 % idle,
+and `0x283` stayed `STATE` 0 through all six sonar PKSB auto-brakes. The exact braking/standby function remains open (◐).
 
 On a spare Yaris `8821F0D043` unit powered on a bench without a car (#245), bus 0 carries 11 addresses instead of 9: `0x183` (33 Hz), `0x6E9` (5 Hz), and `0x6EA` (5 Hz) appear in place of `0x365`, with 4-byte MAC-like tails on `0x183`, `0x283`, and `0x344`; all 11 stop under UDS `28 01 01` and resume ~5 s after the last `3E 00`.
 
@@ -206,9 +213,10 @@ Independently verified raw rlogs on a third filtered RAV4 (2025 ICE, sunnypilot;
 [`pcs_alarm_third_car.json`](../data/analysis/summaries/pcs_alarm_third_car.json),
 [`pcs_alarm_third_car_2.json`](../data/analysis/summaries/pcs_alarm_third_car_2.json),
 [`third_car_non_heldout.json`](../data/analysis/summaries/third_car_non_heldout.json),
-[`third_car_f0_f6_replay.json`](../data/analysis/summaries/third_car_f0_f6_replay.json)) confirm both the filtered-line
-check (`0x320` bit 13 set on 219 of 772,338 frames, 0.028 %, across 663 verified segments; in `F0`–`F6` all 39 of 64,407
-set frames occurred in segment 0 hand-overs, with 0 outside segment 0)
+[`third_car_f0_f6_replay.json`](../data/analysis/summaries/third_car_f0_f6_replay.json),
+[`third_car_braking_ics.json`](../data/analysis/summaries/third_car_braking_ics.json)) confirm both the filtered-line
+check (`0x320` bit 13 set on 272 of 830,442 frames, 0.033 %, across 715 verified segments; in `F0`–`F6` all 39 of 64,407
+and in `B0`–`B7` all 53 of 58,104 set frames occurred in segment 0 hand-overs, with 0 outside segment 0)
 and two stock warning-stage PCS alarms reaching the car bus and cluster while openpilot longitudinal was actively braking
 (the second stayed `longActive` = True with `brakePressed` = False through the entire alarm; ●, autonomous braking remains unverified, [15](15_aeb_pcs.md#aeb-on-an-unfiltered-radar-line)).
 

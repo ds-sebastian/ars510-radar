@@ -83,11 +83,16 @@ moving ACC-target cycles; the first pair only on 39-53 %), it shows the same tra
   the target's lateral speed. The two terms explain 76 % of its variance and 89 % in curves; it lags the gyro.
 - **In-path state.** Confirmed on 94 % of target frames (level 5). The remaining frames carry candidate levels 4, 3 and 2,
   with median lateral offsets of 0.7, 1.6 and 2.2 m against 0.3 m at level 5. Two rare `IN_PATH_LEVEL = 6` states also
-  appear on the third RAV4 ([`third_car_f0_f6_replay.json`](../data/analysis/summaries/third_car_f0_f6_replay.json)):
+  appear on the third RAV4 ([`third_car_f0_f6_replay.json`](../data/analysis/summaries/third_car_f0_f6_replay.json),
+  [`third_car_braking_ics.json`](../data/analysis/summaries/third_car_braking_ics.json)):
   `PRESENT = 1, IN_PATH = 0, CANDIDATE = 0, LEVEL = 6` (`b6` low 3 bits `100`, `b7` `0x60`) for one cycle while reversing
-  at 0.67 m/s (`F1` seg 0, `d = 4.125 m`, `y = +0.41 m`, `in_object_list = False`), and
-  `PRESENT = 0, IN_PATH = 1, CANDIDATE = 1, LEVEL = 6` (`b6` low 3 bits `001`, `b7` `0xE0`) for four cycles during an
-  `in_object_list = False` dropout (`F6` seg 26, `66.4 → 64.1 m`, returning to `PRESENT = 1, LEVEL = 5`).
+  at 0.67 m/s (`F1` seg 0, `d = 4.125 m`, `y = +0.41 m`, `in_object_list = False`) and one cycle (3 frames) during an
+  `in_object_list = False` Neutral target handoff (`B2` seg 12 `+0.55 s`, `d = 2.175 m`, `y = +1.60 m`, `id 3 → 10`,
+  promoting to `LEVEL = 5` next cycle); and `PRESENT = 0, IN_PATH = 1, CANDIDATE = 1, LEVEL = 6` (`b6` low 3 bits `001`,
+  `b7` `0xE0`) for four cycles during an `in_object_list = False` dropout (`F6` seg 26, `66.4 → 64.1 m`, returning to
+  `PRESENT = 1, LEVEL = 5`), one cycle (3 frames) in a reversing dropout (`B2` seg 0 `+53.63 s`, `d = 6.775 m`,
+  `y = −0.14 m`, dropping to idle next cycle), and one cycle (3 frames) in a brief Neutral dropout (`B2` seg 12 `+2.75 s`,
+  `d = 7.750 m`, `y = −0.20 m`, `tid = 9`, recovering to `LEVEL = 5` as `in_object_list` returned true).
 - **Tracker bytes.** The first sits at 35-36 on a steady target, 44-50 while the target accelerates harder than about
   1.2 m/s² and a median of 48-74 while it brakes (harder braking, higher value); the second is about 86 for a stopped
   target, 128-135 for a steady mover, and climbs
@@ -111,8 +116,10 @@ power-up sentinel `00 0f ff ff ff ff ff f8`; the `F1` seg 0 `LEVEL = 6` cycle br
 `cols[45:53]` to `0xC9, 0xEA, 0x75, 0xB4, 0x5A, 0x2D, 0x98, 0x4C`, separating the startup sentinel as remainder `0x13`
 (matching 0x23B's `00 0f ff`). Being linear, it is stored as one column per payload bit plus a constant
 (`support.acc_check`). It holds on every non-startup frame: 1.69 M distinct payloads of two cars, 1.19 M frames of
-other drives, all 160,814 non-startup 0x237 frames of `F0`–`F6` on a third car (plus 1,200 bundled sample frames;
-[`third_car_f0_f6_replay.json`](../data/analysis/summaries/third_car_f0_f6_replay.json)), and on all 0x235 / 0x237 /
+other drives, all 305,947 non-startup 0x237 frames of `F0`–`F6` + `B0`–`B7` (6.23 M ACC frames across 715 third-car
+segments, plus 1,200 bundled sample frames;
+[`third_car_f0_f6_replay.json`](../data/analysis/summaries/third_car_f0_f6_replay.json),
+[`third_car_braking_ics.json`](../data/analysis/summaries/third_car_braking_ics.json)), and on all 0x235 / 0x237 /
 0x239 frames of the C-HR and Yaris test routes once the sixth `TARGET_ID` bit has its own column (0x75; the RAV4 data only fixed the
 sum of byte 7's top three columns, [`ci_platforms.json`](../data/analysis/summaries/ci_platforms.json)).
 

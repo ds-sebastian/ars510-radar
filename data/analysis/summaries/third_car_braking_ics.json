@@ -1,0 +1,1017 @@
+{
+  "description": "Passive CAN, decoder, live PR #563, sonar ICS/PKSB (0x292 / 0x226 CCS / 0x320 BRKABT1 / 0x43A), and 0x283 STATE=4 transition analysis of the 52-segment deliberate low-speed PCS/AEB test batch (B0-B7) on the third RAV4 (2025 ICE, filtered radar line), plus 715-segment combined third-car totals.",
+  "car_platform": "TOYOTA_RAV4_TSS2_2023",
+  "car_params_flags": "0x5da",
+  "secoc": false,
+  "radar_acc": true,
+  "firmware": "8821F0R03100",
+  "software": "sunnypilot staging @ a71c3256c0bc (2026.003.000, with sunnypilot/opendbc#563, filtered radar line)",
+  "route_segments": {
+    "B0": 8,
+    "B1": 5,
+    "B2": 15,
+    "B3": 2,
+    "B4": 1,
+    "B5": 11,
+    "B6": 4,
+    "B7": 6
+  },
+  "archive": {
+    "routes": 8,
+    "segments": 52,
+    "logged_h": 0.8037,
+    "moving_h": 0.3661,
+    "high_speed_ge20_h": 0.0,
+    "engaged_h": 0.1563,
+    "long_active_h": 0.1386,
+    "long_active_pct_of_engaged": 88.68,
+    "truncated_tails": 0,
+    "bookmarks_events": 6,
+    "bookmark_presses": 3
+  },
+  "live_radar_state": {
+    "ticks": 57624,
+    "errors_ticks": 0,
+    "lp_fcw_ticks": 0,
+    "stock_fcw_ticks": 0,
+    "lead_radar_pct": 61.35,
+    "lead_radar_lt80_pct": 64.84,
+    "lead_radar_ge80_pct": 13.81,
+    "eng_lead_radar_pct": 39.56,
+    "eng_lead_radar_lt80_pct": 74.8,
+    "eng_lead_radar_ge80_pct": 4.78,
+    "la_lead_radar_pct": 34.06
+  },
+  "passive_can": {
+    "id80_cont_records": 47388,
+    "id80_cont_crc_fail": 0,
+    "id85_cont_records": 47394,
+    "id85_cont_crc_fail": 0,
+    "acc_ck_exact_crc8": {
+      "235:ok": 145149,
+      "237:startup_000fffff": 16,
+      "239:ok": 145149,
+      "237:ok": 145133
+    },
+    "acc_ck_total_frames": 435447,
+    "acc_ck_nonstartup_bad": 0,
+    "acc_cycles_pub": 47999,
+    "acc_cycles_active": 18846,
+    "acc_batch_counter_deferrals": 84,
+    "acc_0x235_wrapped": 0,
+    "acc_0x237_wrapped": 0,
+    "f237_flags": {
+      "P=0,b9=0,I=0,C=0,L=0,low3=0": 89037,
+      "P=1,b9=0,I=1,C=0,L=5,low3=0": 54171,
+      "P=1,b9=0,I=0,C=1,L=4,low3=0": 1069,
+      "P=1,b9=0,I=0,C=1,L=3,low3=0": 623,
+      "P=1,b9=0,I=0,C=1,L=2,low3=0": 224,
+      "P=0,b9=0,I=1,C=1,L=6,low3=0": 6,
+      "P=1,b9=0,I=0,C=0,L=6,low3=0": 3
+    },
+    "b23b_valid": 145133,
+    "b23b_startup_000fff": 16,
+    "b23b_invalid_nonstartup": 0,
+    "b196_frames": 48386,
+    "b196_powerup_ff": 8,
+    "b196_fault_ge2_stretches": 0,
+    "b195_nonidle": 133,
+    "b195_onsets": 17,
+    "b195_real_stretches": 9,
+    "b196_min_req_decel_mps2": -1.71
+  },
+  "in_path_level_6_confirmations_b2": [
+    {
+      "case": "B2_seg00_reversing_dropout",
+      "route": "B2",
+      "seg": 0,
+      "frames": 3,
+      "unique_0x239_timestamps": 2,
+      "flags_tuple": {
+        "PRESENT": 0,
+        "b9": 0,
+        "IN_PATH": 1,
+        "IN_PATH_CANDIDATE": 1,
+        "IN_PATH_LEVEL": 6,
+        "low3": 0
+      },
+      "d_rel_m": 6.775,
+      "y_rel_m": -0.14,
+      "example_frames": [
+        {
+          "seg_t_s": 53.6285,
+          "hex_237": "84 50 87 be 11 1a c1 e0",
+          "hex_235": "f6 55 64 80 eb 1c 11 03",
+          "acc_check": "ok",
+          "flags": {
+            "PRESENT": 0,
+            "b9": 0,
+            "IN_PATH": 1,
+            "IN_PATH_CANDIDATE": 1,
+            "IN_PATH_LEVEL": 6,
+            "low3": 0
+          },
+          "d_rel_m": 6.775,
+          "y_rel_m": -0.14,
+          "target_id": 3,
+          "in_object_list": false,
+          "target_class": 6,
+          "car_state": {
+            "v_ego_mps": 0.92,
+            "gear": "reverse",
+            "brake_pressed": true
+          }
+        },
+        {
+          "seg_t_s": 53.6485,
+          "hex_237": "2b 60 87 be 11 1a c1 e0",
+          "hex_235": "e1 65 64 80 eb 1c 11 03",
+          "acc_check": "ok",
+          "flags": {
+            "PRESENT": 0,
+            "b9": 0,
+            "IN_PATH": 1,
+            "IN_PATH_CANDIDATE": 1,
+            "IN_PATH_LEVEL": 6,
+            "low3": 0
+          },
+          "d_rel_m": 6.775,
+          "y_rel_m": -0.14,
+          "target_id": 3,
+          "in_object_list": false,
+          "target_class": 6,
+          "car_state": {
+            "v_ego_mps": 0.92,
+            "gear": "reverse",
+            "brake_pressed": true
+          }
+        },
+        {
+          "seg_t_s": 53.6791,
+          "hex_237": "4e 70 87 be 11 1a c1 e0",
+          "hex_235": "ec 75 64 80 eb 1c 11 03",
+          "acc_check": "ok",
+          "flags": {
+            "PRESENT": 0,
+            "b9": 0,
+            "IN_PATH": 1,
+            "IN_PATH_CANDIDATE": 1,
+            "IN_PATH_LEVEL": 6,
+            "low3": 0
+          },
+          "d_rel_m": 6.775,
+          "y_rel_m": -0.14,
+          "target_id": 3,
+          "in_object_list": false,
+          "target_class": 6,
+          "car_state": {
+            "v_ego_mps": 0.93,
+            "gear": "reverse",
+            "brake_pressed": true
+          }
+        }
+      ],
+      "all_acc_check_ok": true
+    },
+    {
+      "case": "B2_seg12_neutral_handoff",
+      "route": "B2",
+      "seg": 12,
+      "frames": 3,
+      "unique_0x239_timestamps": 2,
+      "flags_tuple": {
+        "PRESENT": 1,
+        "b9": 0,
+        "IN_PATH": 0,
+        "IN_PATH_CANDIDATE": 0,
+        "IN_PATH_LEVEL": 6,
+        "low3": 0
+      },
+      "d_rel_m": 2.175,
+      "y_rel_m": 1.6,
+      "example_frames": [
+        {
+          "seg_t_s": 0.5494,
+          "hex_237": "78 80 2b c3 81 2a ec 60",
+          "hex_235": "a0 85 62 7f ab 24 01 0a",
+          "acc_check": "ok",
+          "flags": {
+            "PRESENT": 1,
+            "b9": 0,
+            "IN_PATH": 0,
+            "IN_PATH_CANDIDATE": 0,
+            "IN_PATH_LEVEL": 6,
+            "low3": 0
+          },
+          "d_rel_m": 2.175,
+          "y_rel_m": 1.6,
+          "target_id": 10,
+          "in_object_list": false,
+          "target_class": 0,
+          "car_state": {
+            "v_ego_mps": 0.33,
+            "gear": "neutral",
+            "brake_pressed": false
+          }
+        },
+        {
+          "seg_t_s": 0.5698,
+          "hex_237": "1d 90 2b c3 81 2a ec 60",
+          "hex_235": "ad 95 62 7f ab 24 01 0a",
+          "acc_check": "ok",
+          "flags": {
+            "PRESENT": 1,
+            "b9": 0,
+            "IN_PATH": 0,
+            "IN_PATH_CANDIDATE": 0,
+            "IN_PATH_LEVEL": 6,
+            "low3": 0
+          },
+          "d_rel_m": 2.175,
+          "y_rel_m": 1.6,
+          "target_id": 10,
+          "in_object_list": false,
+          "target_class": 1,
+          "car_state": {
+            "v_ego_mps": 0.33,
+            "gear": "neutral",
+            "brake_pressed": false
+          }
+        },
+        {
+          "seg_t_s": 0.5903,
+          "hex_237": "b2 a0 2b c3 81 2a ec 60",
+          "hex_235": "ba a5 62 7f ab 24 01 0a",
+          "acc_check": "ok",
+          "flags": {
+            "PRESENT": 1,
+            "b9": 0,
+            "IN_PATH": 0,
+            "IN_PATH_CANDIDATE": 0,
+            "IN_PATH_LEVEL": 6,
+            "low3": 0
+          },
+          "d_rel_m": 2.175,
+          "y_rel_m": 1.6,
+          "target_id": 10,
+          "in_object_list": false,
+          "target_class": 1,
+          "car_state": {
+            "v_ego_mps": 0.33,
+            "gear": "neutral",
+            "brake_pressed": false
+          }
+        }
+      ],
+      "all_acc_check_ok": true
+    },
+    {
+      "case": "B2_seg12_neutral_dropout",
+      "route": "B2",
+      "seg": 12,
+      "frames": 3,
+      "unique_0x239_timestamps": 2,
+      "flags_tuple": {
+        "PRESENT": 0,
+        "b9": 0,
+        "IN_PATH": 1,
+        "IN_PATH_CANDIDATE": 1,
+        "IN_PATH_LEVEL": 6,
+        "low3": 0
+      },
+      "d_rel_m": 7.75,
+      "y_rel_m": -0.2,
+      "example_frames": [
+        {
+          "seg_t_s": 2.7504,
+          "hex_237": "cc 60 9b 3d e1 12 a9 e0",
+          "hex_235": "5c 65 66 80 2b 23 ff 09",
+          "acc_check": "ok",
+          "flags": {
+            "PRESENT": 0,
+            "b9": 0,
+            "IN_PATH": 1,
+            "IN_PATH_CANDIDATE": 1,
+            "IN_PATH_LEVEL": 6,
+            "low3": 0
+          },
+          "d_rel_m": 7.75,
+          "y_rel_m": -0.2,
+          "target_id": 9,
+          "in_object_list": false,
+          "target_class": 1,
+          "car_state": {
+            "v_ego_mps": -0.03,
+            "gear": "neutral",
+            "brake_pressed": false
+          }
+        },
+        {
+          "seg_t_s": 2.7698,
+          "hex_237": "a9 70 9b 3d e1 12 a9 e0",
+          "hex_235": "51 75 66 80 2b 23 ff 09",
+          "acc_check": "ok",
+          "flags": {
+            "PRESENT": 0,
+            "b9": 0,
+            "IN_PATH": 1,
+            "IN_PATH_CANDIDATE": 1,
+            "IN_PATH_LEVEL": 6,
+            "low3": 0
+          },
+          "d_rel_m": 7.75,
+          "y_rel_m": -0.2,
+          "target_id": 9,
+          "in_object_list": false,
+          "target_class": 1,
+          "car_state": {
+            "v_ego_mps": -0.03,
+            "gear": "neutral",
+            "brake_pressed": false
+          }
+        },
+        {
+          "seg_t_s": 2.79,
+          "hex_237": "80 80 9b 3d e1 12 a9 e0",
+          "hex_235": "1a 85 66 80 2b 23 ff 09",
+          "acc_check": "ok",
+          "flags": {
+            "PRESENT": 0,
+            "b9": 0,
+            "IN_PATH": 1,
+            "IN_PATH_CANDIDATE": 1,
+            "IN_PATH_LEVEL": 6,
+            "low3": 0
+          },
+          "d_rel_m": 7.75,
+          "y_rel_m": -0.2,
+          "target_id": 9,
+          "in_object_list": false,
+          "target_class": 1,
+          "car_state": {
+            "v_ego_mps": -0.02,
+            "gear": "neutral",
+            "brake_pressed": false
+          }
+        }
+      ],
+      "all_acc_check_ok": true
+    }
+  ],
+  "pcs_and_filter_sweep": {
+    "b100_frames": 29041,
+    "b100_alarm_frames": 0,
+    "b100_powerup_ffff": 8,
+    "b344_frames": 58059,
+    "b344_payloads": {
+      "00 00 01 00 00 00 00 50": 58059
+    },
+    "b344_pcsalm": 0,
+    "b344_pbatrgr": 0,
+    "b283_frames": 96764,
+    "b283_payloads": {
+      "00 00 00 00 00 00 8c": 93471,
+      "00 00 00 00 10 00 9c": 3293
+    },
+    "b283_states": {
+      "0": 93471,
+      "4": 3293
+    },
+    "b283_pcsnochg": 0,
+    "b283_force_nz": 0,
+    "b411_frames": 2919,
+    "b411_seg0": {
+      "40 20 00 00 00 00 40 00": 32,
+      "00 20 00 00 00 00 40 00": 464
+    },
+    "b411_segN": {
+      "00 20 00 00 00 00 40 00": 2423
+    },
+    "b366_frames": 14515,
+    "b366_alarm": 0,
+    "b366_pbatrgr": 0,
+    "b33e_frames": 14516,
+    "b33e_b6b7": 0,
+    "b2ff_frames": 148642,
+    "b2ff_segs": 52,
+    "b2ff_markers": {
+      "0x00": 148642
+    },
+    "sendcan_750_0f_28": 0,
+    "sendcan_343": 95246,
+    "b0_343_pre_takeover": 1557,
+    "b0_343_post_takeover": 22,
+    "b0_343_post_dts_ms_range": [
+      6.19,
+      123.4
+    ],
+    "b320_frames": 58104,
+    "b320_bit13": 53,
+    "b320_bit13_seg0": 53,
+    "b320_bit13_segN": 0,
+    "b226_frames": 96837,
+    "b226_fba": 0,
+    "b226_absact": 0,
+    "b226_vscact": 0,
+    "max_pmc_mpa": 8.76,
+    "hard_braking_lt_minus2_total": 23,
+    "hard_braking_lt_minus2_moving": 16,
+    "top_3_moving_manual_stops": [
+      {
+        "route": "B2",
+        "seg": 2,
+        "min_a_ego_mps2": -3.975,
+        "v_onset_mps": 15.03,
+        "v_at_min_mps": 7.41,
+        "brake_pressed": true,
+        "long_active": false,
+        "had_195_during": false,
+        "acc_at_min": null,
+        "b366_at_min": null
+      },
+      {
+        "route": "B7",
+        "seg": 4,
+        "min_a_ego_mps2": -3.675,
+        "v_onset_mps": 14.4,
+        "v_at_min_mps": 7.41,
+        "brake_pressed": true,
+        "long_active": false,
+        "had_195_during": false,
+        "acc_at_min": null,
+        "b366_at_min": null
+      },
+      {
+        "route": "B2",
+        "seg": 5,
+        "min_a_ego_mps2": -3.567,
+        "v_onset_mps": 15.36,
+        "v_at_min_mps": 8.17,
+        "brake_pressed": true,
+        "long_active": false,
+        "had_195_during": false,
+        "acc_at_min": null,
+        "b366_at_min": null
+      }
+    ]
+  },
+  "ics_pksb_sonar": {
+    "b292_checksum": {
+      "formula": "(0x02 + 0x92 + 8 + sum(bytes 0..6)) & 0xFF == byte 7",
+      "total_frames_b0_b7": 90799,
+      "idle_frames_b0_b7": 88211,
+      "ck_ok": 90799,
+      "ck_bad": 0,
+      "bad_examples": []
+    },
+    "b292_nonidle_breakdown": {
+      "b4=0x86,b01>0=True,b23<0=False": 1381,
+      "b4=0x96,b01>0=False,b23<0=False": 19,
+      "b4=0xaa,b01>0=False,b23<0=True": 545,
+      "b4=0x84,b01>0=True,b23<0=False": 385,
+      "b4=0x84,b01>0=False,b23<0=False": 4,
+      "b4=0x86,b01>0=False,b23<0=False": 230,
+      "b4=0x00,b01>0=False,b23<0=False": 24
+    },
+    "b226_ccs_frames_b0_b7": 579,
+    "b320_brkabt1_frames_b0_b7": 347,
+    "drive_force_cap_only_episodes": {
+      "count": 7,
+      "description": "0x292 b0..b1 > 0, b2..b3 == 0, b4 == 0x86/0x84 (no brake command, no 0x226 CCS)",
+      "episodes": [
+        {
+          "route": "B1",
+          "seg": 1,
+          "start_seg_t_s": 15.32,
+          "dur_s": 8.45,
+          "frames": 265,
+          "max_b01": 6900,
+          "b4_values": [
+            "0x86"
+          ],
+          "v_max_mps": 4.96,
+          "min_a_ego_mps2": -1.47,
+          "gears": [
+            "drive"
+          ]
+        },
+        {
+          "route": "B2",
+          "seg": 6,
+          "start_seg_t_s": 23.28,
+          "dur_s": 5.92,
+          "frames": 186,
+          "max_b01": 2390,
+          "b4_values": [
+            "0x86"
+          ],
+          "v_max_mps": 0.38,
+          "min_a_ego_mps2": -1.52,
+          "gears": [
+            "drive"
+          ]
+        },
+        {
+          "route": "B2",
+          "seg": 9,
+          "start_seg_t_s": 44.68,
+          "dur_s": 4.96,
+          "frames": 156,
+          "max_b01": 3750,
+          "b4_values": [
+            "0x86"
+          ],
+          "v_max_mps": 1.96,
+          "min_a_ego_mps2": -0.0,
+          "gears": [
+            "drive"
+          ]
+        },
+        {
+          "route": "B5",
+          "seg": 2,
+          "start_seg_t_s": 45.04,
+          "dur_s": 5.66,
+          "frames": 178,
+          "max_b01": 1170,
+          "b4_values": [
+            "0x86"
+          ],
+          "v_max_mps": 0.0,
+          "min_a_ego_mps2": -0.0,
+          "gears": [
+            "drive"
+          ]
+        },
+        {
+          "route": "B5",
+          "seg": 4,
+          "start_seg_t_s": 7.38,
+          "dur_s": 8.9,
+          "frames": 279,
+          "max_b01": 2260,
+          "b4_values": [
+            "0x86"
+          ],
+          "v_max_mps": 0.66,
+          "min_a_ego_mps2": -1.5,
+          "gears": [
+            "drive",
+            "neutral",
+            "reverse"
+          ]
+        },
+        {
+          "route": "B6",
+          "seg": 1,
+          "start_seg_t_s": 0.0,
+          "dur_s": 0.58,
+          "frames": 19,
+          "max_b01": 0,
+          "b4_values": [
+            "0x86"
+          ],
+          "v_max_mps": 0.0,
+          "min_a_ego_mps2": -0.0,
+          "gears": [
+            "park"
+          ]
+        },
+        {
+          "route": "B6",
+          "seg": 2,
+          "start_seg_t_s": 38.48,
+          "dur_s": 6.27,
+          "frames": 197,
+          "max_b01": 1330,
+          "b4_values": [
+            "0x86"
+          ],
+          "v_max_mps": 0.0,
+          "min_a_ego_mps2": -0.25,
+          "gears": [
+            "drive"
+          ]
+        }
+      ]
+    },
+    "auto_braking_interventions": {
+      "count": 6,
+      "description": "Sonar-based ICS / PKSB automatic braking stops via 0x292 signed b2..b3 (33 Hz), 0x226 CCS, 0x320 BRKABT1, 0x43A, sonar 0x32E, 0x605, 0x671, and 0x497; zero non-idle radar PCS frames on 0x100/0x283/0x344/0x411.",
+      "episodes": [
+        {
+          "route": "B5",
+          "seg": 9,
+          "t_292_brk_onset_seg_s": 5.549,
+          "v_at_onset_mps": 0.51,
+          "min_a_ego_mps2": -2.42,
+          "long_active_before_onset": false,
+          "b292_hz_est": 31.3,
+          "b292_arm_rel_s": -0.027,
+          "b292_min_req16": -8970,
+          "b292_hold_req16": -5050,
+          "b292_hold_rel_s": 0.93,
+          "b292_b4_values": [
+            "0x02",
+            "0x84",
+            "0x86",
+            "0x96",
+            "0xaa"
+          ],
+          "b226_ccs_onset_rel_s": 0.05,
+          "b226_ccs_end_rel_s": 2.96,
+          "b226_ccs_dur_s": 2.91,
+          "b320_brkabt1_onset_rel_s": 0.08,
+          "b43a_0x03_rel_s": 0.0,
+          "b43a_0x02_rel_s": 1.47,
+          "b1d2_cancel_rel_s": null,
+          "disengage_rel_s": null,
+          "b32e_active_rel_s": -1.44,
+          "b605_active_rel_s": 0.01,
+          "b671_active_rel_s": 0.3,
+          "b497_active_rel_s": -1.279,
+          "radar_pcs_nonidle_counts": {
+            "bus1_0x100": 0,
+            "bus0_0x283": 0,
+            "bus0_0x344": 0,
+            "bus0_0x411": 0
+          }
+        },
+        {
+          "route": "B5",
+          "seg": 9,
+          "t_292_brk_onset_seg_s": 40.34,
+          "v_at_onset_mps": 0.52,
+          "min_a_ego_mps2": -2.27,
+          "long_active_before_onset": false,
+          "b292_hz_est": 31.3,
+          "b292_arm_rel_s": -1.19,
+          "b292_min_req16": -9000,
+          "b292_hold_req16": -5000,
+          "b292_hold_rel_s": 0.891,
+          "b292_b4_values": [
+            "0x00",
+            "0x02",
+            "0x86",
+            "0x96",
+            "0xaa"
+          ],
+          "b226_ccs_onset_rel_s": 0.06,
+          "b226_ccs_end_rel_s": 2.909,
+          "b226_ccs_dur_s": 2.85,
+          "b320_brkabt1_onset_rel_s": 0.04,
+          "b43a_0x03_rel_s": -0.071,
+          "b43a_0x02_rel_s": 1.439,
+          "b1d2_cancel_rel_s": null,
+          "disengage_rel_s": null,
+          "b32e_active_rel_s": -2.64,
+          "b605_active_rel_s": -0.27,
+          "b671_active_rel_s": 0.0,
+          "b497_active_rel_s": -0.96,
+          "radar_pcs_nonidle_counts": {
+            "bus1_0x100": 0,
+            "bus0_0x283": 0,
+            "bus0_0x344": 0,
+            "bus0_0x411": 0
+          }
+        },
+        {
+          "route": "B5",
+          "seg": 10,
+          "t_292_brk_onset_seg_s": 6.8,
+          "v_at_onset_mps": 0.41,
+          "min_a_ego_mps2": -2.03,
+          "long_active_before_onset": true,
+          "b292_hz_est": 31.3,
+          "b292_arm_rel_s": -1.44,
+          "b292_min_req16": -9000,
+          "b292_hold_req16": -5030,
+          "b292_hold_rel_s": 0.87,
+          "b292_b4_values": [
+            "0x02",
+            "0x84",
+            "0x86",
+            "0x96",
+            "0xaa"
+          ],
+          "b226_ccs_onset_rel_s": 0.06,
+          "b226_ccs_end_rel_s": 2.91,
+          "b226_ccs_dur_s": 2.849,
+          "b320_brkabt1_onset_rel_s": 0.08,
+          "b43a_0x03_rel_s": 0.17,
+          "b43a_0x02_rel_s": 1.409,
+          "b1d2_cancel_rel_s": 0.56,
+          "disengage_rel_s": 0.602,
+          "b32e_active_rel_s": -2.81,
+          "b605_active_rel_s": 0.11,
+          "b671_active_rel_s": 0.38,
+          "b497_active_rel_s": -1.28,
+          "radar_pcs_nonidle_counts": {
+            "bus1_0x100": 0,
+            "bus0_0x283": 0,
+            "bus0_0x344": 0,
+            "bus0_0x411": 0
+          }
+        },
+        {
+          "route": "B5",
+          "seg": 10,
+          "t_292_brk_onset_seg_s": 41.97,
+          "v_at_onset_mps": 0.56,
+          "min_a_ego_mps2": -2.19,
+          "long_active_before_onset": true,
+          "b292_hz_est": 31.2,
+          "b292_arm_rel_s": -0.77,
+          "b292_min_req16": -8970,
+          "b292_hold_req16": -5050,
+          "b292_hold_rel_s": 0.93,
+          "b292_b4_values": [
+            "0x00",
+            "0x02",
+            "0x86",
+            "0x96",
+            "0xaa"
+          ],
+          "b226_ccs_onset_rel_s": 0.05,
+          "b226_ccs_end_rel_s": 2.81,
+          "b226_ccs_dur_s": 2.76,
+          "b320_brkabt1_onset_rel_s": 0.06,
+          "b43a_0x03_rel_s": 0.0,
+          "b43a_0x02_rel_s": 1.479,
+          "b1d2_cancel_rel_s": 0.54,
+          "disengage_rel_s": 0.572,
+          "b32e_active_rel_s": -1.631,
+          "b605_active_rel_s": -0.06,
+          "b671_active_rel_s": 0.22,
+          "b497_active_rel_s": -0.76,
+          "radar_pcs_nonidle_counts": {
+            "bus1_0x100": 0,
+            "bus0_0x283": 0,
+            "bus0_0x344": 0,
+            "bus0_0x411": 0
+          }
+        },
+        {
+          "route": "B6",
+          "seg": 0,
+          "t_292_brk_onset_seg_s": 53.734,
+          "v_at_onset_mps": 0.35,
+          "min_a_ego_mps2": -1.65,
+          "long_active_before_onset": true,
+          "b292_hz_est": 31.3,
+          "b292_arm_rel_s": -0.61,
+          "b292_min_req16": -8960,
+          "b292_hold_req16": -5060,
+          "b292_hold_rel_s": 0.83,
+          "b292_b4_values": [
+            "0x02",
+            "0x84",
+            "0x86",
+            "0x96",
+            "0xaa"
+          ],
+          "b226_ccs_onset_rel_s": 0.061,
+          "b226_ccs_end_rel_s": 2.851,
+          "b226_ccs_dur_s": 2.79,
+          "b320_brkabt1_onset_rel_s": 0.071,
+          "b43a_0x03_rel_s": 0.171,
+          "b43a_0x02_rel_s": 1.381,
+          "b1d2_cancel_rel_s": 0.221,
+          "disengage_rel_s": 0.343,
+          "b32e_active_rel_s": -2.09,
+          "b605_active_rel_s": -0.029,
+          "b671_active_rel_s": 0.25,
+          "b497_active_rel_s": -1.058,
+          "radar_pcs_nonidle_counts": {
+            "bus1_0x100": 0,
+            "bus0_0x283": 0,
+            "bus0_0x344": 0,
+            "bus0_0x411": 0
+          }
+        },
+        {
+          "route": "B6",
+          "seg": 3,
+          "t_292_brk_onset_seg_s": 6.21,
+          "v_at_onset_mps": 0.39,
+          "min_a_ego_mps2": -1.81,
+          "long_active_before_onset": true,
+          "b292_hz_est": 31.3,
+          "b292_arm_rel_s": -0.061,
+          "b292_min_req16": -8930,
+          "b292_hold_req16": -5080,
+          "b292_hold_rel_s": 1.06,
+          "b292_b4_values": [
+            "0x02",
+            "0x84",
+            "0x86",
+            "0x96",
+            "0xaa"
+          ],
+          "b226_ccs_onset_rel_s": 0.069,
+          "b226_ccs_end_rel_s": 3.1,
+          "b226_ccs_dur_s": 3.03,
+          "b320_brkabt1_onset_rel_s": 0.08,
+          "b43a_0x03_rel_s": 0.17,
+          "b43a_0x02_rel_s": 1.6,
+          "b1d2_cancel_rel_s": 0.57,
+          "disengage_rel_s": 0.602,
+          "b32e_active_rel_s": -1.511,
+          "b605_active_rel_s": 0.04,
+          "b671_active_rel_s": 0.33,
+          "b497_active_rel_s": -1.4,
+          "radar_pcs_nonidle_counts": {
+            "bus1_0x100": 0,
+            "bus0_0x283": 0,
+            "bus0_0x344": 0,
+            "bus0_0x411": 0
+          }
+        }
+      ]
+    },
+    "comparison_other_batches": {
+      "heldout_58_f0_f6": {
+        "b292_total": 100647,
+        "b292_idle": 100647,
+        "b292_nonidle": 0,
+        "b226_ccs": 0
+      },
+      "segs_21_23": {
+        "b283_payloads": {
+          "00 00 00 00 00 00 8c": 5966,
+          "00 00 00 00 00 02 8e": 34
+        },
+        "b292_total": 5625,
+        "b292_idle": 5625,
+        "b292_nonidle": 0,
+        "b226_ccs": 0
+      }
+    }
+  },
+  "b283_state4_analysis": {
+    "census_715_segments": {
+      "total_b283_frames": 1383640,
+      "idle_frames": 1380153,
+      "pcsnochg_frames": 87,
+      "state4_frames": 3400,
+      "state4_runs": 3,
+      "by_batch": {
+        "non_heldout_254": {
+          "frames": 483529,
+          "pcsnochg": 53,
+          "state4": 0
+        },
+        "segs_21_23": {
+          "frames": 6000,
+          "pcsnochg": 34,
+          "state4": 0
+        },
+        "heldout_348": {
+          "frames": 690061,
+          "pcsnochg": 0,
+          "state4": 0
+        },
+        "heldout_58_f0_f6": {
+          "frames": 107286,
+          "pcsnochg": 0,
+          "state4": 107
+        },
+        "braking_52_b0_b7": {
+          "frames": 96764,
+          "pcsnochg": 0,
+          "state4": 3293
+        }
+      }
+    },
+    "runs": [
+      {
+        "run": "B5_seg05_06",
+        "batch": "B0-B7",
+        "route": "B5",
+        "start_seg": 5,
+        "end_seg": 6,
+        "start_seg_t_s": 19.179,
+        "end_seg_t_s": 29.559,
+        "dur_s": 70.37,
+        "frames": 2347,
+        "payload_hex": "00 00 00 00 10 00 9c",
+        "gear_at_onset": "park",
+        "gear_at_clear": "park",
+        "v_at_onset_mps": 0.0,
+        "brake_at_onset": false,
+        "brake_at_clear": false,
+        "close_target_onset": {
+          "acc_d_m": 1.98,
+          "acc_y_m": -0.24,
+          "acc_class": 0,
+          "acc_in_object_list": true,
+          "b366_hex": "50 00 4d 85 98 02 00",
+          "id80_nearest_m": 3.31
+        },
+        "clear_cause": "target_drop_in_0x366",
+        "clear_detail": "0x366 returned to idle 50 00 7f ff 00 7a 00 at dt=+0.010 s with no gear change and brakePressed=False; ACC remained at 1.95 m (in_object_list=False).",
+        "pksb_overlap": {
+          "run": "B5_seg05_06_park",
+          "b292_nonidle": 0,
+          "b226_ccs": 0,
+          "b32e_nonidle": 0,
+          "b43a_nonidle": 0
+        }
+      },
+      {
+        "run": "B5_seg08",
+        "batch": "B0-B7",
+        "route": "B5",
+        "start_seg": 8,
+        "end_seg": 8,
+        "start_seg_t_s": 11.039,
+        "end_seg_t_s": 39.409,
+        "dur_s": 28.36,
+        "frames": 946,
+        "payload_hex": "00 00 00 00 10 00 9c",
+        "gear_at_onset": "park",
+        "gear_at_clear": "reverse",
+        "v_at_onset_mps": 0.0,
+        "brake_at_onset": false,
+        "brake_at_clear": true,
+        "close_target_onset": {
+          "acc_d_m": 1.98,
+          "acc_y_m": 0.03,
+          "acc_class": 0,
+          "acc_in_object_list": true,
+          "b366_hex": "50 00 4d 82 58 02 00",
+          "id80_nearest_m": 3.88
+        },
+        "clear_cause": "shift_to_reverse_0x3bc",
+        "clear_detail": "0x3BC shifted Park (00 20) -> Reverse (00 10) at dt=-0.049 s (carState reverse at -0.047 s) while ACC (1.95 m) and 0x366 remained present.",
+        "pksb_overlap": {
+          "run": "B5_seg08_park",
+          "b292_nonidle": 0,
+          "b226_ccs": 0,
+          "b32e_nonidle": 0,
+          "b43a_nonidle": 0
+        }
+      },
+      {
+        "run": "F0_seg05",
+        "batch": "F0-F6",
+        "route": "F0",
+        "start_seg": 5,
+        "end_seg": 5,
+        "start_seg_t_s": 36.15,
+        "end_seg_t_s": 39.352,
+        "dur_s": 3.17,
+        "frames": 107,
+        "payload_hex": "00 00 00 00 10 00 9c",
+        "gear_at_onset": "drive",
+        "gear_at_clear": "reverse",
+        "v_at_onset_mps": 1.23,
+        "brake_at_onset": true,
+        "brake_at_clear": true,
+        "close_target_onset": {
+          "acc_at_onset": null,
+          "acc_later_d_m": 0.83,
+          "acc_later_class": 0,
+          "b366_later_hex": "50 00 4d 81 50 02 00",
+          "id80_nearest_m": 2.81
+        },
+        "clear_cause": "shift_to_reverse_0x3bc",
+        "clear_detail": "0x3BC swept Drive -> Neutral -> Reverse (00 10) at dt=-0.041 s (carState reverse at -0.039 s) while ACC (0.83 m) and 0x366 remained present.",
+        "pksb_overlap": {
+          "run": "F0_seg05_drive",
+          "b292_nonidle": 0,
+          "b226_ccs": 0,
+          "b32e_nonidle": 18,
+          "b43a_nonidle": 0
+        }
+      }
+    ],
+    "finding": "0x283 STATE=4 (00 00 00 00 10 00 9c, zero brake force, 0x100 and 0x344 idle) is NOT Park-only and is independent of sonar ICS/PKSB (0x32E/0x292/0x43A/0x226 CCS all 0 during both B5 Park runs, and 0x283 stayed STATE=0 across all 6 PKSB auto-brakes). It engaged in Park (2 runs) and slow Drive (1 run, F0/seg05, 1.23 m/s) with a close stationary target (~0.8-3.9 m), and cleared 41-49 ms after shifting into Reverse (0x3BC = 00 10, 2/3 runs) or on the exact cycle 0x366 dropped its target (1/3 runs)."
+  },
+  "combined_third_car_715_segments": {
+    "segments": 715,
+    "duration_h": 11.5257,
+    "segments_with_0x2ff": 715,
+    "sendcan_750_0f_28": 0,
+    "id80_records": 684240,
+    "id80_crc_fail": 0,
+    "id85_records": 684365,
+    "id85_crc_fail": 0,
+    "records_total": 1368605,
+    "acc_check_total_frames": 6225303,
+    "acc_check_nonstartup_bad": 0,
+    "acc_0x235_wrapped_frames": 12,
+    "acc_0x237_wrapped_frames": 15,
+    "b23b_valid": 2075014,
+    "b23b_startup_000fff": 88,
+    "b23b_invalid_nonstartup": 0,
+    "b196_powerup_ff": 44,
+    "b196_fault_ge2_stretches": 0,
+    "b320_bit13": 272,
+    "b320_frames": 830442,
+    "b320_bit13_share": 0.000328,
+    "pcs_alarm_events": 2,
+    "ics_pksb_auto_brake_events": 6
+  },
+  "source": "private raw-rlog transfer verified from issue #275 comments 8127404161 and 8128311362 (B0-B7, 52 segments), plus prior F0/seg05 and segs 21-23 cross-checks; not bundled"
+}
