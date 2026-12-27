@@ -96,9 +96,34 @@ car throughout (`ACC` id 1, class 1, width 191 cm, 8.4 m, −3.75 m/s, `in_path_
 both 0). In the second alarm, measured `aEgo` peaked at −3.09 m/s² (`0x320` `GVC` −2.80 m/s²) because openpilot's inner
 Toyota PID drove `sendcan 0x343` to −2.39 m/s² (`actuators.accel` −2.04 m/s²) and the car's stock brake controller
 overshot by ~0.6–0.7 m/s² (−0.71 m/s² vs −0.60 m/s² in non-alarm braking in segment 23; 0 radar `0x343` frames on bus 0).
-Across all 254 scanned filtered segments of the original non-held-out set `0x320` bit 13 was set on 152 of 290,257 frames
-(0.052 %, 148 in segment-0 hand-overs and 4 single-frame blips). Automatic brake intervention on a filtered setup and
-alarms under `DISABLE_RADAR` remain unverified.
+Across all 715 verified filtered segments on the third car (including the 52-segment low-speed / hard-braking batch
+`B0`–`B7`, [`third_car_braking_ics.json`](../data/analysis/summaries/third_car_braking_ics.json)), `0x320` bit 13 was set
+on 272 of 830,442 frames (0.033 %; in `B0`–`B7`, all 53 of 58,104 were in segment 0 hand-overs, 0 outside segment 0).
+Automatic brake intervention from the radar PCS path on a filtered setup and alarms under `DISABLE_RADAR` remain unverified.
+
+**Separate sonar-based ICS / PKSB (Parking Support Brake) path (● frames, `B0`–`B7`).** During slow crawls
+(`0.35–0.56 m/s`) toward a parked obstacle, the third car's cluster displayed red `BRAKE!` and then `Press Brake Pedal`
+with ABS-style pedal cycling while **all four radar PCS messages stayed 100 % idle** (`0x100` / `0x283` / `0x344` / `0x411`
+all 0 non-idle frames). The actuation came from the separate clearance-sonar / ICS path
+([`third_car_braking_ics.json`](../data/analysis/summaries/third_car_braking_ics.json)): six automatic braking stops
+(`B5` seg 9 ×2, `B5` seg 10 ×2, `B6` seg 0, `B6` seg 3) plus seven drive-force-cap-only episodes (`0x292` bytes 0–1 > 0,
+bytes 2–3 = 0, byte 4 = `0x86` / `0x84`). `0x292` ran at ~31 Hz with a standard Toyota checksum (`90,799 / 90,799` valid
+in `B0`–`B7`, `0` non-idle in `F0`–`F6` or segs 21–23):
+
+| message | role in the 6 PKSB stops (`t` relative to `0x292` brake onset) |
+|---|---|
+| `0x292` (~31 Hz, Toyota sum) | arm byte 4 = `0x86` / `0x96` (`−1.44` to `−0.03 s`); braking byte 4 = `0xAA`, signed bytes 2–3 = `−8930` to `−9000`, stepping to standstill hold `−5000` to `−5080` (`+0.83` to `+1.06 s`) |
+| `0x226` `CCS` (bit 22) | set `+0.05` to `+0.07 s`, held `2.76–3.03 s` |
+| `0x320` `BRKABT1` (bit 24) | set `+0.04` to `+0.08 s` (replacing ACC's `BRKABT3`) |
+| `0x43A` byte 2 | `0x03` (`−0.07` to `+0.17 s`, red `BRAKE!`) → `0x02` (`+1.38` to `+1.60 s`, `Press Brake Pedal`) |
+| `0x32E`, `0x605`, `0x671`, `0x497` | sonar distances `0x32E` active `−2.81` to `−1.44 s`; `0x605`, `0x671`, and `0x497` toggle during the intervention |
+| `0x1D2` (PCM) | cleanly canceled openpilot longitudinal on all 4 runs still engaged at onset (`+0.22` to `+0.57 s`; disengage `+0.34` to `+0.60 s`, `B6` seg 0 also logged `gasPressedOverride` at `+0.23 s`; 0 openpilot faults) |
+
+In the same `B0`–`B7` batch, all 16 moving `aEgo < −2.0 m/s²` stops (strongest `−3.98 m/s²` in `B2` seg 2, `−3.68` in
+`B7` seg 4, `−3.57` in `B2` seg 5) were unassisted manual braking on open road with no ACC / `0x366` target and no
+`0x195` / `0x196` opening, and all 9 non-power-up `0x195` / `0x196` stretches stayed at `≥ −1.71 m/s²`. On sonar-equipped
+RAV4s, low-speed red `BRAKE!` events therefore need to be attributed against `0x292` / `0x43A` / `0x226` `CCS` versus the
+radar's `0x100` / `0x283` / `0x344` / `0x411`.
 
 ## What the PCS frames can request
 
@@ -110,7 +135,7 @@ actuate, so AEB or relay work treats them as commands, not status
 | frame | fields that request braking (Toyota names) | recorded: idle → U3 alarm | panda |
 |---|---|---|---|
 | 0x344 `ACC1F01` (20 Hz) | `DSS1GDRV` deceleration (0.1 m/s²), `PREFILL` / `PBPREPMP` pre-fill, `PBATRGR` / `PBRTRGR` / `IBTRGR` brake-assist triggers, `PCSABK` autobrake, `BRKHLD` hold | all 0 → 0; `PCSALM` 0 → 1, `PCSOPR` 1 throughout; fleet: `PBATRGR` in 4 events (below) | any content |
-| 0x283 `DS11F01` (33 Hz) | `FORCE` (2 N), `STATE` (3 = braking), `BRAKE_STATUS`, `PCSABK2`, `PBRTRGR2` | 0 → 0; `PCSNOCHG` 0 → 1; `STATE` 4 with zero force in Park ([13](13_car_bus_messages.md)) | bytes 0-5 zero |
+| 0x283 `DS11F01` (33 Hz) | `FORCE` (2 N), `STATE` (3 = braking), `BRAKE_STATUS`, `PCSABK2`, `PBRTRGR2` | 0 → 0; `PCSNOCHG` 0 → 1; `STATE` 4 with zero force in Park or slow Drive ([13](13_car_bus_messages.md)) | bytes 0-5 zero |
 | 0x366 `DS11D71` (5 Hz) | the reference DBC's alarm / autobrake / pre-brake request bits; on this radar those positions carry its target fields, and the PCS alarm is bit 13 | alarm bit 0 → 1 | any content |
 
 In our 3.90 M 0x344 frames (3,337 stored RAV4 logs) and in comma's public fleet logs of radar-ACC cars (7,865 one-minute segments, 108 moving hours
@@ -284,9 +309,12 @@ What this means for a build today:
   `PCSALM`, 0x283 `PCSNOCHG`) may also prime brake assist in the brake system, so their effect is the first thing to
   record.
 - **A non-idle 0x283 alone cannot identify braking.** The radar has held `STATE` 4 with zero force for
-  [873 s in Park](../data/analysis/summaries/pcs_park_state.json) while 0x100 and 0x344 stayed idle.
-  Its function remains open. An idle-only reconstruction would lose this state, and the upstream panda
-  check requires bytes 0–5 of transmitted 0x283 to be zero.
+  [873 s in Park](../data/analysis/summaries/pcs_park_state.json) and in slow **Drive** (`F0` seg 5, 3.17 s,
+  `v = 1.23 → 0.00 m/s`; [`third_car_braking_ics.json`](../data/analysis/summaries/third_car_braking_ics.json)) while
+  `0x100` and `0x344` stayed idle. It clears 41–49 ms after shifting into Reverse (`0x3BC` = `00 10`) or on the exact
+  cycle `0x366` drops its close target, and is independent of sonar ICS / PKSB (`0x292` idle during the `B5` Park runs;
+  `0x283` `STATE` 0 through all six PKSB auto-brakes). Its exact function remains open. An idle-only reconstruction
+  would lose this state, and the upstream panda check requires bytes 0–5 of transmitted 0x283 to be zero.
 - **The installer forwards the alarm as `stockFcw`.** It reads 0x100 on bus 1 (the power-up `FF FF` frame ignored) and
   sets `carState.stockFcw`, as opendbc does from 0x411 with the radar enabled. Upstream, this is kept out of
   [commaai/opendbc#3860](https://github.com/commaai/opendbc/pull/3860) for a separate follow-up PR gated on

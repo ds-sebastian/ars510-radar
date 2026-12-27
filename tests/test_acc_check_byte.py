@@ -69,6 +69,11 @@ def test_0x237_flag_columns_level_6_and_startup_sentinel():
   assert acc_check(0x237, off_list) == "ok"
   assert parse_acc_target(bytes.fromhex("00 95 6B 73 AB 24 37 14"), off_list) is None
 
+  # B2/seg00 reversing dropout (P=0, I=1, C=1, L=6) and B2/seg12 neutral handoff / dropout (L=6)
+  assert acc_check(0x237, bytes.fromhex("84 50 87 BE 11 1A C1 E0")) == "ok"
+  assert acc_check(0x237, bytes.fromhex("78 80 2B C3 81 2A EC 60")) == "ok"
+  assert acc_check(0x237, bytes.fromhex("CC 60 9B 3D E1 12 A9 E0")) == "ok"
+
   # F6/seg23 wrapped LAT_DIST (third car) and un-CRC'd power-up sentinel (remainder 0x13, matching 0x23B's 00 0f ff)
   assert acc_check(0x237, bytes.fromhex("2E 35 C8 14 92 17 DD 50")) == "wrapped"
   assert acc_check(0x237, bytes.fromhex("00 0F FF FF FF FF FF F8")) == "bad"

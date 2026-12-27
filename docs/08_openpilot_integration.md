@@ -267,11 +267,17 @@ drives) and earlier tuned profiles. The road record of `acc` is still small; its
   63,908 live ticks (71.7 % engaged leads radar-backed, 93.1 % within 80 m, 28.0 % ≥ 80 m; 71.1 % `longActive`),
   0 bookmarks, 0 `lp.fcw` / `stockFcw`, and 0 PCS alarms; open-loop replay (0.64 moving h scored) gave 0.93 / 0.00 s/h
   vs `ORACLE` (0.85 / 0.00 vs `AGREE`) in chill and 0.00 / 0.00 s/h vs both in experimental, with 0 unconfirmed hard brakes
-  and 0 replay ticks differing on `F6`'s 5 wrapped `0x237` cycles. Across all 663 verified raw-rlog segments (10.72 h),
-  there were 0 `0x80`/`0x85` CRC failures (1,273,823 records), 0 non-startup bad ACC check bytes under the exact `0x237`
-  CRC-8 columns (5.79 M frames; 12 `0x235` wraps, 15 `0x237` lateral wraps), 0 invalid non-startup `0x23B` frames
-  (72 startup `00 0f ff`), 0 ≥ 2-cycle `0x196` fault stretches (36 single-cycle power-up frames), and `0x2FF` present on
-  663 / 663 segments with 0 UDS disable commands.
+  and 0 replay ticks differing on `F6`'s 5 wrapped `0x237` cycles. A later 52-segment deliberate low-speed braking /
+  PCS test batch (`B0`–`B7`, 0.80 h logged, 0.37 moving h, 0 h ≥ 20 m/s, 0.16 h engaged, `sunnypilot staging@a71c3256c0bc`
+  with [`sunnypilot/opendbc#563`](https://github.com/sunnypilot/opendbc/pull/563);
+  [`third_car_braking_ics.json`](../data/analysis/summaries/third_car_braking_ics.json)) logged 0 `radarErrors` across
+  57,624 live ticks (39.6 % engaged leads radar-backed, 74.8 % within 80 m; 34.1 % `longActive`), 0 `lp.fcw` /
+  `stockFcw`, 0 radar PCS alarms (including 16 manual moving hard stops to −3.98 m/s² on open road), and 6 verified
+  sonar-based ICS / PKSB automatic braking stops via `0x292` (cleanly canceling openpilot via `0x1D2` on all 4 engaged
+  runs). Across all 715 verified raw-rlog segments (11.53 h), there were 0 `0x80`/`0x85` CRC failures (1,368,605
+  records), 0 non-startup bad ACC check bytes under the exact `0x237` CRC-8 columns (6.23 M frames; 12 `0x235` wraps,
+  15 `0x237` lateral wraps), 0 invalid non-startup `0x23B` frames (88 startup `00 0f ff`), 0 ≥ 2-cycle `0x196` fault
+  stretches (44 single-cycle power-up frames), and `0x2FF` present on 715 / 715 segments with 0 UDS disable commands.
 - **A second driver's 2025 RAV4 Hybrid** (sunnypilot, `fused` 2.1.0, [issue #66](https://github.com/ds-sebastian/ars510-radar/issues/66)):
   similar numbers to the owner's car. Radar and camera disagree on closing speed by more than 3 m/s for 1.7% of the
   lead time (owner: 1.8%), 7.0% beyond 70 m (owner: 8.2%), and the ACC target is present 99 / 95 / 66% of the
