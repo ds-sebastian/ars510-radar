@@ -113,17 +113,22 @@ in `B0`–`B7`, `0` non-idle in `F0`–`F6` or segs 21–23):
 | message | role in the 6 PKSB stops (`t` relative to `0x292` brake onset) |
 |---|---|
 | `0x292` (~31 Hz, Toyota sum) | arm byte 4 = `0x86` / `0x96` (`−1.44` to `−0.03 s`); braking byte 4 = `0xAA`, signed bytes 2–3 = `−8930` to `−9000`, stepping to standstill hold `−5000` to `−5080` (`+0.83` to `+1.06 s`) |
-| `0x226` `CCS` (bit 22) | set `+0.05` to `+0.07 s`, held `2.76–3.03 s` |
+| `0x226` byte 2 (`VSC1F06`) | `0x10` (`TRBRKSYS`) → `0x50` (`CCS`, bit 22) set `+0.05` to `+0.07 s`, held `2.76–3.03 s` (`0x90` = `TRBRKSYS \| ECOEN`) |
 | `0x320` `BRKABT1` (bit 24) | set `+0.04` to `+0.08 s` (replacing ACC's `BRKABT3`) |
 | `0x43A` byte 2 | `0x03` (`−0.07` to `+0.17 s`, red `BRAKE!`) → `0x02` (`+1.38` to `+1.60 s`, `Press Brake Pedal`) |
-| `0x32E`, `0x605`, `0x671`, `0x497` | sonar distances `0x32E` active `−2.81` to `−1.44 s`; `0x605`, `0x671`, and `0x497` toggle during the intervention |
+| `0x32E`, `0x497` | ultrasonic sonar distances `0x32E` active `−2.81` to `−1.44 s` (byte 6 `0x80` → `0xc0`); proximity warning `0x497` (`00` → `20 00 …`) active `−1.40` to `−0.76 s` (also active on non-braking wall approaches) |
+| `0x605` (1 Hz + edge, Toyota sum) | PKSB-only ~400 ms status pulses in byte 2 mirroring `0x32E` byte 6 (`0x04` pre-brake in 4/6 runs; `0x02` braking `+0.04` to `+0.17 s` in 6/6 runs), returning to idle at `+1.44` to `+1.57 s` before brake release (`6,143 / 6,143` valid checksums; `0` non-idle in `F0`–`F6`, either radar PCS alarm, or cap-only / manual stops) |
+| `0x671` (1 Hz + edge, DCM / telematics) | **not sonar-specific:** sets byte 6 `0x40` `0.00` to `+0.38 s` after PKSB onset **and** `+0.34 s` after both filtered radar PCS alarms (`0x411`), double-pulses at `~60 s` after ignition even in Park (`B0` seg 0→1), and sets byte 2 `0x80` `23–81 ms` before DCM `0x7xx` UDS DTC sweeps (`68` transitions in `B0`–`B7`, `57` in `F0`–`F6`) |
 | `0x1D2` (PCM) | cleanly canceled openpilot longitudinal on all 4 runs still engaged at onset (`+0.22` to `+0.57 s`; disengage `+0.34` to `+0.60 s`, `B6` seg 0 also logged `gasPressedOverride` at `+0.23 s`; 0 openpilot faults) |
 
 In the same `B0`–`B7` batch, all 16 moving `aEgo < −2.0 m/s²` stops (strongest `−3.98 m/s²` in `B2` seg 2, `−3.68` in
 `B7` seg 4, `−3.57` in `B2` seg 5) were unassisted manual braking on open road with no ACC / `0x366` target and no
-`0x195` / `0x196` opening, and all 9 non-power-up `0x195` / `0x196` stretches stayed at `≥ −1.71 m/s²`. On sonar-equipped
-RAV4s, low-speed red `BRAKE!` events therefore need to be attributed against `0x292` / `0x43A` / `0x226` `CCS` versus the
-radar's `0x100` / `0x283` / `0x344` / `0x411`.
+`0x195` / `0x196` opening, and all 9 non-power-up `0x195` / `0x196` stretches stayed at `≥ −1.71 m/s²`. The `B5`–`B6`
+obstacle approaches stayed in PKSB rather than PCS: speeds stayed `≤ 2.0 m/s` (`1.03–1.49 m/s` pre-onset, below PCS's
+`~10 km/h` / `~2.8 m/s` floor), and while `0x235`/`0x237` and `0x366` tracked the obstacle, `0x239` kept
+`in_object_list = False` (`0x80` empty, `0x191`/`0x192` idle, `0x23B` width `31–94 cm` / `50 cm` or `140 cm` car floor
+vs `170–189 cm` on real cars in `B0`–`B7`). On sonar-equipped RAV4s, low-speed red `BRAKE!` events therefore need to be
+attributed against `0x292` / `0x43A` / `0x226` `CCS` versus the radar's `0x100` / `0x283` / `0x344` / `0x411`.
 
 ## What the PCS frames can request
 

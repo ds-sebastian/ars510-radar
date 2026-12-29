@@ -597,7 +597,7 @@
     },
     "auto_braking_interventions": {
       "count": 6,
-      "description": "Sonar-based ICS / PKSB automatic braking stops via 0x292 signed b2..b3 (33 Hz), 0x226 CCS, 0x320 BRKABT1, 0x43A, sonar 0x32E, 0x605, 0x671, and 0x497; zero non-idle radar PCS frames on 0x100/0x283/0x344/0x411.",
+      "description": "Sonar-based ICS / PKSB automatic braking stops via 0x292 signed b2..b3 (~31 Hz), 0x226 VSC1F06 CCS, 0x320 BRKABT1, 0x43A, sonar 0x32E, 0x497, and PKSB-only 0x605 (with cross-system DCM/telematics 0x671 also reacting); zero non-idle radar PCS frames on 0x100/0x283/0x344/0x411.",
       "episodes": [
         {
           "route": "B5",
@@ -845,6 +845,95 @@
         "b292_idle": 5625,
         "b292_nonidle": 0,
         "b226_ccs": 0
+      }
+    },
+    "b605_b671_and_target_audit": {
+      "b605": {
+        "formula": "(0x06 + 0x05 + 8 + sum(bytes 0..6)) & 0xFF == byte 7",
+        "braking_52_total": 2921,
+        "braking_52_idle": 2901,
+        "braking_52_nonidle": 20,
+        "heldout_58_total": 3222,
+        "heldout_58_nonidle": 0,
+        "combined_ck_ok": 6143,
+        "combined_ck_bad": 0,
+        "segs_18_20_nonidle": 0,
+        "segs_21_23_nonidle": 0,
+        "cap_only_and_manual_nonidle": 0,
+        "pulse_width_s": 0.4,
+        "returns_idle_rel_s_range": [
+          1.44,
+          1.57
+        ],
+        "byte2_0x04_runs": 4,
+        "byte2_0x02_runs": 6,
+        "note": "1 Hz + edge-triggered PKSB-only status pulses in byte 2 mirroring 0x32E byte 6 (0x04 on 0x80 pre-brake in 4/6 runs; 0x02 on 0xc0 braking at +0.04..+0.17 s in 6/6 runs); returns to idle before 0x292/0x226 release at +2.76..+3.14 s."
+      },
+      "b671": {
+        "braking_52_total": 2936,
+        "braking_52_idle": 2632,
+        "braking_52_nonidle": 304,
+        "braking_52_transitions": 68,
+        "heldout_58_total": 3252,
+        "heldout_58_idle": 2996,
+        "heldout_58_nonidle": 256,
+        "heldout_58_transitions": 57,
+        "segs_18_20_nonidle": 3,
+        "segs_18_20_onset_after_411_s": 0.34,
+        "segs_21_23_nonidle": 3,
+        "segs_21_23_onset_after_411_s": 0.339,
+        "note": "1 Hz + edge-triggered DCM/telematics event & health-check message (not sonar-specific): sets byte 6 0x40 after both real radar PCS alarms and PKSB stops, double-pulses at ~60 s after ignition even in Park (B0 seg 0->1), and sets byte 2 0x80 23-81 ms before DCM 0x7xx UDS ReadDTC sweeps at ~5 min."
+      },
+      "b226_byte2_dbc_bits": {
+        "0x10": "TRBRKSYS (bit 20)",
+        "0x40": "CCS (bit 22; 0x50 = TRBRKSYS|CCS)",
+        "0x80": "ECOEN (bit 23; 0x90 = TRBRKSYS|ECOEN)"
+      },
+      "b5_b6_target_and_speed": {
+        "max_v_b5_b6_mps": 2.0,
+        "pre_onset_15s_max_v_mps_range": [
+          1.03,
+          1.49
+        ],
+        "b23b_width_cm_by_stop": {
+          "B5_seg09_1": [
+            31,
+            32,
+            80,
+            84,
+            87,
+            91,
+            94,
+            140
+          ],
+          "B5_seg09_2": [
+            37,
+            38,
+            39,
+            40,
+            50,
+            140
+          ],
+          "B5_seg10_1": [
+            140
+          ],
+          "B5_seg10_2": [
+            140
+          ],
+          "B6_seg00": [
+            140
+          ],
+          "B6_seg03": [
+            50
+          ]
+        },
+        "b239_in_object_list_true_stops": 0,
+        "b80_nearby_slots_at_stops": 0,
+        "b191_b192_nonidle_at_b5_10_b6_03": 0,
+        "real_car_b23b_width_cm_b0_b7_fast": [
+          170,
+          189
+        ]
       }
     }
   },
