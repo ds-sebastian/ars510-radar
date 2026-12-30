@@ -104,7 +104,8 @@ Automatic brake intervention from the radar PCS path on a filtered setup and ala
 **Separate sonar-based ICS / PKSB (Parking Support Brake) path (● frames, `B0`–`B7`).** During slow crawls
 (`0.35–0.56 m/s`) toward a parked obstacle, the third car's cluster displayed red `BRAKE!` and then `Press Brake Pedal`
 with ABS-style pedal cycling while **all four radar PCS messages stayed 100 % idle** (`0x100` / `0x283` / `0x344` / `0x411`
-all 0 non-idle frames). The actuation came from the separate clearance-sonar / ICS path
+all 0 non-idle frames). The separate clearance-sonar / ICS path moved instead. `0x292` leads the
+brake system's reaction by 40–80 ms, so it reads as the brake request (◐); which ECU sends it is not established
 ([`third_car_braking_ics.json`](../data/analysis/summaries/third_car_braking_ics.json)): six automatic braking stops
 (`B5` seg 9 ×2, `B5` seg 10 ×2, `B6` seg 0, `B6` seg 3) plus seven drive-force-cap-only episodes (`0x292` bytes 0–1 > 0,
 bytes 2–3 = 0, byte 4 = `0x86` / `0x84`). `0x292` ran at ~31 Hz with a standard Toyota checksum (`90,799 / 90,799` valid
@@ -118,14 +119,14 @@ in `B0`–`B7`, `0` non-idle in `F0`–`F6` or segs 21–23):
 | `0x43A` byte 2 | `0x03` (`−0.07` to `+0.17 s`, red `BRAKE!`) → `0x02` (`+1.38` to `+1.60 s`, `Press Brake Pedal`) |
 | `0x32E`, `0x497` | ultrasonic sonar distances `0x32E` active `−2.81` to `−1.44 s` (byte 6 `0x80` → `0xc0`); proximity warning `0x497` (`00` → `20 00 …`) active `−1.40` to `−0.76 s` (also active on non-braking wall approaches) |
 | `0x605` (1 Hz + edge, Toyota sum) | PKSB-only ~400 ms status pulses in byte 2 mirroring `0x32E` byte 6 (`0x04` pre-brake in 4/6 runs; `0x02` braking `+0.04` to `+0.17 s` in 6/6 runs), returning to idle at `+1.44` to `+1.57 s` before brake release (`6,143 / 6,143` valid checksums; `0` non-idle in `F0`–`F6`, either radar PCS alarm, or cap-only / manual stops) |
-| `0x671` (1 Hz + edge, DCM / telematics) | **not sonar-specific:** sets byte 6 `0x40` `0.00` to `+0.38 s` after PKSB onset **and** `+0.34 s` after both filtered radar PCS alarms (`0x411`), double-pulses at `~60 s` after ignition even in Park (`B0` seg 0→1), and sets byte 2 `0x80` `23–81 ms` before DCM `0x7xx` UDS DTC sweeps (`68` transitions in `B0`–`B7`, `57` in `F0`–`F6`) |
+| `0x671` (1 Hz + edge; sender unknown, telematics is a candidate ○) | **not sonar-specific:** sets byte 6 `0x40` `0.00` to `+0.38 s` after PKSB onset **and** `+0.34 s` after both filtered radar PCS alarms (`0x411`), double-pulses at `~60 s` after ignition even in Park (`B0` seg 0→1), and sets byte 2 `0x80` `23–81 ms` before DCM `0x7xx` UDS DTC sweeps (`68` transitions in `B0`–`B7`, `57` in `F0`–`F6`) |
 | `0x1D2` (PCM) | cleanly canceled openpilot longitudinal on all 4 runs still engaged at onset (`+0.22` to `+0.57 s`; disengage `+0.34` to `+0.60 s`, `B6` seg 0 also logged `gasPressedOverride` at `+0.23 s`; 0 openpilot faults) |
 
 In the same `B0`–`B7` batch, all 16 moving `aEgo < −2.0 m/s²` stops (strongest `−3.98 m/s²` in `B2` seg 2, `−3.68` in
 `B7` seg 4, `−3.57` in `B2` seg 5) were unassisted manual braking on open road with no ACC / `0x366` target and no
 `0x195` / `0x196` opening, and all 9 non-power-up `0x195` / `0x196` stretches stayed at `≥ −1.71 m/s²`. The `B5`–`B6`
-obstacle approaches stayed in PKSB rather than PCS: speeds stayed `≤ 2.0 m/s` (`1.03–1.49 m/s` pre-onset, below PCS's
-`~10 km/h` / `~2.8 m/s` floor), and while `0x235`/`0x237` and `0x366` tracked the obstacle, `0x239` kept
+obstacle approaches stayed in PKSB rather than PCS: speeds stayed `≤ 2.0 m/s` (`1.03–1.49 m/s` pre-onset; all 11 recorded
+PCS alarms began at 4.7 m/s or faster), and while `0x235`/`0x237` and `0x366` tracked the obstacle, `0x239` kept
 `in_object_list = False` (`0x80` empty, `0x191`/`0x192` idle, `0x23B` width `31–94 cm` / `50 cm` or `140 cm` car floor
 vs `170–189 cm` on real cars in `B0`–`B7`). On sonar-equipped RAV4s, low-speed red `BRAKE!` events therefore need to be
 attributed against `0x292` / `0x43A` / `0x226` `CCS` versus the radar's `0x100` / `0x283` / `0x344` / `0x411`.
@@ -403,6 +404,12 @@ controller configuration. Record the target alias, radar/filter state, longitudi
 | PCS and brake stages | original car-bus 0x283/0x344/0x411, brake-pressure/force fields where logged, stockFcw/stockAeb |
 | driver and motion | brake/gas, carState, pose/IMU, independently logged target/ego motion, controls and planner outputs |
 | configuration/health | radar firmware, fork/profile/version, CAN filter or DSU, diagnostics/restriction where available, all messages before/after |
+
+**Leave a CAN filter in place.** A `smart_dsu`-type board drops only the radar's ACC command 0x343; the PCS frames 0x344,
+0x283 and 0x411 pass, so the alarm reaches the log with openpilot longitudinal engaged (● on the third car: both alarms
+were logged this way), and a braking request would travel in the same frames. Without the board, openpilot longitudinal switches the radar's car-bus
+output off, and stock PCS with it ([above](#aeb-on-an-unfiltered-radar-line)). Only the radar's own ACC command needs
+stock ACC, or a board patched to copy it.
 
 Verify that the original car-bus outputs reach the log, whatever filter or openpilot configuration is installed. Map
 CAN receipt time, video SOF and reference acquisition time to one clock with a measured offset; wall-clock notes and
