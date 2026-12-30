@@ -597,7 +597,7 @@
     },
     "auto_braking_interventions": {
       "count": 6,
-      "description": "Sonar-based ICS / PKSB automatic braking stops via 0x292 signed b2..b3 (~31 Hz), 0x226 VSC1F06 CCS, 0x320 BRKABT1, 0x43A, sonar 0x32E, 0x497, and PKSB-only 0x605 (with cross-system DCM/telematics 0x671 also reacting); zero non-idle radar PCS frames on 0x100/0x283/0x344/0x411.",
+      "description": "Sonar-based ICS / PKSB automatic braking stops via 0x292 signed b2..b3 (~31 Hz), 0x226 VSC1F06 CCS, 0x320 BRKABT1, 0x43A, sonar 0x32E, 0x497, and PKSB-only 0x605 (with cross-system 0x671 also reacting; its sender is not established); zero non-idle radar PCS frames on 0x100/0x283/0x344/0x411.",
       "episodes": [
         {
           "route": "B5",
@@ -882,7 +882,7 @@
         "segs_18_20_onset_after_411_s": 0.34,
         "segs_21_23_nonidle": 3,
         "segs_21_23_onset_after_411_s": 0.339,
-        "note": "1 Hz + edge-triggered DCM/telematics event & health-check message (not sonar-specific): sets byte 6 0x40 after both real radar PCS alarms and PKSB stops, double-pulses at ~60 s after ignition even in Park (B0 seg 0->1), and sets byte 2 0x80 23-81 ms before DCM 0x7xx UDS ReadDTC sweeps at ~5 min."
+        "note": "1 Hz + edge-triggered event message, sender not established, telematics a candidate (not sonar-specific): sets byte 6 0x40 after both real radar PCS alarms and PKSB stops, double-pulses at ~60 s after ignition even in Park (B0 seg 0->1), and sets byte 2 0x80 23-81 ms before DCM 0x7xx UDS ReadDTC sweeps at ~5 min."
       },
       "b226_byte2_dbc_bits": {
         "0x10": "TRBRKSYS (bit 20)",
