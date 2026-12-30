@@ -236,6 +236,29 @@ radar TTC of about 2.1 s ([13](13_car_bus_messages.md), [`decode_round3.json`](.
 block `car_bus_0x33e`). In the fleet logs it is set in every alarm and also with the 0x344 brake-assist trigger, once
 0.36 s before an alarm and once for 1.9 s with no alarm, so it is not alarm-only.
 
+## What autonomous braking looks like on other Toyotas (◐)
+
+No ARS510 car has a recorded autonomous brake. comma's public logs hold two on other Toyotas, which use the same two
+frames ([`toyota_autobrake_frames.json`](../data/analysis/summaries/toyota_autobrake_frames.json)). Times count from the first
+0x283 `STATE` 3 frame:
+
+| | Camry TSS2 | Corolla 2017-19 |
+|---|---|---|
+| speed at the request → stop | 9.9 m/s, stopped by 1.6 s | 1.9 m/s, stopped by 0.6 s |
+| 0x283 | `STATE` 3, `FORCE` −15,400 N for the whole braking phase | the same |
+| 0x344 `DSS1GDRV` | −6.5 m/s², then −9.4 m/s² from 0.35 s | −6.5 m/s² |
+| other 0x344 bits | `IBTRGR`, and `PBATRGR` for the first 0.4 s | `IBTRGR`, then `BRKHLD` at the stop |
+| alarm | with the request | 0.24-0.29 s before it |
+| brake system | 0x226 `CCS` from 0.05 s | 0x320 `BRKON` from 0.02 s |
+| driver | gas released 0.3 s before; stop switch closes at 0.25 s and opens at 1.18 s with the car still slowing | already on the brake |
+| release | both values ramp through 0 to +5.0 m/s² and +7,700 N, then idle | the same |
+
+- **`PCSABK` stays 0 in both**, as does 0x320 `PCSBRSTA`: neither marks autonomous braking here.
+- **openpilot's `stockAeb` condition holds in both** (0x283 bit 41 set with negative `FORCE`).
+- **0x226 `CCS` is not specific to parking support**: it confirms this radar / camera braking too.
+- The Camry had openpilot longitudinal enabled, and the panda forwarded the request to the car bus.
+- These cars carry other radars, so what the ARS510 shows on bus 1 when it brakes is still to record.
+
 ## Relaying the radar's decision (○ theoretical)
 
 The disable silences the radar's car-bus side. On bus 1, which the comma reads, the radar keeps sending its object
@@ -304,12 +327,12 @@ with a covered or dirty radar shows which candidate reacts, and "PCS on" reports
 | idle link | records arriving | idle 0x283 (33 Hz) and 0x344 (20 Hz), continuous | ● recorded (O5) |
 | alarm / FCW | 0x100 byte 0 = 0x02 (radar enabled) | 0x283 `PCSNOCHG`, 0x344 `PCSALM`, 0x411 FCW | ● 11 alarms (U3, O8, 7 in the fleet logs, and two verified filtered third-car alarms in [#275](https://github.com/ds-sebastian/ars510-radar/issues/275), [`pcs_alarm_third_car.json`](../data/analysis/summaries/pcs_alarm_third_car.json) and [`pcs_alarm_third_car_2.json`](../data/analysis/summaries/pcs_alarm_third_car_2.json), warning stage only; the second stayed `longActive` = True with `brakePressed` = False throughout); the installer forwards it as `stockFcw`; with the radar disabled, ◐ expected to fire (its threat stages keep running on bus 1, [13](13_car_bus_messages.md#openpilot-longitudinal-filter-or-disable)), no alarm recorded yet |
 | pre-fill, brake assist | none found: no bus-1 bit steps with `PBATRGR` (4 events); only the event pair was active | 0x344 `PBATRGR`, echoed in 0x366 byte 1 bit 0 and 0x33E byte 6 bit 7 (fleet, 4 events); pre-fill not set in any recorded frame | ◐ brake-assist trigger on the car bus only |
-| autonomous braking | to record | 0x283 `FORCE` / `STATE` 3, 0x344 `DSS1GDRV`: values and sequence to record | ○ |
+| autonomous braking | to record | 0x283 `STATE` 3 with `FORCE` −15,400 N and 0x344 `DSS1GDRV` −6.5 m/s² in the same tick, on two other Toyotas ([below](#what-autonomous-braking-looks-like-on-other-toyotas-)) | ◐ car-bus sequence from other models; ○ on this radar |
 
 What this means for a build today:
 
-- **A braking relay waits for recordings** of the frames that make the brake system act and of the radar-bus values
-  that announce them. Any build sends recorded brake requests only.
+- **A braking relay waits for recordings** of the radar-bus values that announce braking, and of the car-bus frames on
+  this radar's cars. Any build sends recorded brake requests only.
 - **A warning-only relay duplicates openpilot's warning.** openpilot already shows a forward-collision warning and sends
   FCW in 0x411 under alpha long; a relay would swap in Toyota's decision for openpilot's. The alarm-stage frames (0x344
   `PCSALM`, 0x283 `PCSNOCHG`) may also prime brake assist in the brake system, so their effect is the first thing to

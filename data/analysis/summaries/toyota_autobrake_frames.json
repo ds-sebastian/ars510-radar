@@ -1,0 +1,73 @@
+{
+  "description": "Two stock autonomous pre-collision braking events in comma's public commaCarSegments, on other Toyotas (not the ARS510 radar), decoded from raw 0x283 / 0x344. Times in s from the first 0x283 STATE 3 frame.",
+  "scope_note": "Shows how Toyota asks the brake system for autonomous braking on the car bus. Bus 1 of these cars carries other radars, so nothing here says what the ARS510 shows on its own bus.",
+  "events": [
+    {
+      "car": "Camry TSS2 (camera-ACC, openpilot longitudinal enabled, cruise off)",
+      "path": "camera side bus 2, forwarded by the panda to the car bus",
+      "speed_at_request_mps": 9.92,
+      "request_s": 1.66,
+      "stopped_by_s": 1.6,
+      "accelerator": "pressed until 0.3 s before the request",
+      "stop_switch": "0 at the request, 1 from 0.25 to 1.18 s, 0 again while the car still slows from about 1.9 m/s",
+      "alarm": "PCSALM 0.04 s after the request; 0x411 FCW in the same tick as the request",
+      "dss1gdrv_mps2": [
+        [
+          0.0,
+          -6.5
+        ],
+        [
+          0.35,
+          -9.4
+        ],
+        [
+          1.21,
+          -8.8
+        ],
+        [
+          1.47,
+          -7.3
+        ]
+      ],
+      "force_n": -15400,
+      "other_0x344": "IBTRGR 1, PBATRGR 1 for the first 0.38 s, VGRSTRGR 0; PCSABK, PREFILL and BRKHLD 0",
+      "brakes": "0x226 CCS 1 from 0.05 to 1.66 s; 0x320 BRKABT2 1 from 0.08 s; PCSBRSTA and BRKON 0",
+      "release": "after the stop both values ramp through 0 to +5.0 m/s2 and +7700 N in about 0.2 s, then idle"
+    },
+    {
+      "car": "Corolla 2017-19 (first-generation Toyota Safety Sense, cruise off)",
+      "path": "car bus 0",
+      "speed_at_request_mps": 1.86,
+      "request_s": 1.15,
+      "stopped_by_s": 0.6,
+      "accelerator": "released",
+      "stop_switch": "0x224 pressed from 0.5 s before the request, so driver and system braking overlap",
+      "alarm": "0x283 PCSNOCHG and 0x411 FCW 0.29 s, PCSALM 0.24 s before the request",
+      "dss1gdrv_mps2": [
+        [
+          0.0,
+          -6.5
+        ],
+        [
+          0.54,
+          -6.0
+        ]
+      ],
+      "force_n": -15400,
+      "other_0x344": "IBTRGR 1 while braking, BRKHLD 1 from 0.54 s; PBATRGR, PCSABK, PREFILL 0",
+      "brakes": "0x320 BRKON 1 from 0.02 to 0.89 s; PCSBRSTA 0",
+      "release": "from 0.54 s both values ramp through 0 to +5.0 m/s2 and +7700 N in about 0.6 s, then idle"
+    }
+  ],
+  "common_to_both": [
+    "0x283 STATE 3 with FORCE -15400 N",
+    "0x344 DSS1GDRV -6.5 m/s2 in the same tick",
+    "0x283 bit 41 (PCSNOCHG / opendbc PRECOLLISION_ACTIVE) set, so opendbc's stockAeb condition holds",
+    "PCSABK and PCSBRSTA stay 0"
+  ],
+  "example_frames": {
+    "0x283 braking": "00 00 e1 ec 0c 02 67",
+    "0x344 Camry": "ef c0 02 28 00 00 00 28",
+    "0x344 Corolla": "ef dc 03 08 00 00 00 25"
+  }
+}
