@@ -1,0 +1,115 @@
+{
+  "description": "Eleven stock PCS alarms on the third RAV4 (2025 ICE, firmware 8821F0R03100, filtered radar line) during the tester's approaches to a foil-covered box. Times are relative to the first 0x100 = 0x02 frame.",
+  "scope": {
+    "segments": 62,
+    "logged_h": 0.92,
+    "openpilot_longitudinal_active_near_any_alarm": false
+  },
+  "alarms": [
+    {
+      "speed_mps": 3.6,
+      "brake_switch_s": -0.03,
+      "acc_target": null
+    },
+    {
+      "speed_mps": 4.1,
+      "brake_switch_s": 0.1,
+      "acc_target": null
+    },
+    {
+      "speed_mps": 4.0,
+      "brake_switch_s": 0.13,
+      "acc_target": null
+    },
+    {
+      "speed_mps": 4.5,
+      "brake_switch_s": 1.01,
+      "acc_target": {
+        "range_m": 9.73,
+        "ttc_s": 2.05,
+        "target_class": 1,
+        "width_cm": 140
+      }
+    },
+    {
+      "speed_mps": 4.5,
+      "brake_switch_s": 0.94,
+      "acc_target": {
+        "range_m": 9.98,
+        "ttc_s": 2.1,
+        "target_class": 1,
+        "width_cm": 140
+      }
+    },
+    {
+      "speed_mps": 4.7,
+      "brake_switch_s": 0.53,
+      "acc_target": {
+        "range_m": 7.0,
+        "ttc_s": 1.44,
+        "target_class": 1,
+        "width_cm": 140
+      }
+    },
+    {
+      "speed_mps": 3.9,
+      "brake_switch_s": 0.11,
+      "acc_target": null
+    },
+    {
+      "speed_mps": 3.7,
+      "brake_switch_s": -0.01,
+      "acc_target": null
+    },
+    {
+      "speed_mps": 2.4,
+      "brake_switch_s": -0.87,
+      "acc_target": null
+    },
+    {
+      "speed_mps": 3.9,
+      "brake_switch_s": 0.0,
+      "acc_target": null
+    },
+    {
+      "speed_mps": 4.0,
+      "brake_switch_s": 0.57,
+      "acc_target": {
+        "range_m": 5.53,
+        "ttc_s": 1.34,
+        "target_class": 1,
+        "width_cm": 140
+      }
+    }
+  ],
+  "onset_ms": {
+    "0x283": 0,
+    "0x411": 0,
+    "0x344": [
+      0,
+      30
+    ],
+    "0x366_byte1_bit2": [
+      17,
+      21
+    ]
+  },
+  "brake_requests": {
+    "frames_0x344_and_0x283": 177826,
+    "with_deceleration_force_trigger_or_state3": 0
+  },
+  "braking_attribution": {
+    "driver_fit": "a = -1.03 * PMC - 0.08 (m/s2, MPa), ordinary driver braking on the same car",
+    "driver_samples_50hz": 10902,
+    "fit_residual_sd_mps2": 0.31,
+    "alarm_residual_mean_range_mps2": [
+      0.04,
+      0.54
+    ],
+    "openpilot_braking_samples": 490,
+    "openpilot_braking_median_pmc_mpa": 0.0,
+    "openpilot_braking_extra_decel_mps2": -1.13,
+    "reading": "pedal pressure explains the deceleration in all 11; the logs show the pedal and pressure, not the foot"
+  },
+  "limits": "one car; the brake pedal moved in every run, so the radar's action without a pedal is not recorded; not a validated target"
+}

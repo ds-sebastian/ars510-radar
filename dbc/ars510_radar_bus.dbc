@@ -421,7 +421,7 @@ CM_ SG_ 134 A086_B5 "Always zero.";
 CM_ SG_ 134 A086_B6 "Always zero.";
 CM_ SG_ 134 A086_B7 "Always zero.";
 CM_ SG_ 256 A100_B0_STARTUP6 "Byte 0 bits 2-7: all ones in the first frame after power-up (with bytes 0-1 = FF FF), zero afterwards.";
-CM_ SG_ 256 A100_PCS_ALARM "Pre-collision alarm (byte 0 = 0x02): 1 from the same CAN frame as the car-bus PCS alarm (0x283 PCSNOCHG, 0x411 FCW) until it ends; seen in 11 stock alarms on 9 cars (U3, O8, comma's fleet logs, and two filtered third-car alarms in #275) and not otherwise apart from the power-up frame. Same as PCS_ALARM in the upstream DBC.";
+CM_ SG_ 256 A100_PCS_ALARM "Pre-collision alarm (byte 0 = 0x02): 1 from the same CAN frame as the car-bus PCS alarm (0x283 PCSNOCHG, 0x411 FCW) until it ends; seen in 22 stock alarms on 9 cars (U3, O8, comma's fleet logs, and 13 filtered third-car alarms in #275) and not otherwise apart from the power-up frame. Same as PCS_ALARM in the upstream DBC.";
 CM_ SG_ 256 A100_B0_STARTUP1 "Byte 0 bit 0: 1 only in the first frame after power-up, zero afterwards.";
 CM_ SG_ 256 A100_B1_STARTUP8 "0xFF in the first frame after power-up, zero afterwards.";
 CM_ SG_ 256 A100_B2_B6_RESERVED_ZERO40 "Always zero.";
